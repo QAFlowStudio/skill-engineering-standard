@@ -21,7 +21,7 @@ Every generated Skill package MUST include:
 
 - SKILL.md with valid YAML frontmatter (name, description) and complete activation, workflow, input/output, boundaries and failure instructions;
 - skill-manifest.json with package identity, version, declared hosts and maturity claim;
-- only runtime references, scripts, schemas and assets needed by the Skill;
+- runtime resources from the allowlisted references/, scripts/, schemas/ and assets/ directories;
 - no absolute paths, machine-specific assumptions, development-only files or dependencies on the factory workspace;
 - a package record with host surface, scope, file inventory and SHA-256 digests;
 - installation and verification instructions for each target host;
@@ -84,7 +84,7 @@ Examples:
     python scripts/package_skill.py --source ./generated/example-skill --host claude-code-cli --output ./dist/example-skill-claude
     python scripts/package_skill.py --source ./generated/example-skill --host codex-cli --install --scope project --workspace .
 
-The initial packager does not install host software, inspect a running host, prove discovery, invoke the Skill or verify runtime permission behavior.
+The initial packager copies the allowlisted runtime directories as a unit; it does not yet calculate a minimal transitive file closure, so those directories should contain only runtime dependencies. It does not install host software, inspect a running host, prove discovery, invoke the Skill or verify runtime permission behavior.
 
 ## 6. Packaging and host-validation pipeline
 

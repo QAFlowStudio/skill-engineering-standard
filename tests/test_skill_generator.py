@@ -159,7 +159,7 @@ def test_request_cannot_promote_host_compatibility_to_tested(tmp_path):
     out = generator.generate(req, tmp_path / "generated")
     manifest = json.loads((out / "skill-manifest.json").read_text(encoding="utf-8"))
     assert manifest["supported_hosts"][0]["status"] == "declared"
-    assert "Codex: declared" in (out / "SKILL.md").read_text(encoding="utf-8")
+    assert "Codex CLI: declared" in (out / "SKILL.md").read_text(encoding="utf-8")
 
 def test_non_latin_idea_gets_a_stable_fallback_slug():
     assert generator.slugify("中文需求说明").startswith("skill-project-")
