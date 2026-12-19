@@ -22,6 +22,13 @@ def main():
   problems=list(Draft202012Validator(schema,format_checker=FormatChecker()).iter_errors(example))
   if problems: errors.extend(f"{ep}: {p.message}" for p in problems)
   else: print(f"PASS: {ep}")
+ asset_schema=json.loads((ROOT/"schemas/asset-manifest.schema.json").read_text(encoding="utf-8"))
+ Draft202012Validator.check_schema(asset_schema)
+ for manifest_path in sorted((ROOT/"assets/manifests").glob("*.json")):
+  manifest=json.loads(manifest_path.read_text(encoding="utf-8"))
+  problems=list(Draft202012Validator(asset_schema,format_checker=FormatChecker()).iter_errors(manifest))
+  if problems: errors.extend(f"{manifest_path.relative_to(ROOT)}: {p.message}" for p in problems)
+  else: print(f"PASS: {manifest_path.relative_to(ROOT)}")
  if errors: print("\n".join(errors),file=sys.stderr); return 1
  return 0
 if __name__=="__main__": raise SystemExit(main())
