@@ -10,5 +10,6 @@ This directory contains normative requirements.
 - [Asset contract](asset-contract.md): reusable asset interface, dependencies, versioning, provenance, rights and promotion gates.
 - [Factory task lifecycle](factory-task-lifecycle.md): task creation, clarification ledger, evidence-gated stage transitions and current CLI limits.
 - [Host adapter contract](host-adapter-contract.md): canonical Skill packaging and Codex/Claude Code installation and validation boundaries.
+- [Project homepage README contract](project-homepage-readme-contract.md): domain-neutral repository homepage information architecture, evidence-backed claims and quality review.
 
 Normative requirements use MUST/MUST NOT/SHOULD/SHOULD NOT/MAY. Examples are informative unless explicitly marked normative.
