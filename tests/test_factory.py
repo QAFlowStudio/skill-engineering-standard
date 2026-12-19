@@ -33,3 +33,18 @@ def test_evidence_cannot_escape_task_directory(tmp_path):
  task_dir=create_task(request_copy(tmp_path),tmp_path/"workspace")
  outside=tmp_path/"outside.md"; outside.write_text("evidence")
  with pytest.raises(ValueError,match="inside the task directory"): advance_task(task_dir,"../outside.md")
+
+def test_empty_decision_is_rejected(tmp_path):
+ task_dir=create_task(request_copy(tmp_path,["Confirm owner"]),tmp_path/"workspace")
+ with pytest.raises(ValueError,match="must not be empty"): resolve_question(task_dir,"Q001"," ","user_feedback")
+
+def test_task_completion_requires_delivery_stage_and_evidence(tmp_path):
+ task_dir=create_task(request_copy(tmp_path),tmp_path/"workspace")
+ task=json.loads((task_dir/"task.json").read_text(encoding="utf-8"))
+ task["current_stage"]="delivery"
+ (task_dir/"task.json").write_text(json.dumps(task),encoding="utf-8")
+ from scripts.factory import complete_task
+ with pytest.raises(ValueError,match="evidence file must exist"): complete_task(task_dir,"delivery-evidence.md")
+ (task_dir/"delivery-evidence.md").write_text("Release handoff evidence")
+ result=complete_task(task_dir,"delivery-evidence.md")
+ assert result["status"]=="completed"
