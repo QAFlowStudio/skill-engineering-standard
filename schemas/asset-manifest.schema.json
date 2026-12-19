@@ -326,18 +326,29 @@
     {
       "if": {
         "properties": {
-          "source_type": {
-            "const": "derived"
+          "provenance": {
+            "properties": {
+              "source_type": {
+                "const": "derived"
+              }
+            },
+            "required": [
+              "source_type"
+            ]
           }
         },
         "required": [
-          "source_type"
+          "provenance"
         ]
       },
       "then": {
         "properties": {
-          "sources": {
-            "minItems": 1
+          "provenance": {
+            "properties": {
+              "sources": {
+                "minItems": 1
+              }
+            }
           }
         }
       }
