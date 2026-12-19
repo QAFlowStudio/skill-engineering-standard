@@ -93,15 +93,15 @@ The first catalog extraction should examine:
 
 These are candidate sources, not blanket approvals. Each asset must be reviewed for generality, duplication, dependencies, licensing, safety, and independent usefulness before being promoted.
 
-## R3, R4 and R5 quality progression
+## L3, L4 and L5 quality progression
 
-The factory's delivery target is R3: a complete, independently testable engineering Skill project with contracts, justified tools, tests, CI, host packaging and an evidence-backed project homepage. R3 is a target gate, not an automatic result of generation.
+The factory's default delivery target is **L3 — Engineered** under the single authoritative [L0–L5 maturity rubric](../rubrics/L0-L5-maturity-model.md). A generated candidate must be a complete, independently testable engineering Skill project with contracts, justified tools, tests, CI, security boundaries, host packaging and an evidence-backed project homepage. Generation alone does not establish L3; every mandatory rubric criterion requires evidence.
 
-R4 requires successful real-Agent validation on declared hosts and versions, using representative scenarios. Evidence must include actual invocations, outputs, decisions, failure handling and regressions; unit tests or CI alone are insufficient.
+**L4 — Intelligent** requires successful real-Agent validation on declared hosts and versions, using representative scenarios. Evidence must include actual invocations, outputs, context-sensitive workflow decisions, uncertainty handling, failure recovery and regression results; unit tests or CI alone are insufficient.
 
-R5 requires sustained operation and a closed feedback loop: continuous evaluation, monitoring, incident ownership, host/model/version tracking, regression response and verified changes driven by feedback. A generated monitoring configuration is not R5.
+**L5 — Production** requires sustained operation and a closed feedback loop: continuous or scheduled evaluation, outcome monitoring, incident ownership, host/model/version tracking, regression response and verified changes driven by feedback. A generated monitoring configuration is not L5.
 
-The existing L0-L5 maturity rubric remains a separate engineering-maturity classification unless a formal mapping to R-level quality gates is approved. Do not use R3/R4/R5 and L3/L4/L5 interchangeably.
+There is only one maturity and quality progression in this standard: **L0–L5**. The rubric is authoritative for level names, cumulative criteria, P0 gates and evidence. This section specializes the L3/L4/L5 acceptance evidence for Factory-generated projects; it does not create a second scale or override the rubric. Use L3/L4/L5 consistently in schemas, reports, roadmap items and README claims.
 
 ## L4 and L5 progression
 
