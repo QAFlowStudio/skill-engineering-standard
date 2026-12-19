@@ -329,7 +329,10 @@
           "provenance": {
             "properties": {
               "source_type": {
-                "const": "derived"
+                "enum": [
+                  "derived",
+                  "reference_pattern"
+                ]
               }
             },
             "required": [
