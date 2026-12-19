@@ -84,6 +84,8 @@ def test_non_pass_assertion_blocks_l4(tmp_path):
 def test_recovery_category_requires_recovery_evidence(tmp_path):
     data = valid_package(tmp_path); data["hosts"][0]["runs"][2].pop("recovery_evidence")
     assert any("recovery_evidence" in e for e in module.validate(tmp_path, write_manifest(tmp_path, data)))
+    data = valid_package(tmp_path); data["hosts"][0]["runs"][2].pop("failure_evidence")
+    assert any("failure_evidence" in e for e in module.validate(tmp_path, write_manifest(tmp_path, data)))
 
 def test_evidence_manifest_cannot_escape_project_root(tmp_path):
     outside = tmp_path.parent / "outside.json"; outside.write_text("{}", encoding="utf-8")
