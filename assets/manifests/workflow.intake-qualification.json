@@ -1,0 +1,124 @@
+{
+  "schema_version": "1.0",
+  "asset_id": "workflow.intake-qualification",
+  "name": "Intake and qualification pattern",
+  "version": "0.1.0",
+  "status": "reference_only",
+  "purpose": "Normalize an idea or materials into traceable facts, scope, gaps, risks and a qualification decision.",
+  "non_goals": [
+    "Do not embed domain-specific business rules from the reference project.",
+    "Do not treat source repository tests as independent validation of a new implementation."
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "idea_or_materials",
+        "type": "text_or_files",
+        "required": true
+      },
+      {
+        "name": "intended_outcome",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "constraints",
+        "type": "string[]",
+        "required": false
+      }
+    ],
+    "outputs": [
+      {
+        "name": "normalized_request",
+        "type": "object"
+      },
+      {
+        "name": "known_facts",
+        "type": "array"
+      },
+      {
+        "name": "open_questions",
+        "type": "array"
+      },
+      {
+        "name": "risk_flags",
+        "type": "array"
+      },
+      {
+        "name": "qualification_status",
+        "type": "enum"
+      }
+    ],
+    "failure_modes": [
+      {
+        "code": "CRITICAL_GAP",
+        "behavior": "block",
+        "description": "Fail explicitly; never fabricate a successful result."
+      },
+      {
+        "code": "SOURCE_CONFLICT",
+        "behavior": "escalate",
+        "description": "Fail explicitly; never fabricate a successful result."
+      },
+      {
+        "code": "UNSUPPORTED_ASSUMPTION",
+        "behavior": "report",
+        "description": "Fail explicitly; never fabricate a successful result."
+      }
+    ]
+  },
+  "dependencies": [
+    {
+      "name": "Python",
+      "version_constraint": ">=3.10",
+      "kind": "runtime",
+      "optional": false
+    }
+  ],
+  "host_compatibility": [
+    {
+      "host": "Codex CLI",
+      "status": "target",
+      "notes": "Not yet installed or invoked."
+    },
+    {
+      "host": "Claude Code CLI",
+      "status": "target",
+      "notes": "Not yet installed or invoked."
+    }
+  ],
+  "provenance": {
+    "source_type": "reference_pattern",
+    "sources": [
+      {
+        "repository": "QAFlowStudio/testcase-design-assistant",
+        "commit": "d35c696c86e68726bad2662a6021fb1ab2213a03",
+        "path": "scripts/intake_contract.py"
+      },
+      {
+        "repository": "QAFlowStudio/testcase-design-assistant",
+        "commit": "d35c696c86e68726bad2662a6021fb1ab2213a03",
+        "path": "references/requirement-intake-and-testability.md"
+      },
+      {
+        "repository": "QAFlowStudio/testcase-design-assistant",
+        "commit": "d35c696c86e68726bad2662a6021fb1ab2213a03",
+        "path": "SKILL.md"
+      }
+    ],
+    "license_review": "restricted",
+    "attribution": "Reference inventory only. No source implementation copied into this asset.",
+    "authorization_record": "Not granted/recorded; direct source reuse remains blocked."
+  },
+  "verification": {
+    "test_status": "not_run",
+    "tests": [
+      "scripts/selftest_intake.py"
+    ],
+    "limitations": [
+      "Listed tests belong to the source repository and have not been run as independent asset tests.",
+      "Candidate interface is an initial abstraction and requires review before implementation."
+    ]
+  },
+  "owner": "unassigned"
+}
