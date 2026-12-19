@@ -12,5 +12,6 @@ This directory contains normative requirements.
 - [Host adapter contract](host-adapter-contract.md): canonical Skill packaging and Codex/Claude Code installation and validation boundaries.
 - [Project homepage README contract](project-homepage-readme-contract.md): domain-neutral repository homepage information architecture, evidence-backed claims and quality review.
 - [Software development profile](software-development-profile.md): requirements-to-delivery coverage across frontend, backend, testing, release, deployment and operations.
+- [Reference project audit](reference-project-audit.md): pinned-source, dependency, test and rights findings for the initial nine candidate assets.
 
 Normative requirements use MUST/MUST NOT/SHOULD/SHOULD NOT/MAY. Examples are informative unless explicitly marked normative.
