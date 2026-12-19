@@ -9,7 +9,7 @@ This repository defines how to turn an idea or source materials into a maintaina
 ## What this standard covers
 
 - An idea-to-project Skill Factory pipeline with iterative clarification and task tracking.
-- A versioned asset registry with explicit interfaces, dependencies, provenance, rights and compatibility gates.
+- A versioned asset registry with explicit interfaces, dependencies, provenance, rights and compatibility gates, including a reusable project-homepage README design system.
 - Architecture boundaries for instructions, references, deterministic tools, model reasoning and external integrations.
 - L0–L5 maturity classification with mandatory gates and evidence requirements.
 - Machine-readable manifests, schemas, validation, scenario-based agent evaluation and release governance.
@@ -23,7 +23,7 @@ Maturity is determined by demonstrated capability and evidence—not by director
 
 1. Read the [lifecycle](standard/lifecycle.md), [architecture standard](standard/architecture.md), and [Skill Factory standard](standard/factory.md).
 2. Describe the idea using the [factory request template](templates/factory-request.json).
-3. Review the [asset registry](assets/registry.json) and [asset interface contract](standard/asset-contract.md). Registry candidates are not approved for production reuse.
+3. Review the [asset registry](assets/registry.json), [asset interface contract](standard/asset-contract.md), and [project homepage README contract](standard/project-homepage-readme-contract.md). Registry candidates are not approved for production reuse.
 4. Create a tracked work item using the [factory task lifecycle](standard/factory-task-lifecycle.md): `python scripts/factory.py create-task --request <request.json> --workspace .`.
 5. Start from the [skill manifest template](templates/skill-manifest.json) and [asset manifest template](templates/asset-manifest.json). See the [Codex/Claude Code adapter contract](standard/host-adapter-contract.md) for host packaging boundaries.
 6. Select the intended maturity level using the [L0–L5 rubric](rubrics/L0-L5-maturity-model.md).
@@ -62,7 +62,7 @@ Levels are cumulative. Mandatory gates apply before any scoring or qualitative s
 | `rubrics/` | L0–L5 maturity model |
 | `schemas/` | JSON Schemas for requests, assets, manifests and evaluation records |
 | `templates/` | Factory request, project skeleton, asset/skill manifests, evaluation and review templates |
-| `assets/` | Reference inventory and reusable engineering asset registry |
+| `assets/` | Reference inventory and reusable engineering asset registry, including README homepage patterns |
 | `evals/` | Scenario evaluation guidance |
 | `plans/` | Sequenced Skill Factory implementation backlog |
 | `scripts/` | Deterministic validation and factory task tools |
