@@ -8,6 +8,8 @@ Software development is a **priority capability profile**, not an exclusive scop
 
 The factory MUST produce a traceable project whose requirements, selected assets, implementation decisions, tests, evaluation results, and maturity claims can be reviewed.
 
+**Capability boundaries are a first-class contract.** Every user turn must re-check confirmed scope, detect new or conflicting boundaries, and distinguish quality improvement from responsibility expansion. Explicit confirmation is required before a new responsibility is adopted; confirmed boundaries are not repeatedly re-asked.
+
 ## Relationship to host-native Skill creators
 
 Host-native creators (for example, a coding agent's skill-generation command) help author a skill in that host's conventions. The factory complements them: it supplies cross-host engineering standards, reusable capability assets, project scaffolding, validation, evaluation, provenance, and release governance.
@@ -18,6 +20,7 @@ The factory MUST NOT assume that a host-native generated skill is engineered, te
 
 A factory request SHOULD capture:
 - problem statement, intended users, and business outcome;
+- explicit must-do, must-not-do and quality-improvement boundaries, plus unresolved boundary decisions;
 - representative inputs and expected outputs;
 - in-scope and explicitly out-of-scope tasks;
 - workflow complexity, ambiguity, and risk;
@@ -114,7 +117,7 @@ L5 requires operation over time: scheduled/continuous evaluation, monitored outc
 The factory MUST stop or downgrade its claim when a P0 gate fails, a required input is missing, a tool permission is unavailable, or evidence cannot be produced. It MUST preserve partial work and report exactly what is incomplete. It MUST NOT convert BLOCKED or NOT RUN into PASS.
 
 Every generation run should emit:
-- normalized request and unresolved questions;
+- normalized request, unresolved questions and capability boundary register with confirmation state;
 - architecture decision record and rationale;
 - selected asset manifest with provenance;
 - generated file inventory;

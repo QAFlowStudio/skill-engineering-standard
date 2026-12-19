@@ -1,0 +1,211 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://qaflowstudio.github.io/skill-engineering-standard/schemas/capability-boundary.schema.json",
+  "title": "Capability Boundary Register",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "review_policy",
+    "items"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "review_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "review_every_user_turn",
+        "require_explicit_confirmation",
+        "never_repeat_confirmed_boundaries",
+        "never_expand_scope_silently"
+      ],
+      "properties": {
+        "review_every_user_turn": {
+          "const": true
+        },
+        "require_explicit_confirmation": {
+          "const": true
+        },
+        "never_repeat_confirmed_boundaries": {
+          "const": true
+        },
+        "never_expand_scope_silently": {
+          "const": true
+        }
+      }
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "boundary_id",
+          "category",
+          "statement",
+          "status",
+          "criticality",
+          "affected_scope"
+        ],
+        "properties": {
+          "boundary_id": {
+            "type": "string",
+            "pattern": "^B[0-9]{3,}$"
+          },
+          "category": {
+            "enum": [
+              "must_do",
+              "must_not_do",
+              "quality_improvement"
+            ]
+          },
+          "statement": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "enum": [
+              "proposed",
+              "confirmed",
+              "rejected",
+              "deferred",
+              "superseded"
+            ]
+          },
+          "criticality": {
+            "enum": [
+              "critical",
+              "important",
+              "low"
+            ]
+          },
+          "affected_scope": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "rationale": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1
+          },
+          "actor": {
+            "type": "string",
+            "minLength": 1
+          },
+          "confirmed_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "decided_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "supersedes": {
+            "type": "string",
+            "pattern": "^B[0-9]{3,}$"
+          },
+          "superseded_by": {
+            "type": "string",
+            "pattern": "^B[0-9]{3,}$"
+          },
+          "superseded_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "confirmed"
+                }
+              },
+              "required": [
+                "status"
+              ]
+            },
+            "then": {
+              "required": [
+                "source",
+                "actor",
+                "confirmed_at"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "deferred"
+                }
+              },
+              "required": [
+                "status"
+              ]
+            },
+            "then": {
+              "properties": {
+                "criticality": {
+                  "const": "low"
+                }
+              },
+              "required": [
+                "rationale"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "enum": [
+                    "confirmed",
+                    "rejected",
+                    "deferred",
+                    "superseded"
+                  ]
+                }
+              },
+              "required": [
+                "status"
+              ]
+            },
+            "then": {
+              "required": [
+                "actor",
+                "source",
+                "decided_at"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "superseded"
+                }
+              },
+              "required": [
+                "status"
+              ]
+            },
+            "then": {
+              "required": [
+                "superseded_by",
+                "superseded_at"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}

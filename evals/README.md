@@ -18,3 +18,6 @@ For the L4 evidence package, use [the L4 real-Agent evidence contract](../standa
 - [Host packaging scenarios v1](scenarios/host-packaging-v1.md): Codex CLI and Claude Code CLI package contents, installation scopes, metadata, path safety and the distinction between installation and invocation. Deterministic cases tested; real-host cases not run.
 
 Authored scenarios are evaluation specifications, not evidence. Real-host runs and reviewed evidence are required for L4.
+
+
+- [Capability boundary interaction scenarios](scenarios/capability-boundary-interaction-v1.md): every-turn boundary review, scope expansion, requirements versus product design, template ownership and incremental confirmation.

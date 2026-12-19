@@ -79,6 +79,17 @@
         "standard/host-adapter-contract.md",
         "tests/test_host_packaging.py"
       ]
+    },
+    {
+      "id": "iterative-capability-boundaries",
+      "claim": "工厂通过边界台账区分必须做、禁止做和质量优化，并要求在多轮对话中持续显式确认边界。",
+      "evidence": [
+        "standard/capability-boundary-interaction-contract.md",
+        "schemas/capability-boundary.schema.json",
+        "scripts/capability_boundaries.py",
+        "evals/scenarios/capability-boundary-interaction-v1.md",
+        "tests/test_factory.py"
+      ]
     }
   ]
 }

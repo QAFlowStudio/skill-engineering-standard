@@ -11,6 +11,7 @@ This directory contains normative requirements.
 - [Factory task lifecycle](factory-task-lifecycle.md): task creation, clarification ledger, evidence-gated stage transitions and current CLI limits.
 - [Decision ledger contract](decision-ledger-contract.md): facts, assumptions, unknowns, conflicts, proposals and evidence-attributed resolution.
 - [Architecture decision contract](architecture-decision-contract.md): ADR records, explicit approval and incremental clarification interaction.
+- [Capability boundary interaction contract](capability-boundary-interaction-contract.md): every-turn boundary review, explicit scope confirmation and requirements/product-design separation.
 - [Host adapter contract](host-adapter-contract.md): canonical Skill packaging and Codex/Claude Code installation and validation boundaries.
 - [Project homepage README contract](project-homepage-readme-contract.md)
 - [Project generator contract](project-generator-contract.md): validated request/task generation, ADR provenance, safe staging and candidate validation.

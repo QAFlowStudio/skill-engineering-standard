@@ -13,15 +13,28 @@ def request_copy(tmp_path, idea="A domain-neutral research assistant", domain="r
     data["idea"] = idea
     data["domain"] = domain
     data["open_questions"] = ["Which source collections are authorized?"]
+    data["in_scope"] = []
+    data["out_of_scope"] = []
     path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
     return path
+
+def confirm_fixture_boundaries(task_dir):
+    boundary_spec = importlib.util.spec_from_file_location("capability_boundaries", ROOT / "scripts/capability_boundaries.py")
+    boundary_module = importlib.util.module_from_spec(boundary_spec)
+    boundary_spec.loader.exec_module(boundary_module)
+    register = boundary_module.load(task_dir / "boundary-register.json")
+    for item in register["items"]:
+        boundary_module.decide(task_dir / "boundary-register.json", item["boundary_id"], "confirmed", "test fixture", "explicit fixture setup")
 
 def test_generates_candidate_and_validates_it(tmp_path):
     req = request_copy(tmp_path)
     out = generator.generate(req, tmp_path / "new-parent" / "generated")
-    assert all((out / p).is_file() for p in ["SKILL.md","README.md","README.zh-CN.md","factory/request.json","assets/workflow.svg"])
+    assert all((out / p).is_file() for p in ["SKILL.md","README.md","README.zh-CN.md","factory/request.json","factory/boundary-register.json","references/capability-boundaries.md","docs/capability-boundary-interaction.md","devtools/capability_boundaries.py","evals/scenarios/capability-boundary-interaction-v1.md","assets/workflow.svg"])
     manifest = json.loads((out / "skill-manifest.json").read_text(encoding="utf-8"))
     assert manifest["maturity_claim"] == "L0"
+    boundary_register = json.loads((out / "factory/boundary-register.json").read_text(encoding="utf-8"))
+    assert boundary_register["review_policy"]["review_every_user_turn"] is True
+    assert "every user turn" in (out / "SKILL.md").read_text(encoding="utf-8")
     assert {h["name"] for h in manifest["supported_hosts"]} == {"Codex CLI", "Claude Code CLI"}
     assert all(h["status"] == "declared" for h in manifest["supported_hosts"])
 
@@ -92,8 +105,11 @@ def test_generates_from_a_factory_task_after_architecture_stage(tmp_path):
     req = request_copy(tmp_path)
     data = json.loads(req.read_text(encoding="utf-8"))
     data["open_questions"] = ["Which source collections are authorized?"]
+    data["in_scope"] = []
+    data["out_of_scope"] = []
     req.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
     task_dir = factory.create_task(req, tmp_path)
+    confirm_fixture_boundaries(task_dir)
     factory.resolve_question(task_dir, "Q001", "Only explicitly approved collections", "requester confirmation")
     (task_dir / "evidence.md").write_text("Reviewed stage evidence.", encoding="utf-8")
     for _ in range(3):
@@ -114,6 +130,8 @@ def test_generates_from_a_factory_task_after_architecture_stage(tmp_path):
     assert record["task_id"] == json.loads((task_dir / "task.json").read_text())["task_id"]
     assert (out / "factory/task.json").is_file()
     assert (out / "factory/decision-ledger.json").is_file()
+    assert (out / "factory/boundary-register.json").is_file()
+    assert (out / "docs/capability-boundary-interaction.md").is_file()
     assert (out / "factory/architecture-decisions.json").is_file()
     assert record["proposed_decision_ids"] == ["ADR-001"]
     generated_skill = (out / "SKILL.md").read_text(encoding="utf-8")
@@ -181,6 +199,7 @@ def test_cli_generates_from_an_eligible_task_directory(tmp_path):
     factory_spec.loader.exec_module(factory)
     req = request_copy(tmp_path)
     task_dir = factory.create_task(req, tmp_path)
+    confirm_fixture_boundaries(task_dir)
     factory.resolve_question(task_dir, "Q001", "Confirmed", "requester")
     (task_dir / "evidence.md").write_text("Reviewed.", encoding="utf-8")
     for _ in range(3):
@@ -256,3 +275,22 @@ def test_request_text_cannot_inject_markdown_sections_or_images(tmp_path):
     assert "\\#\\# Injected heading" in skill
     assert "\\#\\# Injected heading" in scope
     assert "\\!\\[remote\\]" in readme
+
+
+def test_generator_blocks_task_with_new_unconfirmed_boundary(tmp_path):
+    factory_spec = importlib.util.spec_from_file_location("factory", ROOT / "scripts/factory.py")
+    factory = importlib.util.module_from_spec(factory_spec)
+    factory_spec.loader.exec_module(factory)
+    task_dir = factory.create_task(request_copy(tmp_path), tmp_path)
+    confirm_fixture_boundaries(task_dir)
+    (task_dir / "evidence.md").write_text("Reviewed.", encoding="utf-8")
+    for _ in range(3):
+        factory.advance_task(task_dir, "evidence.md")
+    boundary_spec = importlib.util.spec_from_file_location("capability_boundaries", ROOT / "scripts/capability_boundaries.py")
+    boundary_module = importlib.util.module_from_spec(boundary_spec)
+    boundary_spec.loader.exec_module(boundary_module)
+    boundary_module.add(task_dir / "boundary-register.json", "must_do", "Add a new adjacent-domain deliverable", "critical", ["new deliverable"], "new request in later turn")
+    output = tmp_path / "must-not-generate"
+    with pytest.raises(ValueError, match="capability boundaries remain unconfirmed"):
+        generator.generate(None, output, task_dir=task_dir)
+    assert not output.exists()

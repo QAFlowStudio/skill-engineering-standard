@@ -7,7 +7,7 @@ The deterministic generator creates an initial, reviewable Skill project candida
 ## Inputs
 
 - Either a JSON request conforming to the factory request schema, or a factory task directory created by the task CLI.
-- When using a task directory, the generator validates task and decision-ledger schemas, verifies the immutable request digest and requires the task to have reached implementation.
+- When using a task directory, the generator validates task, decision-ledger and capability-boundary records, verifies the immutable request digest and requires the task to have reached implementation. The task cannot advance into architecture while proposed boundaries remain unconfirmed.
 - Optionally, a JSON array of ADR records conforming to the architecture decision schema.
 - A new output directory and optional project slug.
 
@@ -19,6 +19,8 @@ Every supplied ADR is schema-validated. Duplicate decision IDs are rejected. Pro
 - README.md and README.zh-CN.md: English-default bilingual homepages with reciprocal switching and a local rendered SVG workflow.
 - skill-manifest.json and its schema: machine-readable identity, declared hosts and conservative L0 maturity claim.
 - references/requirements-and-scope.md: request-derived requirements and boundaries.
+- references/capability-boundaries.md and factory/boundary-register.json: must-do, must-not-do and quality-improvement boundaries with explicit confirmation status and every-turn review policy.
+- docs/capability-boundary-interaction.md, devtools/capability_boundaries.py and evals/scenarios/capability-boundary-interaction-v1.md: portable interaction rules, deterministic register maintenance and domain-boundary evaluation cases.
 - docs/architecture-decisions.md: supplied ADRs with their original status.
 - evals/scenarios/: an explicitly unrun scenario template, not fabricated domain coverage.
 - devtools/validate_project.py, tests and CI: structural and contract checks.
@@ -28,10 +30,10 @@ The generator does not create empty scripts or adapters without a justified cons
 
 ## Safety and failure behavior
 
-- Validate the request, task, decision ledger and every supplied ADR before creating output. Task snapshots must be regular in-directory files, not symlinks; the request digest is checked by the shared task loader.
+- Validate the request, task, decision ledger, capability-boundary register and every supplied ADR before creating output. Task snapshots must be regular in-directory files, not symlinks; the request digest is checked by the shared task loader.
 - Verify that the task request digest matches the preserved request snapshot.
 - Verify that current stage, completed stages and ordered stage history agree; each completed stage must retain existing, in-directory evidence. Evidence is attached to the stage it proves, not the following stage.
-- Require a task to reach implementation before task-driven generation.
+- Require a task to reach implementation before task-driven generation. Reject task-driven generation if any boundary proposal remains unconfirmed; a new boundary proposal after architecture also blocks further lifecycle progression until resolved.
 - Require a new output path; never intentionally overwrite an existing file, directory or symlink.
 - Build in a temporary sibling directory, run the generated structural validator and generated pytest suite, then rename it into place.
 - Remove staging output after generation failure.

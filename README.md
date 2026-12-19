@@ -25,6 +25,7 @@ The standard is not limited to software development. Software development is the
 | **Cross-domain Skill Factory standard** | How to turn an idea and source materials into a trackable Skill engineering task | Factory request contract, task lifecycle CLI and initial project generator |
 | **Governed asset reuse** | How to verify provenance, dependencies, rights and compatibility before reuse | Asset registry, manifests, provenance and digest checks, resolution contract |
 | **Clear architecture boundaries** | How to avoid placing all logic in prompts or a single script | Lifecycle, architecture, asset interface and host adapter contracts |
+| **Iterative capability boundaries** | How to keep a Skill focused as new requests arrive across multiple turns | Must-do / must-not-do / quality-improvement register, explicit confirmation workflow and boundary scenarios |
 | **Adaptive decisions and traceability** | How to distinguish facts, assumptions, unknowns and conflicts, then route work by risk | Decision ledger and adaptive-routing PoCs |
 | **Verifiable quality and maturity** | How to demonstrate engineering maturity instead of relying on docs or CI alone | Schemas, validators, scenario evaluations and L0–L5 model |
 | **Real-host delivery boundaries** | How to separate canonical Skill capabilities from host-specific packaging | Codex / Claude Code adapter contract and initial package CLI |
@@ -52,6 +53,7 @@ Identify the input and choose only the steps required by task size, risk and ava
 A project is not complete merely because files have been generated. At minimum, it should make the following explicit:
 
 - **Scope and inputs:** Goals, users, source materials, constraints, dependencies and non-goals.
+- **Capability boundaries:** On every user turn, distinguish core responsibilities, prohibited work, in-scope quality improvements and unresolved scope changes; confirm new boundaries explicitly without repeatedly asking about unchanged decisions.
 - **Engineering structure:** Skill manifest, asset manifests, project layout and host adapter boundaries.
 - **Process and decisions:** Facts, assumptions, unknowns, conflicts, approval points and key decision records.
 - **Validation results:** Report schema checks, static validation, automated tests and real-Agent scenario outcomes separately.

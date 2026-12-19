@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "review_policy": {
+    "review_every_user_turn": true,
+    "require_explicit_confirmation": true,
+    "never_repeat_confirmed_boundaries": true,
+    "never_expand_scope_silently": true
+  },
+  "items": [
+    {
+      "boundary_id": "B001",
+      "category": "must_do",
+      "statement": "Perform only the explicitly confirmed core task.",
+      "status": "proposed",
+      "criticality": "critical",
+      "affected_scope": [
+        "core workflow"
+      ],
+      "source": "requester_input"
+    },
+    {
+      "boundary_id": "B002",
+      "category": "must_not_do",
+      "statement": "Do not perform adjacent-domain work unless explicitly confirmed.",
+      "status": "proposed",
+      "criticality": "critical",
+      "affected_scope": [
+        "scope control"
+      ],
+      "source": "requester_input"
+    },
+    {
+      "boundary_id": "B003",
+      "category": "quality_improvement",
+      "statement": "Improve clarity and consistency without changing confirmed responsibilities.",
+      "status": "proposed",
+      "criticality": "important",
+      "affected_scope": [
+        "output quality"
+      ],
+      "source": "factory_default"
+    }
+  ]
+}

@@ -62,3 +62,21 @@ def test_accepted_architecture_decision_requires_approval():
 
 
 def test_host_package_template_valid(): validate("schemas/host-package.schema.json",load("templates/host-package.json"))
+
+
+def test_capability_boundary_template_valid():
+ validate("schemas/capability-boundary.schema.json",load("templates/capability-boundary.json"))
+
+def test_confirmed_boundary_requires_actor_source_and_timestamp():
+ schema=load("schemas/capability-boundary.schema.json"); example=load("templates/capability-boundary.json")
+ example["items"][0]["status"]="confirmed"
+ assert list(Draft202012Validator(schema,format_checker=FormatChecker()).iter_errors(example))
+
+
+def test_boundary_supersession_requires_linked_history():
+ schema=load("schemas/capability-boundary.schema.json")
+ example=load("templates/capability-boundary.json")
+ example["items"][0].update({"status":"superseded","superseded_by":"B004","superseded_at":"2026-12-20T01:00:00Z","actor":"requester","source":"explicit confirmation","decided_at":"2026-12-20T00:00:00Z"})
+ assert not list(Draft202012Validator(schema,format_checker=FormatChecker()).iter_errors(example))
+ example["items"][0].pop("superseded_at")
+ assert list(Draft202012Validator(schema,format_checker=FormatChecker()).iter_errors(example))

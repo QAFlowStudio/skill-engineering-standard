@@ -45,7 +45,7 @@ def md_list(values, fallback="Not specified"):
     rendered = [f"- {md_text(v).replace(chr(10), ' ')}" for v in values]
     return "\n".join(rendered) if rendered else f"- {fallback}"
 
-def build_files(request, decisions, name, request_sha, task=None, ledger=None):
+def build_files(request, decisions, name, request_sha, task=None, ledger=None, boundary_register=None):
     idea = request["idea"].strip()
     domain = request.get("domain", "not specified")
     summary = idea[:300]
@@ -65,6 +65,11 @@ def build_files(request, decisions, name, request_sha, task=None, ledger=None):
     else:
         question_lines = "\n".join(f"- [ ] {md_text(q).replace(chr(10), ' ')}" for q in request.get("open_questions", [])) or "- No open questions were supplied."
         clarification_md = "- No task clarification ledger was supplied; request questions remain unresolved."
+    boundary_items = (boundary_register or {"items":[]})["items"]
+    boundary_lines = []
+    for item in boundary_items:
+        boundary_lines.append(f"- **{md_text(item['boundary_id'])}** [{item['status']}] {item['category']}: {md_text(item['statement'])}")
+    boundary_md = "\n".join(boundary_lines) if boundary_lines else "- No boundary statements were supplied; the requester must define and confirm them before domain-specific implementation."
     manifest = {"schema_version":"1.0","name":name,"version":"0.1.0","summary":summary,
         "intended_tasks":outcomes,"unsupported_tasks":request["out_of_scope"],"supported_hosts":host_manifest,
         "entrypoint":"SKILL.md","tools":[],"maturity_claim":"L0","maintainer":request["maintenance_owner"]}
@@ -98,7 +103,7 @@ description: {json.dumps(summary, ensure_ascii=False)}
 5. Block only work dependent on an unresolved critical unknown. Continue independent work where safe and label limitations.
 6. Preserve source references and decision history. Update existing records by stable identifiers.
 7. Obtain human approval before external side effects, permission changes, publication or irreversible actions.
-8. Report completed, partial, blocked and unverified work truthfully.
+8. Report completed, partial, blocked and unverified work truthfully.\n9. At every user turn, review the capability boundary register; identify new, changed or conflicting boundaries, distinguish quality improvements from scope expansion, and ask for explicit confirmation before changing responsibilities. Do not repeat questions about unchanged confirmed boundaries. Use `devtools/capability_boundaries.py` to preserve boundary decisions by stable ID.
 
 ## Workflow
 
@@ -113,6 +118,12 @@ description: {json.dumps(summary, ensure_ascii=False)}
 
 {md_list(outcomes)}
 
+## Capability boundaries
+
+Review the boundary register on every user turn. Proposed items are not confirmed authorization. Confirm, reject or defer explicitly; distinguish quality improvement from new responsibility.
+
+{boundary_md}
+
 ## Scope
 
 ### In scope
@@ -120,6 +131,10 @@ description: {json.dumps(summary, ensure_ascii=False)}
 
 ### Out of scope
 {md_list(request['out_of_scope'])}
+
+## Capability boundaries
+
+{boundary_md}
 
 ## Inputs and outputs
 
@@ -181,6 +196,10 @@ Host status is declared from the request, not proof of installation or behaviora
 
 ## Out of scope
 {md_list(request['out_of_scope'])}
+
+## Capability boundaries
+
+{boundary_md}
 
 ## Inputs
 {md_list(request['inputs'])}
@@ -245,8 +264,8 @@ The manifest conservatively declares **L0**. Host compatibility is declared, not
 
 ## Documentation
 
-- [Requirements and scope](references/requirements-and-scope.md)
-- [Architecture decisions](docs/architecture-decisions.md)
+- [Requirements and scope](references/requirements-and-scope.md)\n- [Capability boundaries](references/capability-boundaries.md)
+- [Architecture decisions](docs/architecture-decisions.md)\n- [Capability boundary interaction](docs/capability-boundary-interaction.md)
 - [Evaluation scenarios](evals/scenarios/README.md)
 - [Changelog](CHANGELOG.md)
 """
@@ -297,6 +316,7 @@ Manifest 保守声明为 **L0**。宿主兼容性仅为需求声明，尚未经�
 ## 文档导航
 
 - [需求与范围](references/requirements-and-scope.md)
+- [能力边界交互规范](docs/capability-boundary-interaction.md)
 - [架构决策记录](docs/architecture-decisions.md)
 - [评测场景](evals/scenarios/README.md)
 - [变更记录](CHANGELOG.md)
@@ -338,6 +358,7 @@ def validate(root: Path) -> list[str]:
         ("factory/request.json","factory/factory-request.schema.json"),
         ("factory/task.json","factory/factory-task.schema.json"),
         ("factory/decision-ledger.json","factory/decision-ledger.schema.json"),
+        ("factory/boundary-register.json","factory/capability-boundary.schema.json"),
     ]
     for data_rel, schema_rel in schema_pairs:
         data_path, schema_path = root / data_rel, root / schema_rel
@@ -381,7 +402,7 @@ def validate(root: Path) -> list[str]:
                     errors.append("SKILL.md frontmatter requires name and description")
             except yaml.YAMLError as exc:
                 errors.append(f"invalid SKILL.md YAML: {exc}")
-    required = ["README.md","README.zh-CN.md","references/requirements-and-scope.md","docs/architecture-decisions.md","evals/scenarios/README.md","assets/workflow.svg","CHANGELOG.md"]
+    required = ["README.md","README.zh-CN.md","references/requirements-and-scope.md","references/capability-boundaries.md","docs/architecture-decisions.md","docs/capability-boundary-interaction.md","devtools/capability_boundaries.py","evals/scenarios/capability-boundary-interaction-v1.md","evals/scenarios/README.md","assets/workflow.svg","CHANGELOG.md"]
     for item in required:
         if not (root / item).is_file():
             errors.append(f"missing generated artifact: {item}")
@@ -491,7 +512,7 @@ jobs:
         "skill-manifest.json":json.dumps(manifest,ensure_ascii=False,indent=2),
         "schemas/skill-manifest.schema.json":MANIFEST_SCHEMA.read_text(encoding="utf-8"),
         "references/requirements-and-scope.md":scope,
-        "docs/architecture-decisions.md":"# Architecture decisions\n\n"+"\n".join(decisions_md)+"\n\nProposed records are not approvals.\n",
+        "docs/capability-boundary-interaction.md":(ROOT / "standard/capability-boundary-interaction-contract.md").read_text(encoding="utf-8").replace("schemas/capability-boundary.schema.json","../factory/capability-boundary.schema.json").replace("scripts/capability_boundaries.py","../devtools/capability_boundaries.py").replace("../evals/scenarios/capability-boundary-interaction-v1.md","../evals/scenarios/capability-boundary-interaction-v1.md"),\n        "devtools/capability_boundaries.py":(ROOT / "scripts/capability_boundaries.py").read_text(encoding="utf-8").replace('ROOT / "schemas/capability-boundary.schema.json"', 'ROOT / "factory/capability-boundary.schema.json"'),\n        "evals/scenarios/capability-boundary-interaction-v1.md":(ROOT / "evals/scenarios/capability-boundary-interaction-v1.md").read_text(encoding="utf-8").replace("../../standard/capability-boundary-interaction-contract.md","../../docs/capability-boundary-interaction.md"),\n        "docs/architecture-decisions.md":"# Architecture decisions\n\n"+"\n".join(decisions_md)+"\n\nProposed records are not approvals.\n",
         "evals/scenarios/README.md":eval_readme,"evals/scenarios/SCN-001-template.md":eval_template,
         "tests/test_project_contract.py":tests,"devtools/validate_project.py":validator,
         "assets/workflow.svg":svg,".github/workflows/validate.yml":ci,
@@ -501,20 +522,23 @@ jobs:
         "factory/factory-request.schema.json":REQUEST_SCHEMA.read_text(encoding="utf-8"),
         "factory/factory-task.schema.json":TASK_SCHEMA.read_text(encoding="utf-8"),
         "factory/decision-ledger.schema.json":(ROOT / "schemas/decision-ledger.schema.json").read_text(encoding="utf-8"),
+        "factory/capability-boundary.schema.json":(ROOT / "schemas/capability-boundary.schema.json").read_text(encoding="utf-8"),
+        "factory/boundary-register.json":json.dumps(boundary_register or {"schema_version":"1.0","review_policy":{"review_every_user_turn":True,"require_explicit_confirmation":True,"never_repeat_confirmed_boundaries":True,"never_expand_scope_silently":True},"items":[]},ensure_ascii=False,indent=2),
+        "references/capability-boundaries.md":"# Capability boundaries\n\nReview these boundaries on every user turn. Proposed items are not confirmed.\n\n"+boundary_md+"\n\nSee the [boundary interaction protocol](../docs/capability-boundary-interaction.md) and [machine-readable schema](../factory/capability-boundary.schema.json).\n",
         "factory/architecture-decision.schema.json":ADR_SCHEMA.read_text(encoding="utf-8"),
         "factory/architecture-decisions.json":json.dumps(decisions,ensure_ascii=False,indent=2),
-        **({"factory/task.json":json.dumps(task,ensure_ascii=False,indent=2), "factory/decision-ledger.json":json.dumps(ledger,ensure_ascii=False,indent=2)} if task else {}),
+        **({"factory/task.json":json.dumps(task,ensure_ascii=False,indent=2), "factory/decision-ledger.json":json.dumps(ledger,ensure_ascii=False,indent=2), "factory/boundary-register.json":json.dumps(boundary_register,ensure_ascii=False,indent=2)} if task else {}),
         "factory/generation-record.json":json.dumps(generation,ensure_ascii=False,indent=2),
     }
 
 def generate(request_path: Path | None, output: Path, name=None, decisions_path=None, task_dir: Path | None = None):
-    task = ledger = None
+    task = ledger = boundary_register = None
     if task_dir is not None:
         task_dir = task_dir.resolve(strict=True)
         factory_spec = importlib.util.spec_from_file_location("factory_task_contract", ROOT / "scripts/factory.py")
         factory_module = importlib.util.module_from_spec(factory_spec)
         factory_spec.loader.exec_module(factory_module)
-        task_dir, task, ledger = factory_module.load_task(task_dir)
+        task_dir, task, ledger, boundary_register = factory_module.load_task(task_dir)
         request_path = factory_module.task_file(task_dir, "request.json")
         validate(task, TASK_SCHEMA, "task")
         validate(ledger, ROOT / "schemas/decision-ledger.schema.json", "decision ledger")
@@ -522,11 +546,18 @@ def generate(request_path: Path | None, output: Path, name=None, decisions_path=
             raise ValueError("cannot generate a project from a blocked factory task")
         if task["current_stage"] not in {"implementation","verification","evaluation","delivery"}:
             raise ValueError("project generation requires the task to reach the implementation stage")
+        if any(item["status"] == "proposed" for item in boundary_register["items"]):
+            raise ValueError("cannot generate from a task while capability boundaries remain unconfirmed")
     if request_path is None:
         raise ValueError("provide --request or --task-dir")
     request_path = request_path.resolve(strict=True)
     request = load_json(request_path)
     validate(request, REQUEST_SCHEMA, "request")
+    if boundary_register is None:
+        boundary_spec = importlib.util.spec_from_file_location("capability_boundaries", ROOT / "scripts/capability_boundaries.py")
+        boundary_module = importlib.util.module_from_spec(boundary_spec)
+        boundary_spec.loader.exec_module(boundary_module)
+        boundary_register = boundary_module.from_request(request)
     decisions = []
     if decisions_path:
         raw = load_json(decisions_path.resolve(strict=True))
@@ -555,7 +586,7 @@ def generate(request_path: Path | None, output: Path, name=None, decisions_path=
         raise FileExistsError(f"refusing to overwrite or use invalid output path: {destination}")
     request_snapshot = json.dumps(request, ensure_ascii=False, indent=2) + "\n"
     request_sha = hashlib.sha256(request_snapshot.encode("utf-8")).hexdigest()
-    files = build_files(request, decisions, project_name, request_sha, task, ledger)
+    files = build_files(request, decisions, project_name, request_sha, task, ledger, boundary_register)
     staging = Path(tempfile.mkdtemp(prefix=f".{project_name}.staging-", dir=parent))
     try:
         for relative, content in files.items():

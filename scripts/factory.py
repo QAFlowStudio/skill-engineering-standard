@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Create and track evidence-gated Skill Factory tasks."""
 from __future__ import annotations
-import argparse, hashlib, json, re, sys
+import argparse, hashlib, importlib.util, json, re, sys
 from datetime import datetime, timezone
 from pathlib import Path
 from jsonschema import Draft202012Validator, FormatChecker
@@ -9,6 +9,10 @@ ROOT=Path(__file__).resolve().parents[1]
 REQUEST_SCHEMA=ROOT/"schemas/factory-request.schema.json"
 TASK_SCHEMA=ROOT/"schemas/factory-task.schema.json"
 LEDGER_SCHEMA=ROOT/"schemas/decision-ledger.schema.json"
+BOUNDARY_SCHEMA=ROOT/"schemas/capability-boundary.schema.json"
+def boundary_module():
+ spec=importlib.util.spec_from_file_location("capability_boundaries",ROOT/"scripts/capability_boundaries.py")
+ module=importlib.util.module_from_spec(spec); spec.loader.exec_module(module); return module
 STAGES=("intake","clarification","architecture","implementation","verification","evaluation","delivery")
 def now(): return datetime.now(timezone.utc).isoformat(timespec="seconds")
 def read_json(path): return json.loads(Path(path).read_text(encoding="utf-8"))
@@ -18,7 +22,7 @@ def validate_document(data,schema_path):
  if errors: raise ValueError("invalid {}: {}".format(Path(schema_path).name,"; ".join(e.message for e in errors)))
 def write_json(path,data):
  path=Path(path)
- schema_path={"task.json":TASK_SCHEMA,"decision-ledger.json":LEDGER_SCHEMA}.get(path.name)
+ schema_path={"task.json":TASK_SCHEMA,"decision-ledger.json":LEDGER_SCHEMA,"boundary-register.json":BOUNDARY_SCHEMA}.get(path.name)
  if schema_path:
   validate_document(data,schema_path)
   if path.name=="task.json": validate_task_progress(data,path.parent)
@@ -47,10 +51,14 @@ def create_task(request_path,workspace):
  questions=[{"question_id":f"Q{i:03d}","question":q,"status":"open"} for i,q in enumerate(request.get("open_questions",[]),1)]
  ledger={"schema_version":"1.0","open_questions":questions,"decisions":[]}
  write_json(task_dir/"decision-ledger.json",ledger)
+ write_json(task_dir/"boundary-register.json",boundary_module().from_request(request))
  task={"schema_version":"1.0","task_id":task_id,"status":"in_progress","current_stage":"intake","created_at":now(),"updated_at":now(),"request_sha256":hashlib.sha256(request_snapshot.encode("utf-8")).hexdigest(),"stage_history":[{"stage":"intake","entered_at":now(),"evidence":[]}],"completed_stages":[]}
  write_json(task_dir/"task.json",task)
  lines=["# Skill Factory Task", "",f"- Task ID: `{task_id}`","- Status: `{}`".format(task["status"]),"- Current stage: `{}`".format(task["current_stage"]),"", "## Idea", "",request["idea"],"", "## Open questions",""]
  lines += ["- [ ] {question_id}: {question}".format(question_id=q["question_id"],question=q["question"]) for q in questions] or ["- No open questions were supplied."]
+ boundary_register=read_json(task_dir/"boundary-register.json")
+ lines += ["","## Capability boundaries",""]
+ lines += ["- [{status}] {boundary_id} ({category}): {statement}".format(**item) for item in boundary_register["items"]]
  lines += ["","## Production stages",""]+[f"- [ ] {stage}" for stage in STAGES]
  lines += ["","This task record tracks progress; stage completion requires evidence and does not by itself certify quality or maturity.",""]
  (task_dir/"TASK.md").write_text("\n".join(lines),encoding="utf-8")
@@ -97,16 +105,17 @@ def load_task(task_dir):
  task_dir=Path(task_dir).resolve(strict=True)
  task=read_json(task_file(task_dir,"task.json"))
  ledger=read_json(task_file(task_dir,"decision-ledger.json"))
+ boundaries=read_json(task_file(task_dir,"boundary-register.json"))
  request_path=task_file(task_dir,"request.json")
- validate_document(task,TASK_SCHEMA); validate_document(ledger,LEDGER_SCHEMA)
+ validate_document(task,TASK_SCHEMA); validate_document(ledger,LEDGER_SCHEMA); boundary_module().validate(boundaries)
  if task["request_sha256"]!=hashlib.sha256(request_path.read_bytes()).hexdigest():
   raise ValueError("task request digest does not match the immutable request snapshot")
  validate_task_progress(task,task_dir)
- return task_dir,task,ledger
+ return task_dir,task,ledger,boundaries
 def resolve_question(task_dir,question_id,answer,source):
  if not answer.strip(): raise ValueError("decision answer must not be empty")
  if not source.strip(): raise ValueError("decision source must not be empty")
- task_dir,task,ledger=load_task(task_dir)
+ task_dir,task,ledger,boundaries=load_task(task_dir)
  question=next((q for q in ledger["open_questions"] if q["question_id"]==question_id and q["status"]=="open"),None)
  if question is None: raise ValueError(f"no open question found: {question_id}")
  question["status"]="resolved"; question["answer"]=answer; question["source"]=source; question["resolved_at"]=now()
@@ -120,12 +129,16 @@ def validate_evidence(task_dir,evidence_path):
  if task_dir not in resolved.parents or not resolved.is_file(): raise ValueError("evidence file must exist inside the task directory")
  return str(evidence)
 def advance_task(task_dir,evidence_path):
- task_dir,task,ledger=load_task(task_dir)
+ task_dir,task,ledger,boundaries=load_task(task_dir)
  current=task["current_stage"]; index=STAGES.index(current)
  if index==len(STAGES)-1: raise ValueError("task is already at the final stage")
  next_stage=STAGES[index+1]
  if next_stage=="architecture" and any(q["status"]=="open" for q in ledger["open_questions"]):
   raise ValueError("cannot enter architecture while clarification questions remain open")
+ if next_stage=="architecture" and boundary_module().unresolved(boundaries):
+  raise ValueError("cannot enter architecture while capability boundaries remain unconfirmed")
+ if current in STAGES[2:] and boundary_module().unresolved(boundaries):
+  raise ValueError("cannot advance while capability boundaries remain unconfirmed")
  evidence=validate_evidence(task_dir,evidence_path)
  task["stage_history"][-1]["evidence"].append(evidence)
  task["completed_stages"].append(current)
@@ -134,9 +147,10 @@ def advance_task(task_dir,evidence_path):
  write_json(task_dir/"task.json",task)
  return task
 def complete_task(task_dir,evidence_path):
- task_dir,task,ledger=load_task(task_dir)
+ task_dir,task,ledger,boundaries=load_task(task_dir)
  if task["current_stage"]!="delivery": raise ValueError("task can only be completed from the delivery stage")
  if any(q["status"]=="open" for q in ledger["open_questions"]): raise ValueError("cannot complete task while clarification questions remain open")
+ if boundary_module().unresolved(boundaries): raise ValueError("cannot complete task while capability boundaries remain unconfirmed")
  evidence=validate_evidence(task_dir,evidence_path)
  task["stage_history"][-1]["evidence"].append(evidence)
  task["completed_stages"].append("delivery")

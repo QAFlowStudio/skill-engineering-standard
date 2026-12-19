@@ -1,11 +1,22 @@
-import json
+import json, importlib.util
 from pathlib import Path
 import pytest
-from scripts.factory import create_task, resolve_question, advance_task, validate_request
+from scripts.factory import create_task as _create_task, resolve_question, advance_task, validate_request
 ROOT=Path(__file__).resolve().parents[1]
+def create_task(request_path, workspace):
+ task_dir=_create_task(request_path,workspace)
+ spec=importlib.util.spec_from_file_location("capability_boundaries",ROOT/"scripts/capability_boundaries.py")
+ module=importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
+ register=module.load(task_dir/"boundary-register.json")
+ for item in register["items"]:
+  module.decide(task_dir/"boundary-register.json",item["boundary_id"],"confirmed","test fixture","explicit test setup")
+ return task_dir
+
 def request_copy(tmp_path,questions=None):
  data=json.loads((ROOT/"templates/factory-request.json").read_text(encoding="utf-8"))
  data["open_questions"]=questions or []
+ data["in_scope"]=[]
+ data["out_of_scope"]=[]
  path=tmp_path/"request.json"; path.write_text(json.dumps(data,ensure_ascii=False),encoding="utf-8"); return path
 def test_create_task_persists_request_and_question_ledger(tmp_path):
  task_dir=create_task(request_copy(tmp_path,["Which system owns the source data?"]),tmp_path/"workspace")
@@ -86,7 +97,7 @@ def test_task_history_rejects_deleted_evidence(tmp_path):
   load_task(task_dir)
 
 
-@pytest.mark.parametrize("snapshot_name", ["request.json","task.json","decision-ledger.json"])
+@pytest.mark.parametrize("snapshot_name", ["request.json","task.json","decision-ledger.json","boundary-register.json"])
 def test_task_snapshots_must_not_be_symlinks(tmp_path,snapshot_name):
  from scripts.factory import load_task
  task_dir=create_task(request_copy(tmp_path),tmp_path/"workspace")
@@ -97,3 +108,87 @@ def test_task_snapshots_must_not_be_symlinks(tmp_path,snapshot_name):
  original.symlink_to(external)
  with pytest.raises(ValueError,match="symlink"):
   load_task(task_dir)
+
+
+def test_task_requires_explicit_boundary_confirmation_before_architecture(tmp_path):
+ from scripts.factory import advance_task
+ spec=importlib.util.spec_from_file_location("capability_boundaries",ROOT/"scripts/capability_boundaries.py")
+ module=importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
+ data=json.loads((ROOT/"templates/factory-request.json").read_text(encoding="utf-8"))
+ data["open_questions"]=[]
+ path=tmp_path/"request-with-boundaries.json"
+ path.write_text(json.dumps(data,ensure_ascii=False),encoding="utf-8")
+ task_dir=_create_task(path,tmp_path/"workspace")
+ (task_dir/"intake.md").write_text("intake evidence",encoding="utf-8")
+ with pytest.raises(ValueError,match="capability boundaries remain unconfirmed"):
+  advance_task(task_dir,"intake.md")
+ register=module.load(task_dir/"boundary-register.json")
+ for item in register["items"]:
+  module.decide(task_dir/"boundary-register.json",item["boundary_id"],"confirmed","requester","explicit user confirmation")
+ assert "[confirmed] B001" in (task_dir/"TASK.md").read_text(encoding="utf-8")
+ task=advance_task(task_dir,"intake.md")
+ assert task["current_stage"]=="clarification"
+
+def test_boundary_register_preserves_confirmed_items_when_new_scope_is_proposed(tmp_path):
+ spec=importlib.util.spec_from_file_location("capability_boundaries",ROOT/"scripts/capability_boundaries.py")
+ module=importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
+ path=tmp_path/"boundaries.json"
+ module.save(path,module.from_request({"in_scope":["Create requirements documents"],"out_of_scope":["Create visual UI designs"]}))
+ original=module.decide(path,"B001","confirmed","requester","turn 1 explicit confirmation")
+ proposal=module.add(path,"must_do","Create detailed product wireframes","critical",["product design"],"turn 3 new request")
+ data=module.load(path)
+ assert data["items"][0]["status"]=="confirmed"
+ assert data["items"][0]["confirmed_at"]==original["confirmed_at"]
+ assert proposal["status"]=="proposed"
+ assert [x["boundary_id"] for x in module.unresolved(data)]==["B002","B003","B004"]
+ with pytest.raises(ValueError,match="only proposed"):
+  module.decide(path,"B001","rejected","requester","turn 4")
+
+
+def test_new_boundary_proposal_blocks_dependent_lifecycle_progress(tmp_path):
+ spec=importlib.util.spec_from_file_location("capability_boundaries",ROOT/"scripts/capability_boundaries.py")
+ module=importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
+ task_dir=create_task(request_copy(tmp_path),tmp_path/"workspace")
+ (task_dir/"evidence.md").write_text("reviewed evidence",encoding="utf-8")
+ advance_task(task_dir,"evidence.md")
+ advance_task(task_dir,"evidence.md")
+ module.add(task_dir/"boundary-register.json","must_not_do","Do not access personal data outside the approved corpus","critical",["data access"],"new request in turn 4")
+ assert "[proposed]" in (task_dir/"TASK.md").read_text(encoding="utf-8")
+ with pytest.raises(ValueError,match="cannot advance while capability boundaries remain unconfirmed"):
+  advance_task(task_dir,"evidence.md")
+
+
+def test_confirmed_boundary_can_be_superseded_without_losing_history(tmp_path):
+ spec=importlib.util.spec_from_file_location("capability_boundaries",ROOT/"scripts/capability_boundaries.py")
+ module=importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
+ path=tmp_path/"boundaries.json"
+ module.save(path,module.from_request({"in_scope":["Create requirements documents"],"out_of_scope":["Create visual UI designs"]}))
+ module.decide(path,"B001","confirmed","requester","turn 1")
+ replacement=module.add(path,"must_do","Create requirements documents and trace acceptance criteria","critical",["requirements"],"changed instruction in turn 4",supersedes="B001")
+ module.decide(path,replacement["boundary_id"],"confirmed","requester","explicit confirmation in turn 4")
+ data=module.load(path)
+ old=next(x for x in data["items"] if x["boundary_id"]=="B001")
+ new=next(x for x in data["items"] if x["boundary_id"]==replacement["boundary_id"])
+ assert old["status"]=="superseded"
+ assert old["superseded_by"]==new["boundary_id"]
+ assert old["statement"]=="Create requirements documents"
+ assert new["status"]=="confirmed" and new["supersedes"]=="B001"
+
+
+def test_boundary_register_refuses_symlinked_records(tmp_path):
+ spec=importlib.util.spec_from_file_location("capability_boundaries",ROOT/"scripts/capability_boundaries.py")
+ module=importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
+ original=tmp_path/"original.json"
+ module.save(original,module.from_request({"in_scope":["Create requirements documents"]}))
+ link=tmp_path/"boundary-register.json"
+ link.symlink_to(original)
+ with pytest.raises(ValueError,match="must not be a symlink"):
+  module.load(link)
+
+def test_critical_boundary_cannot_be_deferred(tmp_path):
+ spec=importlib.util.spec_from_file_location("capability_boundaries",ROOT/"scripts/capability_boundaries.py")
+ module=importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
+ path=tmp_path/"boundaries.json"
+ module.save(path,module.from_request({"out_of_scope":["Publish externally"]}))
+ with pytest.raises(ValueError,match="only low-criticality"):
+  module.decide(path,"B001","deferred","requester","turn 2","Not decided yet")
