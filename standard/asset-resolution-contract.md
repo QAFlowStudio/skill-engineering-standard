@@ -19,7 +19,7 @@ The resolver rejects candidates, reference-only assets, rights-review items, unt
 
 ## Deterministic lock
 
-The output lock records host, exact asset versions, manifest SHA-256, source repository/commit, source file paths and SHA-256 digests, and declared dependencies. Sort ordering is stable so the same inputs and files produce the same lock.
+The output lock records host, exact asset versions, manifest SHA-256, source repository/commit, source file paths and SHA-256 digests. Every source file digest must match the manifest's pinned provenance record for that exact repository, commit and path. The lock also records declared dependencies. Sort ordering is stable so the same inputs and files produce the same lock.
 
 The lock is a reproducibility record, not proof that an asset's behavior is correct. Approval still requires the complete asset lifecycle, including integration and host tests.
 

@@ -242,7 +242,8 @@
                 "type": "string"
               },
               "file_sha": {
-                "type": "string"
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
               }
             }
           }
@@ -424,4 +425,4 @@
       }
     }
   ]
-}
+}\n

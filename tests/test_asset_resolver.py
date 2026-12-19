@@ -23,13 +23,14 @@ def fixture_root(tmp_path):
     source.parent.mkdir(parents=True, exist_ok=True)
     source.write_text("VALUE = 1\n", encoding="utf-8")
     commit = "a" * 40
+    source_digest = hashlib.sha256(source.read_bytes()).hexdigest()
     manifest = {
         "schema_version":"1.0","asset_id":"workflow.demo","name":"Demo approved asset","version":"1.0.0","status":"approved",
         "purpose":"Test fixture","non_goals":[],
         "interface":{"inputs":[],"outputs":[],"failure_modes":[{"code":"INVALID","behavior":"block"}]},
         "dependencies":[],
         "host_compatibility":[{"host":"Codex CLI","status":"tested"}],
-        "provenance":{"source_type":"original","sources":[{"repository":"local","commit":commit,"path":"scripts/asset.py"}],"license_review":"not_applicable"},
+        "provenance":{"source_type":"original","sources":[{"repository":"local","commit":commit,"path":"scripts/asset.py","file_sha":source_digest}],"license_review":"not_applicable"},
         "verification":{"test_status":"passed","tests":["tests/test_asset.py"],"limitations":[]},
         "owner":"test"
     }
@@ -84,3 +85,9 @@ def test_duplicate_asset_ids_are_rejected(tmp_path):
     request = {"host":"codex","assets":[{"asset_id":"workflow.demo","version":"1.0.0"},{"asset_id":"workflow.demo","version":"1.0.0"}]}
     with pytest.raises(ValueError, match="must be unique"):
         resolver.resolve_assets(root, request)
+
+def test_source_file_must_match_pinned_provenance_digest(tmp_path):
+    root = fixture_root(tmp_path)
+    (root / "scripts/asset.py").write_text("VALUE = 2\\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="source digest mismatch"):
+        resolver.resolve_assets(root, {"host":"codex","assets":[{"asset_id":"workflow.demo","version":"1.0.0"}]})

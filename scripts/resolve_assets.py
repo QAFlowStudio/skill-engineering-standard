@@ -75,7 +75,19 @@ def resolve_assets(root: Path, request: dict) -> dict:
             source_path = (root / relative).resolve()
             if relative.is_absolute() or not inside(source_path, root) or not source_path.is_file():
                 raise ValueError(f"asset source file is missing or escapes repository: {source_name}")
-            source_files.append({"path": relative.as_posix(), "sha256": digest(source_path)})
+            provenance = [
+                item for item in manifest["provenance"]["sources"]
+                if item["repository"] == source["repository"]
+                and item["commit"] == source["commit"]
+                and item["path"] == source_name
+                and item.get("file_sha")
+            ]
+            if len(provenance) != 1:
+                raise ValueError(f"pinned source provenance digest is missing or ambiguous: {source_name}")
+            actual_digest = digest(source_path)
+            if actual_digest != provenance[0]["file_sha"]:
+                raise ValueError(f"source digest mismatch against pinned provenance: {source_name}")
+            source_files.append({"path": relative.as_posix(), "sha256": actual_digest})
         locked.append({
             "asset_id": entry["asset_id"],
             "version": manifest["version"],
