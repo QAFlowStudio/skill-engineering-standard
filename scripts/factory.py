@@ -47,6 +47,8 @@ def load_task(task_dir):
  task_dir=Path(task_dir).resolve(); task=read_json(task_dir/"task.json"); ledger=read_json(task_dir/"decision-ledger.json")
  return task_dir,task,ledger
 def resolve_question(task_dir,question_id,answer,source):
+ if not answer.strip(): raise ValueError("decision answer must not be empty")
+ if not source.strip(): raise ValueError("decision source must not be empty")
  task_dir,task,ledger=load_task(task_dir)
  question=next((q for q in ledger["open_questions"] if q["question_id"]==question_id and q["status"]=="open"),None)
  if question is None: raise ValueError(f"no open question found: {question_id}")
