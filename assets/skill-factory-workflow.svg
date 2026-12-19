@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1280" viewBox="0 0 900 1280" role="img" aria-labelledby="title desc">
+<title id="title">Skill 工程工厂标准工作流程</title>
+<desc id="desc">从想法、需求或资料输入开始，经过准入与范围识别、决策与路由、资产审查、架构设计、Skill 工程生成、自动化校验、真实 Agent 评测、证据审查与成熟度判定，最终进入反馈改进闭环。</desc>
+<defs>
+<style>
+.bg{fill:#f8fafc}.frame{fill:#fff;stroke:#dbe3ee;stroke-width:1.5}.blue{fill:#edf4ff;stroke:#9fc5fa;stroke-width:1.5}.green{fill:#eaf7f2;stroke:#9bd8c4;stroke-width:1.5}.gray{fill:#f3f4f6;stroke:#d1d5db;stroke-width:1.3}
+.h{font:600 21px Arial,"Microsoft YaHei",sans-serif;fill:#172033}.p{font:15px Arial,"Microsoft YaHei",sans-serif;fill:#596579}.arrow{font:25px Arial,sans-serif;fill:#64748b}.note{font:13px Arial,"Microsoft YaHei",sans-serif;fill:#64748b}
+</style>
+</defs>
+<rect class="bg" width="900" height="1280" rx="18"/>
+<rect class="frame" x="8" y="8" width="884" height="1264" rx="18"/>
+<text class="h" x="450" y="48" text-anchor="middle" font-size="24">从需求输入到可验证的 Skill 工程交付</text>
+<text class="p" x="450" y="76" text-anchor="middle">跨领域通用工厂流程 · 按任务规模、风险和证据选择必要阶段</text>
+<rect class="blue" x="32" y="105" width="836" height="78" rx="13"/>
+<text class="h" x="450" y="137" text-anchor="middle">1. 想法、需求与已有资料</text>
+<text class="p" x="450" y="162" text-anchor="middle">目标 · 使用者 · 来源材料 · 约束</text>
+<text class="arrow" x="450" y="213" text-anchor="middle">↓</text>
+<rect class="blue" x="32" y="226" width="836" height="78" rx="13"/>
+<text class="h" x="450" y="258" text-anchor="middle">2. 输入识别与任务准入</text>
+<text class="p" x="450" y="283" text-anchor="middle">范围识别 · 信息完整度 · 风险与非目标</text>
+<text class="arrow" x="450" y="334" text-anchor="middle">↓</text>
+<rect class="blue" x="32" y="347" width="836" height="78" rx="13"/>
+<text class="h" x="450" y="379" text-anchor="middle">3. 决策、澄清与自适应路由</text>
+<text class="p" x="450" y="404" text-anchor="middle">事实 / 假设 / 未知 / 冲突 · 关键缺口门禁 · 最小充分路径</text>
+<text class="arrow" x="450" y="455" text-anchor="middle">↓</text>
+<rect class="frame" x="32" y="468" width="836" height="78" rx="13"/>
+<text class="h" x="450" y="500" text-anchor="middle">4. 资产检索与复用审查</text>
+<text class="p" x="450" y="525" text-anchor="middle">来源与许可 · 版本与摘要 · 依赖 · 宿主兼容性</text>
+<text class="arrow" x="450" y="576" text-anchor="middle">↓</text>
+<rect class="frame" x="32" y="589" width="836" height="78" rx="13"/>
+<text class="h" x="450" y="621" text-anchor="middle">5. Skill 架构与工程方案</text>
+<text class="p" x="450" y="646" text-anchor="middle">能力边界 · 入口与资源 · 工具必要性 · 交付契约</text>
+<text class="arrow" x="450" y="697" text-anchor="middle">↓</text>
+<rect class="frame" x="32" y="710" width="836" height="78" rx="13"/>
+<text class="h" x="450" y="742" text-anchor="middle">6. Skill 项目生成与组装</text>
+<text class="p" x="450" y="767" text-anchor="middle">SKILL.md · references · 必要脚本 · tests · evals · README · manifest</text>
+<text class="arrow" x="450" y="818" text-anchor="middle">↓</text>
+<rect class="green" x="32" y="831" width="836" height="78" rx="13"/>
+<text class="h" x="450" y="863" text-anchor="middle">7. 工程校验与质量门禁</text>
+<text class="p" x="450" y="888" text-anchor="middle">Schema · 静态检查 · 自动化测试 · 安全与交付核验</text>
+<text class="arrow" x="450" y="939" text-anchor="middle">↓</text>
+<rect class="green" x="32" y="952" width="836" height="78" rx="13"/>
+<text class="h" x="450" y="984" text-anchor="middle">8. 真实 Agent 场景评测</text>
+<text class="p" x="450" y="1009" text-anchor="middle">Codex / Claude Code · 决策行为 · 异常恢复 · 回归与重复运行</text>
+<text class="arrow" x="450" y="1060" text-anchor="middle">↓</text>
+<rect class="green" x="32" y="1073" width="836" height="78" rx="13"/>
+<text class="h" x="450" y="1105" text-anchor="middle">9. 证据审查与成熟度判定</text>
+<text class="p" x="450" y="1130" text-anchor="middle">证据完整性 · 人工复核 · L0–L5 门禁 · 真实限制披露</text>
+<rect class="gray" x="32" y="1170" width="836" height="78" rx="13"/>
+<text class="h" x="450" y="1202" text-anchor="middle">↻ 10. 反馈、修订与持续改进</text>
+<text class="p" x="450" y="1227" text-anchor="middle">失败案例回流 · 受影响范围重评 · 版本回归 · 生产反馈</text>
+</svg>
