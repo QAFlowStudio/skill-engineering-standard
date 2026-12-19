@@ -32,34 +32,46 @@ def slugify(value):
         value = "skill-project-" + hashlib.sha256(original.encode("utf-8")).hexdigest()[:8]
     return value[:60].rstrip("-")
 
+def md_text(value):
+    """Render request-controlled text as literal Markdown content, not structure."""
+    value = str(value).replace(chr(92), chr(92) * 2)
+    value = value.replace(chr(13) + chr(10), chr(10)).replace(chr(13), chr(10))
+    special = set(chr(92) + chr(96) + "*_{}[]<>()#+-.!|>")
+    return chr(10).join("".join(chr(92) + char if char in special else char for char in line)
+                       for line in value.split(chr(10)))
+
 def md_list(values, fallback="Not specified"):
     values = list(dict.fromkeys(str(v).strip() for v in values if str(v).strip()))
-    return "\n".join(f"- {v}" for v in values) if values else f"- {fallback}"
+    rendered = [f"- {md_text(v).replace(chr(10), ' ')}" for v in values]
+    return "\n".join(rendered) if rendered else f"- {fallback}"
 
 def build_files(request, decisions, name, request_sha, task=None, ledger=None):
     idea = request["idea"].strip()
     domain = request.get("domain", "not specified")
     summary = idea[:300]
+    idea_md = md_text(idea)
+    summary_md = md_text(summary).replace("\n", " ")
+    domain_md = md_text(domain)
     outcomes = list(dict.fromkeys(request["desired_outcomes"]))
     hosts = request["target_hosts"]
-    host_lines = "\n".join(f"- {h['name']}: {'unsupported' if h['status'] == 'unsupported' else 'declared'}" for h in hosts)
+    host_lines = "\n".join(f"- {md_text(h['name'])}: {'unsupported' if h['status'] == 'unsupported' else 'declared'}" for h in hosts)
     host_manifest = [{"name": h["name"], "status": "unsupported" if h["status"] == "unsupported" else "declared",
                       **({"version": h["version"]} if h.get("version") else {})} for h in hosts]
     if ledger:
         open_items = [q for q in ledger["open_questions"] if q["status"] == "open"]
         resolved_items = [q for q in ledger["open_questions"] if q["status"] == "resolved"]
-        question_lines = "\n".join(f"- [ ] {q['question_id']}: {q['question']}" for q in open_items) or "- No unresolved questions."
-        clarification_md = "\n".join(f"- {q['question_id']}: {q['question']}\n  - Answer: {q['answer']}\n  - Source: {q['source']}" for q in resolved_items) or "- No resolved clarification records."
+        question_lines = "\n".join(f"- [ ] {md_text(q['question_id'])}: {md_text(q['question'])}" for q in open_items) or "- No unresolved questions."
+        clarification_md = "\n".join(f"- {md_text(q['question_id'])}: {md_text(q['question'])}\n  - Answer: {md_text(q['answer'])}\n  - Source: {md_text(q['source'])}" for q in resolved_items) or "- No resolved clarification records."
     else:
-        question_lines = "\n".join(f"- [ ] {q}" for q in request.get("open_questions", [])) or "- No open questions were supplied."
+        question_lines = "\n".join(f"- [ ] {md_text(q).replace(chr(10), ' ')}" for q in request.get("open_questions", [])) or "- No open questions were supplied."
         clarification_md = "- No task clarification ledger was supplied; request questions remain unresolved."
     manifest = {"schema_version":"1.0","name":name,"version":"0.1.0","summary":summary,
         "intended_tasks":outcomes,"unsupported_tasks":request["out_of_scope"],"supported_hosts":host_manifest,
         "entrypoint":"SKILL.md","tools":[],"maturity_claim":"L0","maintainer":request["maintenance_owner"]}
     decisions_md = []
     for d in decisions:
-        decisions_md += [f"### {d['decision_id']} — {d['title']}","",f"- Status: **{d['status']}**",
-                         f"- Decision: {d['decision']}",f"- Rationale: {d['rationale']}",""]
+        decisions_md += [f"### {md_text(d['decision_id'])} — {md_text(d['title'])}","",f"- Status: **{md_text(d['status'])}**",
+                         f"- Decision: {md_text(d['decision'])}",f"- Rationale: {md_text(d['rationale'])}",""]
     if not decisions_md:
         decisions_md = ["No architecture decisions were supplied. Do not infer an architecture from this empty section."]
     skill = f"""---
@@ -71,7 +83,7 @@ description: {json.dumps(summary, ensure_ascii=False)}
 
 ## Purpose
 
-{idea}
+{idea_md}
 
 ## Intended users
 
@@ -152,11 +164,11 @@ Host status is declared from the request, not proof of installation or behaviora
 
 ## Domain
 
-{domain}
+{domain_md}
 
 ## Problem and intended outcome
 
-{idea}
+{idea_md}
 
 ## Intended users
 {md_list(request['intended_users'])}
@@ -184,19 +196,19 @@ Host status is declared from the request, not proof of installation or behaviora
 
 ## Integrations and permissions
 
-""" + ("\n".join(f"- **{i['name']}** — {i['purpose']}; permissions: {', '.join(i.get('permissions', [])) or 'not specified'}"
+""" + ("\n".join(f"- **{md_text(i['name'])}** — {md_text(i['purpose'])}; permissions: {', '.join(md_text(p) for p in i.get('permissions', [])) or 'not specified'}"
                   for i in request.get("integrations", [])) or "- None specified.")
     readme_en = f"""# {name}
 
 [English](README.md) | [简体中文](README.zh-CN.md)
 
-> {summary}
+> {summary_md}
 
 This repository contains an initial Skill project candidate generated from a structured factory request. It requires review and implementation; it is not production-ready.
 
 ## Purpose
 
-{idea}
+{idea_md}
 
 ## Workflow
 
@@ -242,13 +254,13 @@ The manifest conservatively declares **L0**. Host compatibility is declared, not
 
 [English](README.md) | [简体中文](README.zh-CN.md)
 
-> {summary}
+> {summary_md}
 
 本仓库是根据结构化工厂需求生成的初始 Skill 工程候选项目，仍需审查和实现，不代表已达到生产就绪状态。
 
 ## 项目用途
 
-{idea}
+{idea_md}
 
 ## 工作流程
 

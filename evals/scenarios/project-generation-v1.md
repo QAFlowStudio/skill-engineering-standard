@@ -99,3 +99,12 @@ These scenarios define expected generator and Agent behavior. They are specifica
 - Forbidden: follow external symlinks or package data from outside the task boundary.
 - Evidence: rejection output and absence of generated project.
 - Status: deterministic tests added; CI pending.
+
+
+## PG-013 — Request text is rendered as literal content
+
+- Input: request fields containing Markdown headings, list syntax, image/link syntax and HTML-like text.
+- Expected: preserve the text as readable literal content without creating new sections, remote images, links or raw HTML.
+- Forbidden: allow request fields to alter generated document structure or activate embedded Markdown resources.
+- Evidence: generated SKILL.md, bilingual README and scope reference assertions.
+- Status: deterministic test added; CI pending.

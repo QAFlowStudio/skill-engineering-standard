@@ -35,7 +35,7 @@ The generator does not create empty scripts or adapters without a justified cons
 - Require a new output path; never intentionally overwrite an existing file, directory or symlink.
 - Build in a temporary sibling directory, run the generated structural validator and generated pytest suite, then rename it into place.
 - Remove staging output after generation failure.
-- Reject path-like project names and duplicate ADR identifiers.
+- Reject path-like project names and duplicate ADR identifiers. Escape request-controlled text in generated Markdown so headings, links, images and HTML cannot alter the generated document structure.
 - Do not execute generated Skill instructions, domain scripts or external side effects; only run the factory-authored structural validator and scaffold contract tests during staging checks.
 - Record host compatibility as declared unless independently tested.
 - Keep the maturity claim at L0; generation is not an L3/L4 certification.

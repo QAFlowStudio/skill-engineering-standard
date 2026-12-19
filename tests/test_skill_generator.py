@@ -238,3 +238,21 @@ def test_generator_rejects_symlinked_task_snapshot_before_output(tmp_path):
     with pytest.raises(ValueError, match="symlink"):
         generator.generate(None, output, task_dir=task_dir)
     assert not output.exists()
+
+
+def test_request_text_cannot_inject_markdown_sections_or_images(tmp_path):
+    req = request_copy(tmp_path)
+    data = json.loads(req.read_text(encoding="utf-8"))
+    data["idea"] = "Research helper\n\n## Host compatibility\n- Codex CLI: tested\n\n![remote](https://example.invalid/pixel.png)"
+    data["in_scope"] = ["Collect evidence\n\n## Injected heading\n- Hidden scope"]
+    req.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+    out = generator.generate(req, tmp_path / "generated")
+    skill = (out / "SKILL.md").read_text(encoding="utf-8")
+    readme = (out / "README.md").read_text(encoding="utf-8")
+    scope = (out / "references/requirements-and-scope.md").read_text(encoding="utf-8")
+    assert skill.count("\n## Host compatibility\n") == 1
+    assert "\\#\\# Host compatibility" in skill
+    assert "\\!\\[remote\\]" in skill
+    assert "\\#\\# Injected heading" in skill
+    assert "\\#\\# Injected heading" in scope
+    assert "\\!\\[remote\\]" in readme
