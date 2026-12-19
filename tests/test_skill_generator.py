@@ -283,6 +283,7 @@ def test_generator_blocks_task_with_new_unconfirmed_boundary(tmp_path):
     factory_spec.loader.exec_module(factory)
     task_dir = factory.create_task(request_copy(tmp_path), tmp_path)
     confirm_fixture_boundaries(task_dir)
+    factory.resolve_question(task_dir, "Q001", "Confirmed", "requester")
     (task_dir / "evidence.md").write_text("Reviewed.", encoding="utf-8")
     for _ in range(3):
         factory.advance_task(task_dir, "evidence.md")

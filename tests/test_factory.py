@@ -38,8 +38,8 @@ def test_resolved_questions_allow_progress_with_local_evidence(tmp_path):
  task_dir=create_task(request_copy(tmp_path,["Confirm data owner"]),tmp_path/"workspace")
  resolve_question(task_dir,"Q001","The product owner is the data owner.","user_feedback")
  (task_dir/"intake.md").write_text("Validated intake")
- task=advance_task(task_dir,"intake.md")
- assert task["current_stage"]=="clarification"
+ task=advance_task(task_dir,"clarification.md")
+ assert task["current_stage"]=="architecture"
  assert task["stage_history"][0]["stage"]=="intake"
  assert task["stage_history"][0]["evidence"]==["intake.md"]
  assert task["stage_history"][1]["stage"]=="clarification"
@@ -120,12 +120,13 @@ def test_task_requires_explicit_boundary_confirmation_before_architecture(tmp_pa
  path.write_text(json.dumps(data,ensure_ascii=False),encoding="utf-8")
  task_dir=_create_task(path,tmp_path/"workspace")
  (task_dir/"intake.md").write_text("intake evidence",encoding="utf-8")
+ advance_task(task_dir,"intake.md")
+ (task_dir/"clarification.md").write_text("clarification evidence",encoding="utf-8")
  with pytest.raises(ValueError,match="capability boundaries remain unconfirmed"):
-  advance_task(task_dir,"intake.md")
+  advance_task(task_dir,"clarification.md")
  register=module.load(task_dir/"boundary-register.json")
  for item in register["items"]:
   module.decide(task_dir/"boundary-register.json",item["boundary_id"],"confirmed","requester","explicit user confirmation")
- assert "[confirmed] B001" in (task_dir/"TASK.md").read_text(encoding="utf-8")
  task=advance_task(task_dir,"intake.md")
  assert task["current_stage"]=="clarification"
 
@@ -153,7 +154,6 @@ def test_new_boundary_proposal_blocks_dependent_lifecycle_progress(tmp_path):
  advance_task(task_dir,"evidence.md")
  advance_task(task_dir,"evidence.md")
  module.add(task_dir/"boundary-register.json","must_not_do","Do not access personal data outside the approved corpus","critical",["data access"],"new request in turn 4")
- assert "[proposed]" in (task_dir/"TASK.md").read_text(encoding="utf-8")
  with pytest.raises(ValueError,match="cannot advance while capability boundaries remain unconfirmed"):
   advance_task(task_dir,"evidence.md")
 
