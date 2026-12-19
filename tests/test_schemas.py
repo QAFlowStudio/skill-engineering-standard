@@ -64,3 +64,6 @@ def test_registry_links_every_asset_manifest_and_source_test():
    assert item["source_tests"]
 def test_routing_request_template_valid():
  validate("schemas/routing-request.schema.json",load("templates/routing-request.json"))
+
+def test_asset_resolution_request_template_valid():
+ validate("schemas/asset-resolution-request.schema.json",load("templates/asset-resolution-request.json"))
