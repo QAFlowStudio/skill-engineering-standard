@@ -508,12 +508,10 @@
       "status": "reference_only",
       "purpose": "Evidence-backed repository homepage information architecture, content design and validation.",
       "source": {
-        "repository": "QAFlowStudio/three-reference-projects",
-        "commit": "multiple-pinned-source-commits",
+        "repository": "QAFlowStudio/testcase-design-assistant",
+        "commit": "d35c696c86e68726bad2662a6021fb1ab2213a03",
         "paths": [
-          "README.md (testcase-design-assistant)",
-          "README.md (testcase-executor-assistant)",
-          "README.md (doc-edit-assistant)"
+          "README.md"
         ]
       },
       "reuse_gate": {
