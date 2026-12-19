@@ -32,8 +32,7 @@ def test_html_svg_image_is_checked_for_xml_and_active_content(tmp_path):
     svg = assets / "workflow.svg"
     svg.write_text('<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>', encoding="utf-8")
     readme = tmp_path / "README.md"; readme.write_text('<img src="assets/workflow.svg" alt="workflow">\n', encoding="utf-8")
-    errors = module.validate(tmp_path, readme)
-    assert any("Unsafe SVG element" in x for x in errors)
+    assert any("Unsafe SVG element" in x for x in module.validate(tmp_path, readme))
 
 def test_external_svg_reference_is_rejected(tmp_path):
     assets = tmp_path / "assets"; assets.mkdir()
@@ -41,8 +40,20 @@ def test_external_svg_reference_is_rejected(tmp_path):
     readme = tmp_path / "README.md"; readme.write_text('<img src="assets/workflow.svg" alt="workflow">\n', encoding="utf-8")
     assert any("External or embedded SVG resource" in x for x in module.validate(tmp_path, readme))
 
+def test_malformed_svg_is_rejected(tmp_path):
+    assets = tmp_path / "assets"; assets.mkdir()
+    (assets / "workflow.svg").write_text("<svg><g></svg>", encoding="utf-8")
+    readme = tmp_path / "README.md"; readme.write_text('<img src="assets/workflow.svg" alt="workflow">\n', encoding="utf-8")
+    assert any("Invalid SVG XML" in x for x in module.validate(tmp_path, readme))
+
+def test_svg_dtd_is_rejected(tmp_path):
+    assets = tmp_path / "assets"; assets.mkdir()
+    (assets / "workflow.svg").write_text('<!DOCTYPE svg [<!ENTITY x "boom">]><svg xmlns="http://www.w3.org/2000/svg"/>', encoding="utf-8")
+    readme = tmp_path / "README.md"; readme.write_text('<img src="assets/workflow.svg" alt="workflow">\n', encoding="utf-8")
+    assert any("DTD and entity declarations" in x for x in module.validate(tmp_path, readme))
+
 def test_mermaid_block_is_rejected(tmp_path):
-    readme = tmp_path / "README.md"; readme.write_text("~~~mermaid\nflowchart TD\nA-->B\n~~~\n", encoding="utf-8")
+    readme = tmp_path / "README.md"; readme.write_text("\x60\x60\x60mermaid\nflowchart TD\nA-->B\n\x60\x60\x60\n", encoding="utf-8")
     assert any("Mermaid blocks are prohibited" in x for x in module.validate(tmp_path, readme))
 
 def test_broken_anchor_is_reported(tmp_path):
