@@ -11,12 +11,14 @@ from urllib.parse import unquote, urlsplit
 
 LINK_RE = re.compile(r"!?(?:\[[^\]]*\])\((<[^>]+>|[^)]+)\)")
 IMAGE_RE = re.compile(r"!\[[^\]]*\]\((<[^>]+>|[^)]+)\)")
+HTML_IMAGE_RE = re.compile(r"<img\b[^>]*\bsrc=[\"']([^\"']+)[\"'][^>]*>", re.I)
 HEADING_RE = re.compile(r"^\s{0,3}(#{1,6})\s+(.+?)\s*#*\s*$")
 HTML_ID_RE = re.compile(r'\b(?:id|name)=["\']([^"\']+)["\']', re.I)
-MERMAID_RE = re.compile(r"^\s*```\s*mermaid\b", re.I | re.M)
+MERMAID_RE = re.compile(r"^\s*\x60\x60\x60\s*mermaid\b", re.I | re.M)
 SVG_NS = "{http://www.w3.org/2000/svg}"
 FORBIDDEN_SVG_TAGS = {"script", "foreignObject", "iframe", "audio", "video"}
 ACTIVE_SVG_ATTRS = {"onload", "onclick", "onerror", "onmouseover"}
+EXTERNAL_CSS_RESOURCE_RE = re.compile(r"url\(\s*[\"']?(?:https?:|//|data:)", re.I)
 
 def heading_text(value: str) -> str:
     value = re.sub(r"!?(?:\[([^\]]*)\])\([^)]*\)", r"\1", value)
@@ -54,8 +56,11 @@ def inside_root(path: Path, root: Path) -> bool:
 def validate_svg(path: Path) -> list[str]:
     errors: list[str] = []
     try:
-        root = ET.parse(path).getroot()
-    except (ET.ParseError, OSError) as exc:
+        raw = path.read_text(encoding="utf-8")
+        if re.search(r"<!DOCTYPE|<!ENTITY", raw, re.I):
+            return [f"SVG DTD and entity declarations are not allowed: {path.name}"]
+        root = ET.fromstring(raw)
+    except (ET.ParseError, OSError, UnicodeError) as exc:
         return [f"Invalid SVG XML: {path.name}: {exc}"]
     if root.tag != f"{SVG_NS}svg":
         errors.append(f"SVG root element or namespace is invalid: {path.name}")
@@ -63,15 +68,30 @@ def validate_svg(path: Path) -> list[str]:
         tag = element.tag.rsplit("}", 1)[-1]
         if tag in FORBIDDEN_SVG_TAGS:
             errors.append(f"Unsafe SVG element '{tag}': {path.name}")
+        if element.text and EXTERNAL_CSS_RESOURCE_RE.search(element.text):
+            errors.append(f"External SVG CSS resource is not allowed: {path.name}")
         for attr, value in element.attrib.items():
             attr_name = attr.rsplit("}", 1)[-1].lower()
             if attr_name in ACTIVE_SVG_ATTRS:
                 errors.append(f"Active SVG attribute '{attr_name}': {path.name}")
-            if attr_name in {"href", "src"} and (value.startswith(("http:", "https:", "//", "data:"))):
+            if attr_name in {"href", "src"} and value.strip().startswith(("http:", "https:", "//", "data:")):
                 errors.append(f"External or embedded SVG resource is not allowed: {path.name}")
-            if "url(" in value.lower() and not value.strip().startswith("url(#"):
+            if EXTERNAL_CSS_RESOURCE_RE.search(value):
                 errors.append(f"External SVG CSS resource is not allowed: {path.name}")
     return errors
+
+def validate_image_target(target: str, root: Path, readme: Path) -> list[str]:
+    parsed = urlsplit(target.strip().strip("<>"))
+    if parsed.scheme or parsed.netloc:
+        return []
+    image_path = (readme.parent / unquote(parsed.path)).resolve()
+    if not inside_root(image_path, root):
+        return [f"Local README image escapes repository: {target}"]
+    if not image_path.exists():
+        return [f"Broken local README reference: {target}"]
+    if image_path.suffix.lower() == ".svg" and image_path.is_file():
+        return validate_svg(image_path)
+    return []
 
 def validate(root: Path, readme: Path, evidence_path: Path | None = None) -> list[str]:
     root, readme = root.resolve(), readme.resolve()
@@ -105,12 +125,9 @@ def validate(root: Path, readme: Path, evidence_path: Path | None = None) -> lis
             if unquote(parsed.fragment) not in collect_anchors(local_path):
                 errors.append(f"Broken README anchor: {target}")
     for raw_target in IMAGE_RE.findall(content):
-        target = raw_target.strip().strip("<>")
-        parsed = urlsplit(target)
-        if not parsed.scheme and not parsed.netloc:
-            image_path = (readme.parent / unquote(parsed.path)).resolve()
-            if image_path.suffix.lower() == ".svg" and image_path.is_file():
-                errors.extend(validate_svg(image_path))
+        errors.extend(validate_image_target(raw_target, root, readme))
+    for raw_target in HTML_IMAGE_RE.findall(content):
+        errors.extend(validate_image_target(raw_target, root, readme))
 
     if evidence_path is not None:
         evidence_path = evidence_path.resolve()
@@ -166,7 +183,7 @@ def main() -> int:
     if errors:
         print("\n".join(f"FAIL: {error}" for error in errors))
         return 1
-    print("PASS: README links, media paths, SVG safety, anchors and configured evidence pointers")
+    print("PASS: README links, Markdown/HTML media, SVG safety, anchors and configured evidence pointers")
     print("LIMITATION: evidence pointers are checked for existence, not semantic support; GitHub rendering and claim truth still require review.")
     return 0
 

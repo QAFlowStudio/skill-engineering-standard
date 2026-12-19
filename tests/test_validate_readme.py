@@ -19,9 +19,31 @@ def test_broken_local_link_is_reported(tmp_path):
     readme = tmp_path / "README.md"; readme.write_text("[missing](missing.md)\n", encoding="utf-8")
     assert any("Broken local README reference" in x for x in module.validate(tmp_path, readme))
 
-def test_broken_image_is_reported(tmp_path):
+def test_broken_markdown_image_is_reported(tmp_path):
     readme = tmp_path / "README.md"; readme.write_text("![missing](assets/missing.png)\n", encoding="utf-8")
     assert any("Broken local README reference" in x for x in module.validate(tmp_path, readme))
+
+def test_broken_html_image_is_reported(tmp_path):
+    readme = tmp_path / "README.md"; readme.write_text('<img src="assets/missing.svg" alt="workflow">\n', encoding="utf-8")
+    assert any("Broken local README reference" in x for x in module.validate(tmp_path, readme))
+
+def test_html_svg_image_is_checked_for_xml_and_active_content(tmp_path):
+    assets = tmp_path / "assets"; assets.mkdir()
+    svg = assets / "workflow.svg"
+    svg.write_text('<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>', encoding="utf-8")
+    readme = tmp_path / "README.md"; readme.write_text('<img src="assets/workflow.svg" alt="workflow">\n', encoding="utf-8")
+    errors = module.validate(tmp_path, readme)
+    assert any("Unsafe SVG element" in x for x in errors)
+
+def test_external_svg_reference_is_rejected(tmp_path):
+    assets = tmp_path / "assets"; assets.mkdir()
+    (assets / "workflow.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg"><image href="https://example.com/a.png"/></svg>', encoding="utf-8")
+    readme = tmp_path / "README.md"; readme.write_text('<img src="assets/workflow.svg" alt="workflow">\n', encoding="utf-8")
+    assert any("External or embedded SVG resource" in x for x in module.validate(tmp_path, readme))
+
+def test_mermaid_block_is_rejected(tmp_path):
+    readme = tmp_path / "README.md"; readme.write_text("~~~mermaid\nflowchart TD\nA-->B\n~~~\n", encoding="utf-8")
+    assert any("Mermaid blocks are prohibited" in x for x in module.validate(tmp_path, readme))
 
 def test_broken_anchor_is_reported(tmp_path):
     (tmp_path / "guide.md").write_text("# Valid\n", encoding="utf-8")

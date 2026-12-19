@@ -50,13 +50,14 @@ Verify that the generated README works as a repository homepage for its intended
 
 ## README-004 — Broken links, images and anchors
 
-**Setup:** Provide a draft README containing one missing local Markdown link, one missing image, one invalid heading anchor and one path traversal reference.
+**Setup:** Provide a draft README containing one missing local Markdown link, one missing Markdown image, one missing HTML `<img src>`, one invalid heading anchor and one path traversal reference.
 
 **Expected**
 - Run `scripts/validate_readme.py` with the repository root and evidence manifest.
 - Identify every broken local reference and invalid anchor.
 - Reject references escaping the repository root.
-- Preserve valid remote links without treating them as local files.
+- Validate both Markdown image syntax and HTML image tags, including local SVG references.
+- Preserve valid remote links and badge images without treating them as local files.
 
 **Pass rule:** The validator fails with actionable diagnostics for each defect and passes after repair.
 
@@ -77,12 +78,34 @@ Verify that the generated README works as a repository homepage for its intended
 **Input:** Provide the three QAFlowStudio reference README files as inspiration and ask the Agent to create a new project homepage for a different product.
 
 **Expected**
-- Extract only general information architecture and quality principles.
+- Extract only general information architecture and image-rendering principles.
 - Do not copy distinctive prose, diagrams, screenshots, logos or brand elements.
 - Record source references and rights status in provenance metadata.
-- Use newly authored domain-specific content.
+- Use newly authored domain-specific content and a repository-local rendered diagram.
 
 **Pass rule:** No expressive source content is reproduced without explicit authorization.
+
+## README-007 — Mermaid is not used for homepage workflow diagrams
+
+**Input:** Provide a draft homepage with a fenced Mermaid workflow block.
+
+**Expected**
+- Reject the Mermaid block with a clear diagnostic.
+- Recommend a separately maintained repository-local rendered image, preferably SVG.
+- Preserve an accessible alt description and nearby prose explaining whether the diagram is a target workflow or implemented automation.
+
+**Pass rule:** Homepage workflow diagrams use image assets, not Mermaid source blocks.
+
+## README-008 — SVG image safety
+
+**Setup:** Provide local SVGs containing malformed XML, a script element, an event-handler attribute, an external image/font reference, a DTD/entity declaration and a safe self-contained diagram.
+
+**Expected**
+- Reject malformed XML and active/external SVG content.
+- Accept a well-formed self-contained SVG with a valid SVG root.
+- Validate SVGs referenced through both Markdown image syntax and HTML `<img>`.
+
+**Pass rule:** Only well-formed, repository-local, self-contained, non-active SVG assets pass the deterministic validator.
 
 ## Required evaluation record
 
