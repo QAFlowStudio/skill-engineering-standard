@@ -7,18 +7,27 @@ from pathlib import Path
 from jsonschema import Draft202012Validator, FormatChecker
 ROOT=Path(__file__).resolve().parents[1]
 REQUEST_SCHEMA=ROOT/"schemas/factory-request.schema.json"
+TASK_SCHEMA=ROOT/"schemas/factory-task.schema.json"
+LEDGER_SCHEMA=ROOT/"schemas/decision-ledger.schema.json"
 STAGES=("intake","clarification","architecture","implementation","verification","evaluation","delivery")
 def now(): return datetime.now(timezone.utc).isoformat(timespec="seconds")
 def read_json(path): return json.loads(Path(path).read_text(encoding="utf-8"))
+def validate_document(data,schema_path):
+ schema=read_json(schema_path); Draft202012Validator.check_schema(schema)
+ errors=list(Draft202012Validator(schema,format_checker=FormatChecker()).iter_errors(data))
+ if errors: raise ValueError("invalid {}: {}".format(Path(schema_path).name,"; ".join(e.message for e in errors)))
 def write_json(path,data):
- path=Path(path); path.parent.mkdir(parents=True,exist_ok=True)
+ path=Path(path)
+ schema_path={"task.json":TASK_SCHEMA,"decision-ledger.json":LEDGER_SCHEMA}.get(path.name)
+ if schema_path: validate_document(data,schema_path)
+ path.parent.mkdir(parents=True,exist_ok=True)
  temporary=path.with_suffix(path.suffix+".tmp")
  temporary.write_text(json.dumps(data,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
  temporary.replace(path)
 def validate_request(data):
  schema=read_json(REQUEST_SCHEMA)
  Draft202012Validator.check_schema(schema)
- return sorted(Draft202012Validator(schema,format_checker=FormatChecker()).iter_errors(data),key=lambda e:list(e.absolute_path))
+ return sorted(Draft202012Validator(schema,format_checker=FormatChecker()).iter_errors(data),key=lambda e:str(list(e.absolute_path)))
 def task_id_for(request):
  digest=hashlib.sha256(json.dumps(request,ensure_ascii=False,sort_keys=True).encode("utf-8")).hexdigest()[:10]
  words=re.findall(r"[a-z0-9]+",request["idea"].lower())
@@ -45,6 +54,7 @@ def create_task(request_path,workspace):
  return task_dir
 def load_task(task_dir):
  task_dir=Path(task_dir).resolve(); task=read_json(task_dir/"task.json"); ledger=read_json(task_dir/"decision-ledger.json")
+ validate_document(task,TASK_SCHEMA); validate_document(ledger,LEDGER_SCHEMA)
  return task_dir,task,ledger
 def resolve_question(task_dir,question_id,answer,source):
  if not answer.strip(): raise ValueError("decision answer must not be empty")
