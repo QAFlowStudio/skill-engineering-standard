@@ -24,9 +24,10 @@ Maturity is determined by demonstrated capability and evidence—not by director
 1. Read the [lifecycle](standard/lifecycle.md), [architecture standard](standard/architecture.md), and [Skill Factory standard](standard/factory.md).
 2. Describe the idea using the [factory request template](templates/factory-request.json).
 3. Review the [asset registry](assets/registry.json) and [asset interface contract](standard/asset-contract.md). Registry candidates are not approved for production reuse.
-4. Start from the [skill manifest template](templates/skill-manifest.json) and [asset manifest template](templates/asset-manifest.json).
-5. Select the intended maturity level using the [L0–L5 rubric](rubrics/L0-L5-maturity-model.md).
-6. Install development dependencies and run checks:
+4. Create a tracked work item using the [factory task lifecycle](standard/factory-task-lifecycle.md): `python scripts/factory.py create-task --request <request.json> --workspace .`.
+5. Start from the [skill manifest template](templates/skill-manifest.json) and [asset manifest template](templates/asset-manifest.json).
+6. Select the intended maturity level using the [L0–L5 rubric](rubrics/L0-L5-maturity-model.md).
+7. Install development dependencies and run checks:
 
    ```bash
    python -m pip install -r requirements-dev.txt
@@ -34,7 +35,7 @@ Maturity is determined by demonstrated capability and evidence—not by director
    python -m pytest -q
    ```
 
-7. Evaluate actual agent behavior using versioned scenarios. Record host, model, skill commit, scenario set, raw output and evidence using [the evaluation result template](templates/evaluation-result.json).
+8. Evaluate actual agent behavior using versioned scenarios. Record host, model, skill commit, scenario set, raw output and evidence using [the evaluation result template](templates/evaluation-result.json).
 
 ## Maturity levels
 
@@ -59,7 +60,7 @@ Levels are cumulative. Mandatory gates apply before any scoring or qualitative s
 | `templates/` | Factory request, project skeleton, asset/skill manifests, evaluation and review templates |
 | `assets/` | Reference inventory and reusable engineering asset registry |
 | `evals/` | Scenario evaluation guidance |
-| `scripts/` | Deterministic validation tools |
+| `scripts/` | Deterministic validation and factory task tools |
 | `tests/` | Tests for the standard and validators |
 
 ## Development status and governance
