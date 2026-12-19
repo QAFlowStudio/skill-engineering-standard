@@ -1,0 +1,60 @@
+{
+  "schema_version": "1.0",
+  "asset_id": "workflow.example-pattern",
+  "name": "Example reusable pattern",
+  "version": "0.1.0",
+  "status": "candidate",
+  "purpose": "Describe the reusable capability and the problem it solves.",
+  "non_goals": [
+    "Domain-specific business policy"
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "request",
+        "type": "object",
+        "required": true,
+        "description": "Validated request payload."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "result",
+        "type": "object",
+        "description": "Structured result."
+      }
+    ],
+    "failure_modes": [
+      {
+        "code": "INVALID_INPUT",
+        "behavior": "block",
+        "description": "Reject invalid input without side effects."
+      }
+    ]
+  },
+  "dependencies": [],
+  "host_compatibility": [
+    {
+      "host": "Codex",
+      "status": "target"
+    },
+    {
+      "host": "Claude Code",
+      "status": "target"
+    }
+  ],
+  "provenance": {
+    "source_type": "original",
+    "sources": [],
+    "license_review": "not_applicable",
+    "attribution": "Original implementation."
+  },
+  "verification": {
+    "test_status": "not_run",
+    "tests": [],
+    "limitations": [
+      "Not yet independently verified."
+    ]
+  },
+  "owner": "TBD"
+}
