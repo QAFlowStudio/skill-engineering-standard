@@ -13,7 +13,7 @@ This repository defines how to turn an idea or source materials into a maintaina
 - Architecture boundaries for instructions, references, deterministic tools, model reasoning and external integrations.
 - L0–L5 maturity classification with mandatory gates and evidence requirements.
 - Machine-readable manifests, schemas, validation, scenario-based agent evaluation and release governance.
-- Host adapters that keep canonical Skill capabilities separate from Codex/Claude-specific packaging.
+- Host adapters that keep canonical Skill capabilities separate from Codex/Claude Code-specific packaging.
 
 ## Core principle
 
@@ -25,7 +25,7 @@ Maturity is determined by demonstrated capability and evidence—not by director
 2. Describe the idea using the [factory request template](templates/factory-request.json).
 3. Review the [asset registry](assets/registry.json) and [asset interface contract](standard/asset-contract.md). Registry candidates are not approved for production reuse.
 4. Create a tracked work item using the [factory task lifecycle](standard/factory-task-lifecycle.md): `python scripts/factory.py create-task --request <request.json> --workspace .`.
-5. Start from the [skill manifest template](templates/skill-manifest.json) and [asset manifest template](templates/asset-manifest.json).
+5. Start from the [skill manifest template](templates/skill-manifest.json) and [asset manifest template](templates/asset-manifest.json). See the [Codex/Claude Code adapter contract](standard/host-adapter-contract.md) for host packaging boundaries.
 6. Select the intended maturity level using the [L0–L5 rubric](rubrics/L0-L5-maturity-model.md).
 7. Install development dependencies and run checks:
 
@@ -54,7 +54,7 @@ Levels are cumulative. Mandatory gates apply before any scoring or qualitative s
 
 | Path | Purpose |
 |---|---|
-| `standard/` | Normative lifecycle, architecture, factory, asset, evaluation and governance contracts |
+| `standard/` | Normative lifecycle, architecture, factory, asset, host adapter, evaluation and governance contracts |
 | `rubrics/` | L0–L5 maturity model |
 | `schemas/` | JSON Schemas for requests, assets, manifests and evaluation records |
 | `templates/` | Factory request, project skeleton, asset/skill manifests, evaluation and review templates |
