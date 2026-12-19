@@ -48,3 +48,10 @@ def test_task_completion_requires_delivery_stage_and_evidence(tmp_path):
  (task_dir/"delivery-evidence.md").write_text("Release handoff evidence")
  result=complete_task(task_dir,"delivery-evidence.md")
  assert result["status"]=="completed"
+def test_corrupt_task_record_is_rejected_on_load(tmp_path):
+ from scripts.factory import load_task
+ task_dir=create_task(request_copy(tmp_path),tmp_path/"workspace")
+ task=json.loads((task_dir/"task.json").read_text(encoding="utf-8"))
+ task["request_sha256"]="not-a-digest"
+ (task_dir/"task.json").write_text(json.dumps(task),encoding="utf-8")
+ with pytest.raises(ValueError,match="invalid factory-task.schema.json"): load_task(task_dir)
