@@ -37,7 +37,7 @@ Identify the input and choose only the steps required by task size, risk and ava
   <img src="assets/skill-factory-workflow.svg" width="85%" alt="Skill Factory workflow from intake and routing through asset review, project generation, Agent evaluation and continuous improvement">
 </p>
 
-**Implementation boundary:** The repository currently provides a factory task CLI, an initial asset resolver, decision-ledger and routing PoCs, schemas and validator tests. An initial deterministic project generator now creates a bounded candidate scaffold from a validated request and optional ADR records. Model-assisted domain implementation and approved-asset composition remain in progress. A filesystem package/install CLI is available, but actual Codex / Claude Code discovery, invocation and L4 behavioral evidence remain unverified. The image describes the target standard workflow; it does not imply every stage is automated today.
+**Implementation boundary:** The repository currently provides a factory task CLI, an initial asset resolver, decision-ledger and routing PoCs, schemas and validator tests. An initial deterministic project generator now creates a bounded candidate scaffold from a validated request or eligible factory task with optional ADR records. Model-assisted domain implementation and approved-asset composition remain in progress. A filesystem package/install CLI is available, but actual Codex / Claude Code discovery, invocation and L4 behavioral evidence remain unverified. The image describes the target standard workflow; it does not imply every stage is automated today.
 
 ## Typical use cases
 
