@@ -6,7 +6,9 @@ This catalog contains reviewed, versioned building blocks for generated Skills. 
 
 - [Machine-readable asset registry](registry.json): inventory of eleven patterns: nine reference-only or rights-review candidates plus two independently implemented cross-domain PoCs.
 - `manifests/`: one manifest per candidate, all validated against the shared asset manifest schema.
-- [Adaptive-routing contract](../standard/adaptive-routing-contract.md): deterministic workflow-depth selection with explicit risk, uncertainty, critical-gap and side-effect gates.\n- [Decision-ledger contract](../standard/decision-ledger-contract.md): independent cross-domain PoC for evidence-aware facts, unknowns, conflicts and decisions.\n- [Project homepage README contract](../standard/project-homepage-readme-contract.md): a core asset defining domain-neutral homepage information architecture, evidence-backed claims and README quality checks.
+- [Adaptive-routing contract](../standard/adaptive-routing-contract.md): deterministic workflow-depth selection with explicit risk, uncertainty, critical-gap and side-effect gates.
+- [Decision-ledger contract](../standard/decision-ledger-contract.md): independent cross-domain PoC for evidence-aware facts, unknowns, conflicts and decisions.
+- [Project homepage README contract](../standard/project-homepage-readme-contract.md): a core asset defining domain-neutral homepage information architecture, evidence-backed claims and README quality checks.
 - [Asset manifest schema](../schemas/asset-manifest.schema.json) and [example manifest](../templates/asset-manifest.json): contract for an individual reusable asset.
 - [Asset interface and lifecycle contract](../standard/asset-contract.md): versioning, dependency, failure, compatibility, rights and promotion requirements.
 
