@@ -40,6 +40,19 @@ This record captures a source-level static audit of the three pinned reference r
 - `doc-edit-assistant`: package scripts themselves use the standard library. The separate export environment declares `python-docx`, `mistune`, `beautifulsoup4` and `reportlab`; test environment declares `pypdf`. These are document-export/test dependencies, not demonstrated requirements for the host packaging scripts.
 - Host packaging scripts only prove archive construction under their own tests. They do not prove that the generated package installs, activates, loads references or behaves correctly in the target host.
 
+
+## Additional static security-boundary observations
+
+A targeted static scan was performed on the reviewed candidate modules for shell/process execution, dynamic evaluation, network-client use, recursive deletion, file writes, archive handling and path operations. This is a triage scan, not a complete security audit.
+
+- No direct `eval`, `exec`, `subprocess`, `os.system`, `requests` or `urlopen` use was observed in the selected source modules and packaging scripts inspected for this pass. This is limited to those files and patterns; it is not proof that the full repositories or runtime integrations have no network or command execution.
+- The executor's `execution_records.py` explicitly describes itself as assessing execution plans and reporting observations, not executing tests. This distinction must remain explicit when reusing its abstract pattern: a record/report generator is not an execution engine.
+- The executor state and records modules use filesystem writes, lock-file creation with exclusive-create semantics, temporary files and cleanup. Their clean-room replacements need explicit concurrency, crash-recovery, symlink/path traversal, permissions and partial-write tests.
+- The executor records module also creates ZIP archives. Archive creation is not archive extraction, but output paths, included-file boundaries, evidence references and archive contents still require validation.
+- The doc-edit host packagers create ZIP files from fixed include lists plus Markdown files under references/templates. The reviewed scripts do not execute shell commands or extract archives. Clean-room adapters should add symlink exclusion, deterministic archive contents, path normalization, duplicate-name and package-size tests.
+- The testcase-design candidate validators read JSON and write validation output. Their input/output path handling, malformed JSON behavior, overwrite semantics and path escape behavior must be independently specified and tested.
+- No finding here certifies the source code as secure. The static scan only narrows the next dynamic review.
+
 ## Promotion decision
 
 **No reference asset is approved for direct source reuse.** The nine candidates may inform independently authored specifications, subject to clean-room provenance and review. Rights status must remain visible in the registry. Promotion requires an independent implementation, dependency lock, tests including negative paths, security review, declared host compatibility and evidence tied to an immutable commit.
