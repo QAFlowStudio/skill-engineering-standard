@@ -1,17 +1,14 @@
 {
   "required_sections": [
-    "核心能力",
-    "标准工作流程",
-    "典型使用场景",
-    "工程交付与质量门禁",
-    "能力边界与治理原则",
-    "文档导航",
-    "项目状态"
+    "本标准涵盖的内容",
+    "快速开始",
+    "成熟度等级",
+    "开发状态与治理"
   ],
   "claims": [
     {
       "id": "domain-neutral-factory",
-      "claim": "标准适用于跨领域 Skill 工程项目，软件开发是优先建设的专业能力配置。",
+      "claim": "工厂适用于所有专业领域，并优先建设软件开发能力配置。",
       "evidence": [
         "standard/factory.md",
         "standard/software-development-profile.md"
@@ -19,7 +16,7 @@
     },
     {
       "id": "maturity-model",
-      "claim": "仓库定义逐级累积的 L0-L5 成熟度等级和证据门禁。",
+      "claim": "仓库定义了逐级累积的 L0-L5 成熟度等级和证据门禁。",
       "evidence": [
         "rubrics/L0-L5-maturity-model.md",
         "standard/evaluation.md"
@@ -27,7 +24,7 @@
     },
     {
       "id": "factory-cli",
-      "claim": "当前仓库提供工厂任务创建与跟踪 CLI，而非完整项目生成器。",
+      "claim": "仓库当前提供任务编排 CLI 能力。",
       "evidence": [
         "scripts/factory.py",
         "standard/factory-task-lifecycle.md"
@@ -35,7 +32,7 @@
     },
     {
       "id": "asset-registry",
-      "claim": "资产注册表是候选资产清单，未代表已批准生产复用。",
+      "claim": "资产注册表是初始候选清单，不是已批准资产目录。",
       "evidence": [
         "assets/registry.json",
         "assets/README.md"
@@ -43,20 +40,11 @@
     },
     {
       "id": "validation",
-      "claim": "仓库提供 Schema、README 和自动化测试校验。",
+      "claim": "仓库提供 Schema 和校验器检查。",
       "evidence": [
         "scripts/validate_schemas.py",
-        "scripts/validate_readme.py",
         "tests/test_schemas.py",
         ".github/workflows/validate.yml"
-      ]
-    },
-    {
-      "id": "agent-evaluation-boundary",
-      "claim": "L4 需要真实 Agent 行为证据，当前相关场景尚未构成 L4 认证。",
-      "evidence": [
-        "standard/l4-evidence-contract.md",
-        "evals/scenarios/cross-domain-routing-decision-ledger-v1.md"
       ]
     }
   ]
