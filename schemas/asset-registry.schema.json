@@ -240,6 +240,21 @@
                 }
               }
             }
+          },
+          "manifest": {
+            "type": "string"
+          },
+          "source_tests": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "dependency_findings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         }
       }
