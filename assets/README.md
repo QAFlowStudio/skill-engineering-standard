@@ -45,3 +45,12 @@ The first inventory focuses on cross-domain patterns rather than test/document-s
 ## Extraction rule
 
 The registry records only source locations and abstract candidate contracts. It does not copy source code or claim permission to reuse it. Any implementation must pass rights review or be independently designed and implemented with a clean provenance record, then receive its own tests and approval.
+
+## Independently implemented PoCs
+
+| Asset | Contract and implementation | Current verification | Not yet established |
+|---|---|---|---|
+| Evidence-aware decision ledger | [Contract](../standard/decision-ledger-contract.md), `scripts/decision_ledger.py`, JSON Schema | Unit and negative-path tests pass in CI | Real Agent use, host installation, production approval |
+| Adaptive workflow router | [Contract](../standard/adaptive-routing-contract.md), `scripts/adaptive_router.py`, request/decision schemas | Route precedence, critical-gap and side-effect tests pass in CI | Agent classification quality, real host behavior, production approval |
+
+Both implementations are clean-room PoCs. Their registry status is `independently_reimplemented`, not `approved`; they cannot yet be selected by a production generator.

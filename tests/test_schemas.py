@@ -62,3 +62,5 @@ def test_registry_links_every_asset_manifest_and_source_test():
   assert (ROOT/"assets"/item["manifest"]).is_file()
   if item["asset_id"] != "documentation.project-homepage-readme":
    assert item["source_tests"]
+def test_routing_request_template_valid():
+ validate("schemas/routing-request.schema.json",load("templates/routing-request.json"))
