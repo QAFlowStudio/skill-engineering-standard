@@ -1,0 +1,14 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "$id":"https://qaflowstudio.github.io/skill-engineering-standard/schemas/routing-request.schema.json",
+  "title":"Domain-neutral workflow routing request","type":"object","additionalProperties":false,
+  "required":["task_id","complexity","risk","uncertainty","critical_gaps","external_side_effects"],
+  "properties":{
+    "task_id":{"type":"string","minLength":1},
+    "complexity":{"enum":["low","medium","high"]},
+    "risk":{"enum":["low","medium","high","critical"]},
+    "uncertainty":{"enum":["none","low","medium","high"]},
+    "critical_gaps":{"type":"integer","minimum":0},
+    "external_side_effects":{"type":"boolean"}
+  }
+}
