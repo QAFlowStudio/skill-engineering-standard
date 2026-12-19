@@ -1,0 +1,127 @@
+{
+  "schema_version": "1.0",
+  "asset_id": "host.skill-packaging-adapter",
+  "name": "Host packaging adapter pattern",
+  "version": "0.1.0",
+  "status": "rights_review_required",
+  "purpose": "Separate canonical Skill content from host-specific package layout, metadata and installation verification.",
+  "non_goals": [
+    "Do not embed domain-specific business rules from the reference project.",
+    "Do not treat source repository tests as independent validation of a new implementation."
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "canonical_skill_directory",
+        "type": "path",
+        "required": true
+      },
+      {
+        "name": "host_id",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "host_capability_profile",
+        "type": "object",
+        "required": true
+      }
+    ],
+    "outputs": [
+      {
+        "name": "host_package",
+        "type": "file"
+      },
+      {
+        "name": "package_manifest",
+        "type": "object"
+      },
+      {
+        "name": "compatibility_report",
+        "type": "object"
+      }
+    ],
+    "failure_modes": [
+      {
+        "code": "UNSUPPORTED_HOST_FEATURE",
+        "behavior": "report",
+        "description": "Fail explicitly; never fabricate a successful result."
+      },
+      {
+        "code": "PACKAGE_VALIDATION_FAILED",
+        "behavior": "block",
+        "description": "Fail explicitly; never fabricate a successful result."
+      },
+      {
+        "code": "HOST_VERSION_UNKNOWN",
+        "behavior": "report",
+        "description": "Fail explicitly; never fabricate a successful result."
+      }
+    ]
+  },
+  "dependencies": [
+    {
+      "name": "Python",
+      "version_constraint": ">=3.10",
+      "kind": "runtime",
+      "optional": false
+    }
+  ],
+  "host_compatibility": [
+    {
+      "host": "Codex CLI",
+      "status": "target",
+      "notes": "Not yet installed or invoked."
+    },
+    {
+      "host": "Claude Code CLI",
+      "status": "target",
+      "notes": "Not yet installed or invoked."
+    }
+  ],
+  "provenance": {
+    "source_type": "reference_pattern",
+    "sources": [
+      {
+        "repository": "QAFlowStudio/doc-edit-assistant",
+        "commit": "093426c9665b9396addaacffa06be842bc0a2b0b",
+        "path": "scripts/package_codearts_agent_skill.py"
+      },
+      {
+        "repository": "QAFlowStudio/doc-edit-assistant",
+        "commit": "093426c9665b9396addaacffa06be842bc0a2b0b",
+        "path": "scripts/package_codebuddy_skill.py"
+      },
+      {
+        "repository": "QAFlowStudio/doc-edit-assistant",
+        "commit": "093426c9665b9396addaacffa06be842bc0a2b0b",
+        "path": "scripts/package_deepseek_harness_skill.py"
+      },
+      {
+        "repository": "QAFlowStudio/doc-edit-assistant",
+        "commit": "093426c9665b9396addaacffa06be842bc0a2b0b",
+        "path": "scripts/package_workbuddy_skill.py"
+      },
+      {
+        "repository": "QAFlowStudio/doc-edit-assistant",
+        "commit": "093426c9665b9396addaacffa06be842bc0a2b0b",
+        "path": "references/host-runtime-compatibility.md"
+      }
+    ],
+    "license_review": "missing",
+    "attribution": "Reference inventory only. No source implementation copied into this asset.",
+    "authorization_record": "Not granted/recorded; direct source reuse remains blocked."
+  },
+  "verification": {
+    "test_status": "not_run",
+    "tests": [
+      "tests/test_host_skill_packages.py",
+      "tests/test_workbuddy_package.py"
+    ],
+    "limitations": [
+      "Listed tests belong to the source repository and have not been run as independent asset tests.",
+      "Candidate interface is an initial abstraction and requires review before implementation."
+    ]
+  },
+  "owner": "unassigned"
+}
