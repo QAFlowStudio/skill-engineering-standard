@@ -2,7 +2,7 @@
 
 ## Purpose
 
-The factory treats each requested Skill as a tracked engineering task. The CLI in `scripts/factory.py` provides the first deterministic layer: request validation, task creation, clarification records and evidence-gated stage transitions. It does not claim to generate a complete Skill or certify L3 maturity.
+The factory treats each requested Skill as a tracked engineering task. The CLI in `scripts/factory.py` provides the first deterministic layer: request validation, task creation, clarification records and evidence-gated stage transitions. Runtime task and decision records are validated against [factory-task.schema.json](../schemas/factory-task.schema.json) and [decision-ledger.schema.json](../schemas/decision-ledger.schema.json); matching examples are in [factory-task.json](../templates/factory-task.json) and [decision-ledger.json](../templates/decision-ledger.json). It does not claim to generate a complete Skill or certify L3 maturity.
 
 ## Initial task workflow
 
