@@ -19,7 +19,9 @@ def validate_document(data,schema_path):
 def write_json(path,data):
  path=Path(path)
  schema_path={"task.json":TASK_SCHEMA,"decision-ledger.json":LEDGER_SCHEMA}.get(path.name)
- if schema_path: validate_document(data,schema_path)
+ if schema_path:
+  validate_document(data,schema_path)
+  if path.name=="task.json": validate_task_progress(data,path.parent)
  path.parent.mkdir(parents=True,exist_ok=True)
  temporary=path.with_suffix(path.suffix+".tmp")
  temporary.write_text(json.dumps(data,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
@@ -53,9 +55,38 @@ def create_task(request_path,workspace):
  lines += ["","This task record tracks progress; stage completion requires evidence and does not by itself certify quality or maturity.",""]
  (task_dir/"TASK.md").write_text("\n".join(lines),encoding="utf-8")
  return task_dir
+def validate_task_progress(task,task_dir=None):
+ current=task["current_stage"]
+ if task["status"]=="completed":
+  if current!="delivery": raise ValueError("completed task must retain delivery as its final stage")
+  expected_history=list(STAGES)+["completed"]
+  expected_completed=list(STAGES)
+ else:
+  index=STAGES.index(current)
+  expected_history=list(STAGES[:index+1])
+  expected_completed=list(STAGES[:index])
+ history=task["stage_history"]
+ names=[entry["stage"] for entry in history]
+ if names!=expected_history:
+  raise ValueError("task stage history does not match the current stage progression")
+ if task["completed_stages"]!=expected_completed:
+  raise ValueError("completed stages do not match the task stage history")
+ for index,stage in enumerate(expected_completed):
+  if not history[index]["evidence"]:
+   raise ValueError(f"completed stage has no evidence: {stage}")
+ if task["status"]=="completed" and not history[-2]["evidence"]:
+  raise ValueError("delivery stage has no completion evidence")
+ if task_dir is not None:
+  task_dir=Path(task_dir).resolve()
+  for entry in history:
+   for evidence in entry["evidence"]:
+    validate_evidence(task_dir,evidence)
+ return True
+
 def load_task(task_dir):
  task_dir=Path(task_dir).resolve(); task=read_json(task_dir/"task.json"); ledger=read_json(task_dir/"decision-ledger.json")
  validate_document(task,TASK_SCHEMA); validate_document(ledger,LEDGER_SCHEMA)
+ validate_task_progress(task,task_dir)
  return task_dir,task,ledger
 def resolve_question(task_dir,question_id,answer,source):
  if not answer.strip(): raise ValueError("decision answer must not be empty")
@@ -81,9 +112,10 @@ def advance_task(task_dir,evidence_path):
  if next_stage=="architecture" and any(q["status"]=="open" for q in ledger["open_questions"]):
   raise ValueError("cannot enter architecture while clarification questions remain open")
  evidence=validate_evidence(task_dir,evidence_path)
+ task["stage_history"][-1]["evidence"].append(evidence)
  task["completed_stages"].append(current)
  task["current_stage"]=next_stage; task["updated_at"]=now()
- task["stage_history"].append({"stage":next_stage,"entered_at":now(),"evidence":[evidence]})
+ task["stage_history"].append({"stage":next_stage,"entered_at":now(),"evidence":[]})
  write_json(task_dir/"task.json",task)
  return task
 def complete_task(task_dir,evidence_path):
@@ -91,8 +123,10 @@ def complete_task(task_dir,evidence_path):
  if task["current_stage"]!="delivery": raise ValueError("task can only be completed from the delivery stage")
  if any(q["status"]=="open" for q in ledger["open_questions"]): raise ValueError("cannot complete task while clarification questions remain open")
  evidence=validate_evidence(task_dir,evidence_path)
+ task["stage_history"][-1]["evidence"].append(evidence)
+ task["completed_stages"].append("delivery")
  task["status"]="completed"; task["updated_at"]=now()
- task["stage_history"].append({"stage":"completed","entered_at":now(),"evidence":[evidence]})
+ task["stage_history"].append({"stage":"completed","entered_at":now(),"evidence":[]})
  write_json(task_dir/"task.json",task)
  return task
 def main(argv=None):

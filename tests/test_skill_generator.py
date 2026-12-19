@@ -210,3 +210,15 @@ def test_generation_failure_cleans_staging_directory(tmp_path, monkeypatch):
         generator.generate(request_copy(tmp_path), tmp_path / "generated")
     assert not (tmp_path / "generated").exists()
     assert not list(tmp_path.glob(".*.staging-*"))
+
+
+def test_generator_rejects_forged_task_stage_progress(tmp_path):
+    factory_spec = importlib.util.spec_from_file_location("factory", ROOT / "scripts/factory.py")
+    factory = importlib.util.module_from_spec(factory_spec)
+    factory_spec.loader.exec_module(factory)
+    task_dir = factory.create_task(request_copy(tmp_path), tmp_path)
+    task = json.loads((task_dir / "task.json").read_text(encoding="utf-8"))
+    task["current_stage"] = "implementation"
+    (task_dir / "task.json").write_text(json.dumps(task), encoding="utf-8")
+    with pytest.raises(ValueError, match="stage history"):
+        generator.generate(None, tmp_path / "generated", task_dir=task_dir)

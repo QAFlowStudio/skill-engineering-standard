@@ -30,6 +30,7 @@ The generator does not create empty scripts or adapters without a justified cons
 
 - Validate the request, task, decision ledger and every supplied ADR before creating output.
 - Verify that the task request digest matches the preserved request snapshot.
+- Verify that current stage, completed stages and ordered stage history agree; each completed stage must retain existing, in-directory evidence. Evidence is attached to the stage it proves, not the following stage.
 - Require a task to reach implementation before task-driven generation.
 - Require a new output path; never intentionally overwrite an existing file, directory or symlink.
 - Build in a temporary sibling directory, run the generated structural validator and generated pytest suite, then rename it into place.

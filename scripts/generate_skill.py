@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate a bounded, reviewable Skill project candidate from a factory request."""
 from __future__ import annotations
-import argparse, hashlib, json, re, shutil, subprocess, sys, tempfile
+import argparse, hashlib, importlib.util, json, re, shutil, subprocess, sys, tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 from jsonschema import Draft202012Validator, FormatChecker
@@ -503,6 +503,10 @@ def generate(request_path: Path | None, output: Path, name=None, decisions_path=
         task = load_json(task_dir / "task.json")
         ledger = load_json(task_dir / "decision-ledger.json")
         validate(task, TASK_SCHEMA, "task")
+        factory_spec = importlib.util.spec_from_file_location("factory_task_contract", ROOT / "scripts/factory.py")
+        factory_module = importlib.util.module_from_spec(factory_spec)
+        factory_spec.loader.exec_module(factory_module)
+        factory_module.validate_task_progress(task, task_dir)
         validate(ledger, ROOT / "schemas/decision-ledger.schema.json", "decision ledger")
         if task["request_sha256"] != hashlib.sha256(request_path.read_bytes()).hexdigest():
             raise ValueError("task request digest does not match the immutable request snapshot")

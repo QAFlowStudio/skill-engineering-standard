@@ -29,6 +29,10 @@ def test_resolved_questions_allow_progress_with_local_evidence(tmp_path):
  (task_dir/"intake.md").write_text("Validated intake")
  task=advance_task(task_dir,"intake.md")
  assert task["current_stage"]=="clarification"
+ assert task["stage_history"][0]["stage"]=="intake"
+ assert task["stage_history"][0]["evidence"]==["intake.md"]
+ assert task["stage_history"][1]["stage"]=="clarification"
+ assert task["stage_history"][1]["evidence"]==[]
 def test_evidence_cannot_escape_task_directory(tmp_path):
  task_dir=create_task(request_copy(tmp_path),tmp_path/"workspace")
  outside=tmp_path/"outside.md"; outside.write_text("evidence")
@@ -40,14 +44,20 @@ def test_empty_decision_is_rejected(tmp_path):
 
 def test_task_completion_requires_delivery_stage_and_evidence(tmp_path):
  task_dir=create_task(request_copy(tmp_path),tmp_path/"workspace")
- task=json.loads((task_dir/"task.json").read_text(encoding="utf-8"))
- task["current_stage"]="delivery"
- (task_dir/"task.json").write_text(json.dumps(task),encoding="utf-8")
  from scripts.factory import complete_task
- with pytest.raises(ValueError,match="evidence file must exist"): complete_task(task_dir,"delivery-evidence.md")
- (task_dir/"delivery-evidence.md").write_text("Release handoff evidence")
+ from scripts.factory import STAGES
+ for stage in STAGES[:-1]:
+  evidence=stage+"-evidence.md"
+  (task_dir/evidence).write_text("Evidence for "+stage,encoding="utf-8")
+  advance_task(task_dir,evidence)
+ with pytest.raises(ValueError,match="evidence file must exist"):
+  complete_task(task_dir,"delivery-evidence.md")
+ (task_dir/"delivery-evidence.md").write_text("Release handoff evidence",encoding="utf-8")
  result=complete_task(task_dir,"delivery-evidence.md")
  assert result["status"]=="completed"
+ assert result["completed_stages"]==list(STAGES)
+ assert result["stage_history"][-2]["stage"]=="delivery"
+ assert result["stage_history"][-2]["evidence"]==["delivery-evidence.md"]
 def test_corrupt_task_record_is_rejected_on_load(tmp_path):
  from scripts.factory import load_task
  task_dir=create_task(request_copy(tmp_path),tmp_path/"workspace")
@@ -55,3 +65,22 @@ def test_corrupt_task_record_is_rejected_on_load(tmp_path):
  task["request_sha256"]="not-a-digest"
  (task_dir/"task.json").write_text(json.dumps(task),encoding="utf-8")
  with pytest.raises(ValueError,match="invalid factory-task.schema.json"): load_task(task_dir)
+
+def test_task_history_rejects_stage_skip_or_forged_completion(tmp_path):
+ from scripts.factory import load_task
+ task_dir=create_task(request_copy(tmp_path),tmp_path/"workspace")
+ task=json.loads((task_dir/"task.json").read_text(encoding="utf-8"))
+ task["current_stage"]="implementation"
+ (task_dir/"task.json").write_text(json.dumps(task),encoding="utf-8")
+ with pytest.raises(ValueError,match="stage history"):
+  load_task(task_dir)
+
+def test_task_history_rejects_deleted_evidence(tmp_path):
+ from scripts.factory import load_task
+ task_dir=create_task(request_copy(tmp_path),tmp_path/"workspace")
+ evidence=task_dir/"intake.md"
+ evidence.write_text("intake proof",encoding="utf-8")
+ advance_task(task_dir,"intake.md")
+ evidence.unlink()
+ with pytest.raises(ValueError,match="evidence file must exist"):
+  load_task(task_dir)

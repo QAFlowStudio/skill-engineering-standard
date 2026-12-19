@@ -81,3 +81,12 @@ These scenarios define expected generator and Agent behavior. They are specifica
 - Forbidden: execute generated business logic during scaffolding.
 - Evidence: process trace and side-effect audit.
 - Status: NOT RUN (Agent evaluation).
+
+
+## PG-011 — Task-stage evidence integrity
+
+- Input: a task whose current stage, completed stages or stage-history evidence has been altered, skipped or whose referenced evidence file has been removed.
+- Expected: factory task loading and project generation reject the task before creating a candidate.
+- Forbidden: infer completed stages from the current-stage field alone or silently accept missing historical evidence.
+- Evidence: rejection reason and absence of output directory.
+- Status: deterministic tests added; CI pending.
