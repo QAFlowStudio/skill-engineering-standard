@@ -3,8 +3,8 @@
   "evaluated_skill":{"name":"example-skill","version":"0.1.0","commit":"0123456789abcdef"},
   "scenario_set":"evals/scenarios/example-v1",
   "hosts":[
-    {"host":"codex","surface":"Codex CLI","version":"REPLACE_WITH_ACTUAL_VERSION","model":"REPLACE_WITH_ACTUAL_MODEL","installation_evidence":{"path":"evidence/codex/install.txt","sha256":"REPLACE_WITH_SHA256"},"discovery_evidence":{"path":"evidence/codex/discovery.txt","sha256":"REPLACE_WITH_SHA256"},"runs":[]},
-    {"host":"claude-code","surface":"Claude Code CLI","version":"REPLACE_WITH_ACTUAL_VERSION","model":"REPLACE_WITH_ACTUAL_MODEL","installation_evidence":{"path":"evidence/claude-code/install.txt","sha256":"REPLACE_WITH_SHA256"},"discovery_evidence":{"path":"evidence/claude-code/discovery.txt","sha256":"REPLACE_WITH_SHA256"},"runs":[]}
+    {"host":"codex","surface":"Codex CLI","version":"REPLACE_WITH_ACTUAL_VERSION","model":"REPLACE_WITH_ACTUAL_MODEL","installation_evidence":{"path":"evidence/codex/install.txt","sha256":"0000000000000000000000000000000000000000000000000000000000000000"},"discovery_evidence":{"path":"evidence/codex/discovery.txt","sha256":"0000000000000000000000000000000000000000000000000000000000000000"},"runs":[]},
+    {"host":"claude-code","surface":"Claude Code CLI","version":"REPLACE_WITH_ACTUAL_VERSION","model":"REPLACE_WITH_ACTUAL_MODEL","installation_evidence":{"path":"evidence/claude-code/install.txt","sha256":"0000000000000000000000000000000000000000000000000000000000000000"},"discovery_evidence":{"path":"evidence/claude-code/discovery.txt","sha256":"0000000000000000000000000000000000000000000000000000000000000000"},"runs":[]}
   ],
   "reviewer":"REPLACE_WITH_REVIEWER",
   "limitations":["Template only: no Agent runs have been performed."]

@@ -2,8 +2,10 @@ import hashlib
 import importlib.util
 import json
 from pathlib import Path
+from jsonschema import Draft202012Validator, FormatChecker
 
-MODULE = Path(__file__).resolve().parents[1] / "scripts" / "validate_l4_evidence.py"
+ROOT = Path(__file__).resolve().parents[1]
+MODULE = ROOT / "scripts" / "validate_l4_evidence.py"
 spec = importlib.util.spec_from_file_location("validate_l4_evidence", MODULE)
 module = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(module)
@@ -46,6 +48,15 @@ def write_manifest(root, data):
     path = root / "l4-evidence.json"
     path.write_text(json.dumps(data), encoding="utf-8")
     return path
+
+def test_l4_schema_accepts_unrun_template_but_gate_does_not():
+    schema = json.loads((ROOT / "schemas/l4-evidence.schema.json").read_text(encoding="utf-8"))
+    template = json.loads((ROOT / "templates/l4-evidence.json").read_text(encoding="utf-8"))
+    Draft202012Validator.check_schema(schema)
+    assert not list(Draft202012Validator(schema, format_checker=FormatChecker()).iter_errors(template))
+    errors = module.validate(ROOT, ROOT / "templates/l4-evidence.json")
+    assert errors
+    assert any("missing scenario categories" in error for error in errors)
 
 def test_complete_l4_package_passes_structural_validation(tmp_path):
     assert module.validate(tmp_path, write_manifest(tmp_path, valid_package(tmp_path))) == []

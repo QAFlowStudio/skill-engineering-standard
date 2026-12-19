@@ -35,7 +35,7 @@ Maturity is determined by demonstrated capability and evidence—not by director
    python -m pytest -q
    ```
 
-8. Evaluate actual agent behavior using versioned scenarios. Record host, model, skill commit, scenario set, raw output and evidence using [the evaluation result template](templates/evaluation-result.json).
+8. Evaluate actual agent behavior using versioned scenarios. Record host, model, skill commit, scenario set, raw output and evidence using [the evaluation result template](templates/evaluation-result.json). For L4 readiness, also follow the [real-Agent evidence contract](standard/l4-evidence-contract.md); structural validation is not L4 certification.
 
 ## Implementation roadmap
 

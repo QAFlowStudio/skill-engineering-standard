@@ -24,5 +24,8 @@ BLOCKED, NOT RUN, and missing evidence are never PASS.
 ## Reproducibility
 Version scenario definitions and scoring rules. For stochastic behavior, report sample size, pass rate, meaningful variance, and nondeterminism. One successful demonstration is insufficient for a stability claim.
 
+## L4 evidence gate
+Use the [L4 real-Agent evidence contract](l4-evidence-contract.md), [schema](../schemas/l4-evidence.schema.json), [template](../templates/l4-evidence.json), and validator `scripts/validate_l4_evidence.py`. This validator checks structure, required behavioral categories, host coverage, repeated runs, evidence file paths and SHA-256 digests. It does not prove transcript authenticity or decision quality; independent review remains mandatory.
+
 ## Limits
 Claims MUST be bounded by tested scenarios, host, model, configuration, and date.
