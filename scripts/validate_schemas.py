@@ -4,16 +4,22 @@ import json, sys
 from pathlib import Path
 from jsonschema import Draft202012Validator, FormatChecker
 ROOT=Path(__file__).resolve().parents[1]
-PAIRS=[("schemas/skill-manifest.schema.json","templates/skill-manifest.json"),("schemas/evaluation-result.schema.json","templates/evaluation-result.json"),("schemas/factory-request.schema.json","templates/factory-request.json")]
+PAIRS=[
+ ("schemas/skill-manifest.schema.json","templates/skill-manifest.json"),
+ ("schemas/evaluation-result.schema.json","templates/evaluation-result.json"),
+ ("schemas/factory-request.schema.json","templates/factory-request.json"),
+ ("schemas/asset-manifest.schema.json","templates/asset-manifest.json"),
+ ("schemas/asset-registry.schema.json","assets/registry.json"),
+]
 def main():
-    errors=[]
-    for sp,ep in PAIRS:
-        schema=json.loads((ROOT/sp).read_text(encoding="utf-8"))
-        example=json.loads((ROOT/ep).read_text(encoding="utf-8"))
-        Draft202012Validator.check_schema(schema)
-        problems=list(Draft202012Validator(schema,format_checker=FormatChecker()).iter_errors(example))
-        if problems: errors.extend(f"{ep}: {p.message}" for p in problems)
-        else: print(f"PASS: {ep}")
-    if errors: print("\n".join(errors),file=sys.stderr); return 1
-    return 0
+ errors=[]
+ for sp,ep in PAIRS:
+  schema=json.loads((ROOT/sp).read_text(encoding="utf-8"))
+  example=json.loads((ROOT/ep).read_text(encoding="utf-8"))
+  Draft202012Validator.check_schema(schema)
+  problems=list(Draft202012Validator(schema,format_checker=FormatChecker()).iter_errors(example))
+  if problems: errors.extend(f"{ep}: {p.message}" for p in problems)
+  else: print(f"PASS: {ep}")
+ if errors: print("\n".join(errors),file=sys.stderr); return 1
+ return 0
 if __name__=="__main__": raise SystemExit(main())
