@@ -68,15 +68,18 @@ The three QAFlowStudio reference READMEs demonstrate the presentation pattern: a
 When a project publishes more than one homepage language, use **separate language-specific files** rather than placing full translations in one mixed-language README.
 
 The repository MUST:
-- keep `README.md` as the default homepage language selected for the project;
-- use an explicit locale suffix for additional files, such as `README.en.md` or `README.zh-CN.md`;
+- choose the default homepage language based on its primary audience, distribution goals and maintenance capability;
+- keep exactly one canonical default homepage at `README.md`; GitHub renders this file as the repository's default landing page;
+- use locale-suffixed files for additional languages, such as `README.zh-CN.md`, `README.ja.md` or `README.fr.md`;
+- when English is the default, keep English content in `README.md` and Chinese in `README.zh-CN.md`; do not add a redundant `README.en.md`;
+- when another language is the default, keep that language in `README.md` and use `README.en.md` only if English is an additional language;
 - place a concise language switch at the top of every localized homepage;
 - make every language switch reciprocal and point to an existing file;
 - keep section intent, capability claims, maturity/status statements, navigation and safety boundaries semantically aligned across languages;
 - validate local links and required sections independently for every published language;
 - review translated content for natural language and meaning, not merely literal word-for-word equivalence.
 
-Do not duplicate the full language content in the default README. If only one language is maintained, do not add empty or placeholder translation links.
+A bilingual repository should normally have **two homepage files**: `README.md` plus one locale-specific translation. Three root-level README variants are not inherently forbidden, but each additional language must serve a real audience and have an independent maintenance/validation path. Never keep both `README.md` and `README.en.md` when both contain the same default English homepage. Do not duplicate full translations or retain stale/competing homepage variants. If only one language is maintained, do not add empty or placeholder translation links.
 
 ## Recommended information architecture
 
