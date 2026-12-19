@@ -1,4 +1,4 @@
-import json, importlib.util, shutil
+import json, importlib.util, shutil, subprocess, sys
 from pathlib import Path
 import pytest
 ROOT = Path(__file__).resolve().parents[1]
@@ -160,6 +160,44 @@ def test_request_cannot_promote_host_compatibility_to_tested(tmp_path):
 
 def test_non_latin_idea_gets_a_stable_fallback_slug():
     assert generator.slugify("中文需求说明").startswith("skill-project-")
+
+def test_cli_generates_from_a_request(tmp_path):
+    req = request_copy(tmp_path)
+    out = tmp_path / "cli-output"
+    result = subprocess.run(
+        [sys.executable, str(ROOT / "scripts/generate_skill.py"), "--request", str(req), "--output", str(out)],
+        capture_output=True, text=True, check=False,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert (out / "SKILL.md").is_file()
+    assert "MATURITY: L0 declared" in result.stdout
+
+def test_cli_generates_from_an_eligible_task_directory(tmp_path):
+    factory_spec = importlib.util.spec_from_file_location("factory", ROOT / "scripts/factory.py")
+    factory = importlib.util.module_from_spec(factory_spec)
+    factory_spec.loader.exec_module(factory)
+    req = request_copy(tmp_path)
+    task_dir = factory.create_task(req, tmp_path)
+    factory.resolve_question(task_dir, "Q001", "Confirmed", "requester")
+    (task_dir / "evidence.md").write_text("Reviewed.", encoding="utf-8")
+    for _ in range(3):
+        factory.advance_task(task_dir, "evidence.md")
+    out = tmp_path / "task-cli-output"
+    result = subprocess.run(
+        [sys.executable, str(ROOT / "scripts/generate_skill.py"), "--task-dir", str(task_dir), "--output", str(out)],
+        capture_output=True, text=True, check=False,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    record = json.loads((out / "factory/generation-record.json").read_text(encoding="utf-8"))
+    assert record["task_id"] == json.loads((task_dir / "task.json").read_text(encoding="utf-8"))["task_id"]
+
+def test_cli_requires_exactly_one_input_mode(tmp_path):
+    result = subprocess.run(
+        [sys.executable, str(ROOT / "scripts/generate_skill.py"), "--output", str(tmp_path / "out")],
+        capture_output=True, text=True, check=False,
+    )
+    assert result.returncode == 2
+    assert "provide exactly one of --request or --task-dir" in result.stderr
 
 def test_generation_failure_cleans_staging_directory(tmp_path, monkeypatch):
     def failed_validation(*args, **kwargs):
