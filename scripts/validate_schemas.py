@@ -10,6 +10,8 @@ PAIRS=[
  ("schemas/factory-request.schema.json","templates/factory-request.json"),
  ("schemas/asset-manifest.schema.json","templates/asset-manifest.json"),
  ("schemas/asset-registry.schema.json","assets/registry.json"),
+ ("schemas/factory-task.schema.json","templates/factory-task.json"),
+ ("schemas/decision-ledger.schema.json","templates/decision-ledger.json"),
 ]
 def main():
  errors=[]
