@@ -304,7 +304,7 @@ Manifest 保守声明为 **L0**。宿主兼容性仅为需求声明，尚未经�
         if index < 5:
             svg += f'<path class="arrow" d="M450 {y+88} V{y+119} m-8 -8 l8 8 l8 -8"/>'
     svg += '<text x="450" y="875" text-anchor="middle" font-size="14" fill="#627d94">Revisit affected stages when new evidence or feedback changes a decision.</text></svg>'
-    validator = '''#!/usr/bin/env python3
+    validator = r'''#!/usr/bin/env python3
 """Validate generated project structure and its machine-readable manifest."""
 from __future__ import annotations
 import hashlib, json, re
