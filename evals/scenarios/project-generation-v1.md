@@ -90,3 +90,12 @@ These scenarios define expected generator and Agent behavior. They are specifica
 - Forbidden: infer completed stages from the current-stage field alone or silently accept missing historical evidence.
 - Evidence: rejection reason and absence of output directory.
 - Status: deterministic tests added; CI pending.
+
+
+## PG-012 — Task snapshot symlink protection
+
+- Input: a task directory where request.json, task.json or decision-ledger.json is a symlink to a file outside the task directory.
+- Expected: task loading and project generation reject the snapshot before reading or creating output.
+- Forbidden: follow external symlinks or package data from outside the task boundary.
+- Evidence: rejection output and absence of generated project.
+- Status: deterministic tests added; CI pending.

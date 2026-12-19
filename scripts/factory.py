@@ -83,9 +83,24 @@ def validate_task_progress(task,task_dir=None):
     validate_evidence(task_dir,evidence)
  return True
 
+def task_file(task_dir,name):
+ task_dir=Path(task_dir).resolve(strict=True)
+ candidate=task_dir/name
+ if candidate.is_symlink():
+  raise ValueError(f"task snapshot must not be a symlink: {name}")
+ resolved=candidate.resolve(strict=True)
+ if resolved.parent!=task_dir or not resolved.is_file():
+  raise ValueError(f"task snapshot must be a regular file inside the task directory: {name}")
+ return resolved
+
 def load_task(task_dir):
- task_dir=Path(task_dir).resolve(); task=read_json(task_dir/"task.json"); ledger=read_json(task_dir/"decision-ledger.json")
+ task_dir=Path(task_dir).resolve(strict=True)
+ task=read_json(task_file(task_dir,"task.json"))
+ ledger=read_json(task_file(task_dir,"decision-ledger.json"))
+ request_path=task_file(task_dir,"request.json")
  validate_document(task,TASK_SCHEMA); validate_document(ledger,LEDGER_SCHEMA)
+ if task["request_sha256"]!=hashlib.sha256(request_path.read_bytes()).hexdigest():
+  raise ValueError("task request digest does not match the immutable request snapshot")
  validate_task_progress(task,task_dir)
  return task_dir,task,ledger
 def resolve_question(task_dir,question_id,answer,source):

@@ -499,17 +499,13 @@ def generate(request_path: Path | None, output: Path, name=None, decisions_path=
     task = ledger = None
     if task_dir is not None:
         task_dir = task_dir.resolve(strict=True)
-        request_path = task_dir / "request.json"
-        task = load_json(task_dir / "task.json")
-        ledger = load_json(task_dir / "decision-ledger.json")
-        validate(task, TASK_SCHEMA, "task")
         factory_spec = importlib.util.spec_from_file_location("factory_task_contract", ROOT / "scripts/factory.py")
         factory_module = importlib.util.module_from_spec(factory_spec)
         factory_spec.loader.exec_module(factory_module)
-        factory_module.validate_task_progress(task, task_dir)
+        task_dir, task, ledger = factory_module.load_task(task_dir)
+        request_path = factory_module.task_file(task_dir, "request.json")
+        validate(task, TASK_SCHEMA, "task")
         validate(ledger, ROOT / "schemas/decision-ledger.schema.json", "decision ledger")
-        if task["request_sha256"] != hashlib.sha256(request_path.read_bytes()).hexdigest():
-            raise ValueError("task request digest does not match the immutable request snapshot")
         if task["status"] == "blocked":
             raise ValueError("cannot generate a project from a blocked factory task")
         if task["current_stage"] not in {"implementation","verification","evaluation","delivery"}:

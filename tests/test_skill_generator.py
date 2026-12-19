@@ -222,3 +222,19 @@ def test_generator_rejects_forged_task_stage_progress(tmp_path):
     (task_dir / "task.json").write_text(json.dumps(task), encoding="utf-8")
     with pytest.raises(ValueError, match="stage history"):
         generator.generate(None, tmp_path / "generated", task_dir=task_dir)
+
+
+def test_generator_rejects_symlinked_task_snapshot_before_output(tmp_path):
+    factory_spec = importlib.util.spec_from_file_location("factory", ROOT / "scripts/factory.py")
+    factory = importlib.util.module_from_spec(factory_spec)
+    factory_spec.loader.exec_module(factory)
+    task_dir = factory.create_task(request_copy(tmp_path), tmp_path)
+    request_snapshot = task_dir / "request.json"
+    external = tmp_path / "external-request.json"
+    external.write_bytes(request_snapshot.read_bytes())
+    request_snapshot.unlink()
+    request_snapshot.symlink_to(external)
+    output = tmp_path / "generated"
+    with pytest.raises(ValueError, match="symlink"):
+        generator.generate(None, output, task_dir=task_dir)
+    assert not output.exists()

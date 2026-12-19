@@ -84,3 +84,16 @@ def test_task_history_rejects_deleted_evidence(tmp_path):
  evidence.unlink()
  with pytest.raises(ValueError,match="evidence file must exist"):
   load_task(task_dir)
+
+
+@pytest.mark.parametrize("snapshot_name", ["request.json","task.json","decision-ledger.json"])
+def test_task_snapshots_must_not_be_symlinks(tmp_path,snapshot_name):
+ from scripts.factory import load_task
+ task_dir=create_task(request_copy(tmp_path),tmp_path/"workspace")
+ original=task_dir/snapshot_name
+ external=tmp_path/("external-"+snapshot_name)
+ external.write_bytes(original.read_bytes())
+ original.unlink()
+ original.symlink_to(external)
+ with pytest.raises(ValueError,match="symlink"):
+  load_task(task_dir)

@@ -28,7 +28,7 @@ The generator does not create empty scripts or adapters without a justified cons
 
 ## Safety and failure behavior
 
-- Validate the request, task, decision ledger and every supplied ADR before creating output.
+- Validate the request, task, decision ledger and every supplied ADR before creating output. Task snapshots must be regular in-directory files, not symlinks; the request digest is checked by the shared task loader.
 - Verify that the task request digest matches the preserved request snapshot.
 - Verify that current stage, completed stages and ordered stage history agree; each completed stage must retain existing, in-directory evidence. Evidence is attached to the stage it proves, not the following stage.
 - Require a task to reach implementation before task-driven generation.
