@@ -65,6 +65,8 @@ def test_unverified_host_is_rejected(tmp_path):
     root = fixture_root(tmp_path)
     manifest_path = root / "assets/manifests/workflow.demo.json"
     manifest = json.loads(manifest_path.read_text())
+    manifest["host_compatibility"].append({"host":"Claude Code CLI","status":"target"})
+    write_json(manifest_path, manifest)
     request = {"host":"claude-code","assets":[{"asset_id":"workflow.demo","version":"1.0.0"}]}
     with pytest.raises(ValueError, match="not tested/supported"):
         resolver.resolve_assets(root, request)
