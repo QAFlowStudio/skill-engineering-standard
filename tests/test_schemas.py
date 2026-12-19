@@ -36,3 +36,14 @@ def test_approved_asset_requires_rights_tests_and_host_evidence():
  assert not list(Draft202012Validator(schema).iter_errors(example))
  example["provenance"]["license_review"]="restricted"
  assert list(Draft202012Validator(schema).iter_errors(example))
+def test_factory_task_template_valid():
+ validate("schemas/factory-task.schema.json",load("templates/factory-task.json"))
+
+def test_decision_ledger_template_valid():
+ validate("schemas/decision-ledger.schema.json",load("templates/decision-ledger.json"))
+
+def test_resolved_question_requires_answer_and_source():
+ schema=load("schemas/decision-ledger.schema.json")
+ example=load("templates/decision-ledger.json")
+ example["open_questions"][0]["status"]="resolved"
+ assert list(Draft202012Validator(schema).iter_errors(example))
