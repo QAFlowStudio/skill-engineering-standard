@@ -4,8 +4,9 @@ This catalog contains reviewed, versioned building blocks for generated Skills. 
 
 ## Current registry
 
-- [Machine-readable asset registry](registry.json): initial inventory of eight cross-domain candidate patterns, source commits, candidate interfaces, source-test references and dependency findings.
+- [Machine-readable asset registry](registry.json): initial inventory of nine candidate patterns across engineering workflows and project documentation, source commits, candidate interfaces, source-test references and dependency findings.
 - `manifests/`: one manifest per candidate, all validated against the shared asset manifest schema.
+- [Project homepage README contract](../standard/project-homepage-readme-contract.md): a core asset defining domain-neutral homepage information architecture, evidence-backed claims and README quality checks.
 - [Asset manifest schema](../schemas/asset-manifest.schema.json) and [example manifest](../templates/asset-manifest.json): contract for an individual reusable asset.
 - [Asset interface and lifecycle contract](../standard/asset-contract.md): versioning, dependency, failure, compatibility, rights and promotion requirements.
 
