@@ -20,7 +20,10 @@ def test_generates_candidate_and_validates_it(tmp_path):
     req = request_copy(tmp_path)
     out = generator.generate(req, tmp_path / "new-parent" / "generated")
     assert all((out / p).is_file() for p in ["SKILL.md","README.md","README.zh-CN.md","factory/request.json","assets/workflow.svg"])
-    assert '"maturity_claim": "L0"' in (out / "skill-manifest.json").read_text(encoding="utf-8")
+    manifest = json.loads((out / "skill-manifest.json").read_text(encoding="utf-8"))
+    assert manifest["maturity_claim"] == "L0"
+    assert {h["name"] for h in manifest["supported_hosts"]} == {"Codex CLI", "Claude Code CLI"}
+    assert all(h["status"] == "declared" for h in manifest["supported_hosts"])
 
 def test_existing_output_is_never_overwritten(tmp_path):
     req = request_copy(tmp_path)

@@ -225,7 +225,7 @@ See [architecture decisions](docs/architecture-decisions.md). Proposed decisions
 
 ## Verification
 
-Run `python -m pip install -r requirements-dev.txt`, then `python scripts/validate_project.py` and `python -m pytest -q`. Add domain-specific scenarios under `evals/scenarios/` before claiming behavioral coverage.
+Run `python -m pip install -r requirements-dev.txt`, then `python devtools/validate_project.py` and `python -m pytest -q`. Add domain-specific scenarios under `evals/scenarios/` before claiming behavioral coverage.
 
 ## Maturity and limitations
 
@@ -276,7 +276,7 @@ The manifest conservatively declares **L0**. Host compatibility is declared, not
 
 ## 评测与验证
 
-安装依赖后执行 `python scripts/validate_project.py` 和 `python -m pytest -q`。宣称具备行为覆盖前，必须补充领域评测场景。
+安装依赖后执行 `python devtools/validate_project.py` 和 `python -m pytest -q`。宣称具备行为覆盖前，必须补充领域评测场景。
 
 ## 成熟度与限制
 
@@ -401,7 +401,7 @@ if __name__ == "__main__":
 from pathlib import Path
 import pytest
 ROOT = Path(__file__).resolve().parents[1]
-spec = importlib.util.spec_from_file_location("validate_project", ROOT / "scripts/validate_project.py")
+spec = importlib.util.spec_from_file_location("validate_project", ROOT / "devtools/validate_project.py")
 module = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(module)
 
@@ -464,7 +464,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m pip install -r requirements-dev.txt
-      - run: python scripts/validate_project.py
+      - run: python devtools/validate_project.py
       - run: python -m pytest -q
 """
     generation = {"generator_version":GENERATOR_VERSION,"generated_at":datetime.now(timezone.utc).isoformat(timespec="seconds"),
@@ -481,7 +481,7 @@ jobs:
         "references/requirements-and-scope.md":scope,
         "docs/architecture-decisions.md":"# Architecture decisions\n\n"+"\n".join(decisions_md)+"\n\nProposed records are not approvals.\n",
         "evals/scenarios/README.md":eval_readme,"evals/scenarios/SCN-001-template.md":eval_template,
-        "tests/test_project_contract.py":tests,"scripts/validate_project.py":validator,
+        "tests/test_project_contract.py":tests,"devtools/validate_project.py":validator,
         "assets/workflow.svg":svg,".github/workflows/validate.yml":ci,
         "requirements-dev.txt":"jsonschema>=4.21,<5\nPyYAML>=6,<7\npytest>=8,<9\n",
         "CHANGELOG.md":"# Changelog\n\n## 0.1.0\n\n- Initial factory-generated candidate. Domain implementation and Agent evaluations remain to be completed.\n",
@@ -551,7 +551,7 @@ def generate(request_path: Path | None, output: Path, name=None, decisions_path=
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text(content.rstrip() + "\n", encoding="utf-8")
         checks = [
-            ("generated project structural validation", [sys.executable,str(staging/"scripts/validate_project.py")]),
+            ("generated project structural validation", [sys.executable,str(staging/"devtools/validate_project.py")]),
             ("generated project test suite", [sys.executable,"-m","pytest","-q"]),
         ]
         for label, command in checks:

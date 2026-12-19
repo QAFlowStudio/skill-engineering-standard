@@ -27,7 +27,7 @@ The standard is not limited to software development. Software development is the
 | **Clear architecture boundaries** | How to avoid placing all logic in prompts or a single script | Lifecycle, architecture, asset interface and host adapter contracts |
 | **Adaptive decisions and traceability** | How to distinguish facts, assumptions, unknowns and conflicts, then route work by risk | Decision ledger and adaptive-routing PoCs |
 | **Verifiable quality and maturity** | How to demonstrate engineering maturity instead of relying on docs or CI alone | Schemas, validators, scenario evaluations and L0–L5 model |
-| **Real-host delivery boundaries** | How to separate canonical Skill capabilities from host-specific packaging | Codex / Claude Code host adapter contract |
+| **Real-host delivery boundaries** | How to separate canonical Skill capabilities from host-specific packaging | Codex / Claude Code adapter contract and initial package CLI |
 
 ## Standard workflow
 
@@ -37,7 +37,7 @@ Identify the input and choose only the steps required by task size, risk and ava
   <img src="assets/skill-factory-workflow.svg" width="85%" alt="Skill Factory workflow from intake and routing through asset review, project generation, Agent evaluation and continuous improvement">
 </p>
 
-**Implementation boundary:** The repository currently provides a factory task CLI, an initial asset resolver, decision-ledger and routing PoCs, schemas and validator tests. An initial deterministic project generator now creates a bounded candidate scaffold from a validated request and optional ADR records. Model-assisted domain implementation, approved-asset composition, host installation adapters, and L4 behavioral evidence from real Codex / Claude Code sessions remain in progress. The image describes the target standard workflow; it does not imply every stage is automated today.
+**Implementation boundary:** The repository currently provides a factory task CLI, an initial asset resolver, decision-ledger and routing PoCs, schemas and validator tests. An initial deterministic project generator now creates a bounded candidate scaffold from a validated request and optional ADR records. Model-assisted domain implementation and approved-asset composition remain in progress. A filesystem package/install CLI is available, but actual Codex / Claude Code discovery, invocation and L4 behavioral evidence remain unverified. The image describes the target standard workflow; it does not imply every stage is automated today.
 
 ## Typical use cases
 
@@ -91,7 +91,7 @@ Choose a starting point by task. Quick-start commands are included here so the h
 | Run the baseline checks | `python -m pip install -r requirements-dev.txt`<br>`python scripts/validate_schemas.py`<br>`python -m pytest -q` |
 | Understand asset reuse and rights | [Asset interface contract](standard/asset-contract.md) · [Asset resolution contract](standard/asset-resolution-contract.md) · [Asset registry](assets/registry.json) |
 | Plan a software-development Skill | [Software development lifecycle profile](standard/software-development-profile.md) |
-| Design host packaging | [Codex / Claude Code adapter contract](standard/host-adapter-contract.md) |
+| Package a Skill for an Agent host | [Host adapter contract](standard/host-adapter-contract.md) · `python scripts/package_skill.py --source ./generated/example-skill --host codex-cli --output ./dist/example-skill-codex` |
 | Evaluate maturity and Agent behavior | [L0–L5 maturity model](rubrics/L0-L5-maturity-model.md) · [Evaluation standard](standard/evaluation.md) · [L4 evidence contract](standard/l4-evidence-contract.md) |
 | Review implementation progress | [Implementation roadmap](plans/implementation-roadmap.md) · [Scenario evaluations](evals/scenarios/README.md) |
 | Contribute | [Contribution guide](CONTRIBUTING.md) |

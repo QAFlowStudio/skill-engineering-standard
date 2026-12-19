@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://qaflowstudio.github.io/skill-engineering-standard/schemas/host-package.schema.json",
+  "title": "Skill Host Package Record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version","skill_name","host_surface","scope","installation_state","source_manifest_sha256","files"],
+  "properties": {
+    "schema_version": {"const":"1.0"},
+    "skill_name": {"type":"string","minLength":1},
+    "host_surface": {"enum":["codex-cli","claude-code-cli"]},
+    "scope": {"enum":["package","project","user"]},
+    "installation_state": {"enum":["package_only","installed_not_invoked"]},
+    "destination": {"type":"string","minLength":1},
+    "source_manifest_sha256": {"type":"string","pattern":"^[a-f0-9]{64}$"},
+    "files": {
+      "type":"array","minItems":2,
+      "items":{"type":"object","additionalProperties":false,"required":["path","sha256"],"properties":{
+        "path":{"type":"string","minLength":1},
+        "sha256":{"type":"string","pattern":"^[a-f0-9]{64}$"}
+      }}
+    }
+  }
+}

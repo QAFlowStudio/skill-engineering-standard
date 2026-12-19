@@ -1,0 +1,12 @@
+{
+  "schema_version":"1.0",
+  "skill_name":"example-skill",
+  "host_surface":"codex-cli",
+  "scope":"package",
+  "installation_state":"package_only",
+  "source_manifest_sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "files":[
+    {"path":"SKILL.md","sha256":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"},
+    {"path":"skill-manifest.json","sha256":"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"}
+  ]
+}

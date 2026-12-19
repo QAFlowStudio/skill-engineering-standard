@@ -27,7 +27,7 @@
 | **清晰的架构边界** | 如何避免把所有逻辑堆进提示词或单一脚本 | 生命周期、架构、资产接口和宿主适配契约 |
 | **自适应决策与过程留痕** | 如何区分事实、假设、未知和冲突，并按风险选择处理深度 | 决策台账与自适应路由 PoC |
 | **可验证的质量与成熟度** | 如何证明 Skill 达到某个工程等级，而不是只看文档或 CI | Schema、校验脚本、场景评测、L0–L5 模型 |
-| **面向真实宿主的交付边界** | 如何区分 Skill 核心能力与不同 Agent 宿主的打包方式 | Codex / Claude Code 宿主适配契约 |
+| **面向真实宿主的交付边界** | 如何区分 Skill 核心能力与不同 Agent 宿主的打包方式 | Codex / Claude Code 宿主适配契约与初版打包 CLI |
 
 ## 标准工作流程
 
@@ -37,7 +37,7 @@
   <img src="assets/skill-factory-workflow.svg" width="85%" alt="Skill 工程工厂从需求输入、决策路由、资产审查、工程生成到 Agent 评测和持续改进的完整流程图">
 </p>
 
-**当前实现边界：** 仓库已提供工厂任务 CLI、资产解析初版、决策台账与路由 PoC、Schema 和校验测试。初版确定性项目生成器已可根据经过校验的需求和可选 ADR 生成受控的工程候选骨架。模型辅助领域实现、已批准资产组合、宿主安装适配以及 Codex / Claude Code 的 L4 真实行为证据仍在建设中。流程图描述目标标准流程，不代表所有环节都已自动化。
+**当前实现边界：** 仓库已提供工厂任务 CLI、初版资产解析器、决策台账与路由 PoC、Schema 和自动化测试。初版确定性项目生成器可根据经过校验的需求或合格工厂任务生成工程候选项目；文件系统打包/安装 CLI 可为 Codex CLI 和 Claude Code CLI 构建独立包。模型辅助领域实现和已批准资产组合仍在建设中。宿主实际发现、调用、运行时权限检查及 L4 真实行为证据尚未验证。流程图描述目标标准流程，不代表所有环节都已自动化。
 
 ## 典型使用场景
 
@@ -91,7 +91,7 @@
 | 开始执行基础检查 | `python -m pip install -r requirements-dev.txt`<br>`python scripts/validate_schemas.py`<br>`python -m pytest -q` |
 | 了解资产复用和授权边界 | [资产接口契约](standard/asset-contract.md) · [资产解析契约](standard/asset-resolution-contract.md) · [资产注册表](assets/registry.json) |
 | 规划软件开发类 Skill | [软件开发全生命周期 Profile](standard/software-development-profile.md) |
-| 设计宿主打包方式 | [Codex / Claude Code 适配契约](standard/host-adapter-contract.md) |
+| 为 Agent 宿主打包 Skill | [宿主适配契约](standard/host-adapter-contract.md) · `python scripts/package_skill.py --source ./generated/example-skill --host codex-cli --output ./dist/example-skill-codex` |
 | 评估成熟度与 Agent 行为 | [L0–L5 成熟度模型](rubrics/L0-L5-maturity-model.md) · [评测规范](standard/evaluation.md) · [L4 证据契约](standard/l4-evidence-contract.md) |
 | 查看建设进度 | [实施路线图](plans/implementation-roadmap.md) · [场景评测集](evals/scenarios/README.md) |
 | 参与贡献 | [贡献指南](CONTRIBUTING.md) |

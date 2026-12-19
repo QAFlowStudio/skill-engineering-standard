@@ -13,6 +13,7 @@ PAIRS=[
  ("schemas/factory-task.schema.json","templates/factory-task.json"),
  ("schemas/decision-ledger.schema.json","templates/decision-ledger.json"),
  ("schemas/architecture-decision.schema.json","templates/architecture-decision.json"),
+ ("schemas/host-package.schema.json","templates/host-package.json"),
 ]
 def main():
  errors=[]

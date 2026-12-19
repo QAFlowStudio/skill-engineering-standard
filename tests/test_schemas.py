@@ -59,3 +59,6 @@ def test_accepted_architecture_decision_requires_approval():
  schema=load("schemas/architecture-decision.schema.json"); example=load("templates/architecture-decision.json")
  example["status"]="accepted"; example["decided_at"]="2026-12-20T01:00:00+00:00"; example["decision_record"]={"actor":"owner","source":"review"}
  assert list(Draft202012Validator(schema,format_checker=FormatChecker()).iter_errors(example))
+
+
+def test_host_package_template_valid(): validate("schemas/host-package.schema.json",load("templates/host-package.json"))

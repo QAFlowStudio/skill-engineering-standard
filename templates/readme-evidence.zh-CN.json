@@ -69,6 +69,16 @@
         "scripts/validate_readme.py",
         "standard/project-homepage-readme-contract.md"
       ]
+    },
+    {
+      "id": "host-packaging",
+      "claim": "仓库提供 Codex CLI 和 Claude Code CLI 的初版文件系统打包器；完成安装不代表宿主已发现或调用 Skill。",
+      "evidence": [
+        "scripts/package_skill.py",
+        "schemas/host-package.schema.json",
+        "standard/host-adapter-contract.md",
+        "tests/test_host_packaging.py"
+      ]
     }
   ]
 }

@@ -15,5 +15,6 @@ For the L4 evidence package, use [the L4 real-Agent evidence contract](../standa
 - [Software-development lifecycle scenarios v1](scenarios/software-development-lifecycle-v1.md): end-to-end delivery, lifecycle routing, production approval and failure recovery. Authored; not executed.
 - [Project homepage README scenarios v1](scenarios/project-homepage-readme-v1.md): claim discipline, link/image validation, rendered diagram policy and homepage usability. Authored; not executed.
 - [Skill project generation scenarios v1](scenarios/project-generation-v1.md): request fidelity, task/ADR provenance, cross-domain generation, path safety, failure cleanup and truthful host/maturity claims. Authored; not executed.
+- [Host packaging scenarios v1](scenarios/host-packaging-v1.md): Codex CLI and Claude Code CLI package contents, installation scopes, metadata, path safety and the distinction between installation and invocation. Deterministic cases tested; real-host cases not run.
 
 Authored scenarios are evaluation specifications, not evidence. Real-host runs and reviewed evidence are required for L4.

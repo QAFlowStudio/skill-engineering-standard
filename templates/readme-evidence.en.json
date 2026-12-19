@@ -50,6 +50,16 @@
         "standard/l4-evidence-contract.md",
         "evals/scenarios/cross-domain-routing-decision-ledger-v1.md"
       ]
+    },
+    {
+      "id": "host-packaging",
+      "claim": "The repository provides an initial Codex CLI and Claude Code CLI filesystem packager; installation does not imply host discovery or invocation.",
+      "evidence": [
+        "scripts/package_skill.py",
+        "schemas/host-package.schema.json",
+        "standard/host-adapter-contract.md",
+        "tests/test_host_packaging.py"
+      ]
     }
   ]
 }

@@ -25,7 +25,11 @@
   "integrations": [],
   "target_hosts": [
     {
-      "name": "Codex",
+      "name": "Codex CLI",
+      "status": "target"
+    },
+    {
+      "name": "Claude Code CLI",
       "status": "target"
     }
   ],

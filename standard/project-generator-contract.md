@@ -21,7 +21,7 @@ Every supplied ADR is schema-validated. Duplicate decision IDs are rejected. Pro
 - references/requirements-and-scope.md: request-derived requirements and boundaries.
 - docs/architecture-decisions.md: supplied ADRs with their original status.
 - evals/scenarios/: an explicitly unrun scenario template, not fabricated domain coverage.
-- scripts/validate_project.py, tests and CI: structural and contract checks.
+- devtools/validate_project.py, tests and CI: structural and contract checks.
 - factory/: request snapshot and digest, generation record, and (when task-driven) task and decision-ledger snapshots plus their schemas.
 
 The generator does not create empty scripts or adapters without a justified consumer. Domain-specific tools, schemas, business logic and host adapters are added only after architecture and permission requirements are confirmed.
@@ -55,4 +55,4 @@ Optional ADR records:
 
 ## Current limitations
 
-This is a deterministic scaffold generator, not an autonomous domain analyst or code generator. It does not infer missing business rules, call an LLM, resolve production-approved assets, install host adapters, run real Codex/Claude Code sessions or generate L4 evidence.
+This is a deterministic scaffold generator, not an autonomous domain analyst or code generator. It does not infer missing business rules, call an LLM, resolve production-approved assets, verify host discovery/invocation, run real Codex/Claude Code sessions or generate L4 evidence.
