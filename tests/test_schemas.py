@@ -27,7 +27,6 @@ def test_asset_registry_valid_and_candidates_not_promoted():
 def test_asset_registry_rejects_missing_provenance():
  schema=load("schemas/asset-registry.schema.json"); registry=load("assets/registry.json"); registry["assets"][0]["source"].pop("commit")
  assert list(Draft202012Validator(schema).iter_errors(registry))
-
 def test_approved_asset_requires_rights_tests_and_host_evidence():
  schema=load("schemas/asset-manifest.schema.json")
  example=load("templates/asset-manifest.json")
@@ -40,33 +39,23 @@ def test_approved_asset_requires_rights_tests_and_host_evidence():
  assert list(Draft202012Validator(schema).iter_errors(example))
  example["provenance"]["license_review"]="restricted"
  assert list(Draft202012Validator(schema).iter_errors(example))
-def test_factory_task_template_valid():
- validate("schemas/factory-task.schema.json",load("templates/factory-task.json"))
-
-def test_decision_ledger_template_valid():
- validate("schemas/decision-ledger.schema.json",load("templates/decision-ledger.json"))
-
+def test_factory_task_template_valid(): validate("schemas/factory-task.schema.json",load("templates/factory-task.json"))
+def test_decision_ledger_template_valid(): validate("schemas/decision-ledger.schema.json",load("templates/decision-ledger.json"))
 def test_resolved_question_requires_answer_and_source():
- schema=load("schemas/decision-ledger.schema.json")
- example=load("templates/decision-ledger.json")
- example["open_questions"][0]["status"]="resolved"
+ schema=load("schemas/decision-ledger.schema.json"); example=load("templates/decision-ledger.json"); example["open_questions"][0]["status"]="resolved"
  assert list(Draft202012Validator(schema).iter_errors(example))
 def test_all_asset_manifests_match_the_shared_contract():
- schema=load("schemas/asset-manifest.schema.json")
- manifests=sorted((ROOT/"assets/manifests").glob("*.json"))
- assert len(manifests)==11
- for path in manifests:
-  Draft202012Validator(schema,format_checker=FormatChecker()).validate(json.loads(path.read_text(encoding="utf-8")))
-
+ schema=load("schemas/asset-manifest.schema.json"); manifests=sorted((ROOT/"assets/manifests").glob("*.json")); assert len(manifests)==11
+ for path in manifests: Draft202012Validator(schema,format_checker=FormatChecker()).validate(json.loads(path.read_text(encoding="utf-8")))
 def test_registry_links_every_asset_manifest_and_source_test():
  registry=load("assets/registry.json")
  for item in registry["assets"]:
-  assert item["manifest"]
-  assert (ROOT/"assets"/item["manifest"]).is_file()
-  if item["asset_id"] != "documentation.project-homepage-readme":
-   assert item["source_tests"]
-def test_routing_request_template_valid():
- validate("schemas/routing-request.schema.json",load("templates/routing-request.json"))
-
-def test_asset_resolution_request_template_valid():
- validate("schemas/asset-resolution-request.schema.json",load("templates/asset-resolution-request.json"))
+  assert item["manifest"] and (ROOT/"assets"/item["manifest"]).is_file()
+  if item["asset_id"] != "documentation.project-homepage-readme": assert item["source_tests"]
+def test_routing_request_template_valid(): validate("schemas/routing-request.schema.json",load("templates/routing-request.json"))
+def test_asset_resolution_request_template_valid(): validate("schemas/asset-resolution-request.schema.json",load("templates/asset-resolution-request.json"))
+def test_architecture_decision_template_valid(): validate("schemas/architecture-decision.schema.json",load("templates/architecture-decision.json"))
+def test_accepted_architecture_decision_requires_approval():
+ schema=load("schemas/architecture-decision.schema.json"); example=load("templates/architecture-decision.json")
+ example["status"]="accepted"; example["decided_at"]="2026-12-20T01:00:00+00:00"; example["decision_record"]={"actor":"owner","source":"review"}
+ assert list(Draft202012Validator(schema,format_checker=FormatChecker()).iter_errors(example))
