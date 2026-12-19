@@ -4,11 +4,12 @@ This catalog contains reviewed, versioned building blocks for generated Skills. 
 
 ## Current registry
 
-- [Machine-readable asset registry](registry.json): initial inventory of eight cross-domain candidate patterns, source commits, candidate interfaces and reuse gates.
+- [Machine-readable asset registry](registry.json): initial inventory of eight cross-domain candidate patterns, source commits, candidate interfaces, source-test references and dependency findings.
+- `manifests/`: one manifest per candidate, all validated against the shared asset manifest schema.
 - [Asset manifest schema](../schemas/asset-manifest.schema.json) and [example manifest](../templates/asset-manifest.json): contract for an individual reusable asset.
 - [Asset interface and lifecycle contract](../standard/asset-contract.md): versioning, dependency, failure, compatibility, rights and promotion requirements.
 
-The current registry is an **inventory, not an approved asset catalog**. No candidate is currently approved for production selection. `testcase-design-assistant` has a restrictive custom license; `testcase-executor-assistant` and `doc-edit-assistant` had no root license file in the inspected repository trees. Direct source reuse remains blocked until rights are resolved.
+The current registry and all eight individual manifests are an **inventory, not an approved asset catalog**. No candidate is currently approved for production selection. `testcase-design-assistant` has a restrictive custom license; `testcase-executor-assistant` and `doc-edit-assistant` had no root license file in the inspected repository trees. Direct source reuse remains blocked until rights are resolved.
 
 ## Promotion requirements
 
