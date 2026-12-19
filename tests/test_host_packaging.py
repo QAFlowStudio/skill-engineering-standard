@@ -114,6 +114,27 @@ def test_codex_metadata_requires_interface_fields(tmp_path):
     with pytest.raises(ValueError,match="short_description"):
         adapter.package(source,"codex-cli",tmp_path/"out")
 
+def test_windows_style_skill_path_traversal_is_rejected_on_posix(tmp_path):
+    source=make_source(tmp_path)
+    (source/"SKILL.md").write_text(
+        "---\\nname: demo-skill\\ndescription: A test skill.\\n---\\n\\n"
+        "See [outside](..\\\\outside.md).\\n",encoding="utf-8")
+    with pytest.raises(ValueError,match="unsafe cross-platform"):
+        adapter.package(source,"codex-cli",tmp_path/"out")
+
+def test_windows_style_codex_icon_path_traversal_is_rejected(tmp_path):
+    source=make_source(tmp_path)
+    (source/"agents/openai.yaml").write_text(
+        "interface:\\n  display_name: Demo\\n  short_description: Demo skill\\n  icon_small: ..\\\\..\\\\secret.png\\n",
+        encoding="utf-8")
+    with pytest.raises(ValueError,match="safe relative path"):
+        adapter.package(source,"codex-cli",tmp_path/"out")
+
+def test_package_destination_inside_source_is_rejected(tmp_path):
+    source=make_source(tmp_path)
+    with pytest.raises(ValueError,match="inside the source"):
+        adapter.package(source,"codex-cli",source/"dist")
+
 def test_package_validation_failure_cleans_staging_directory(tmp_path):
     source=make_source(tmp_path)
     (source/"SKILL.md").write_text(

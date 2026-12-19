@@ -2,7 +2,8 @@
 """Build or explicitly install a host-specific package from a canonical Skill directory."""
 from __future__ import annotations
 import argparse, hashlib, importlib.util, json, re, shutil, sys, tempfile
-from pathlib import Path
+from pathlib import Path, PurePosixPath
+from urllib.parse import unquote, urlsplit
 import yaml
 from jsonschema import Draft202012Validator, FormatChecker
 
@@ -19,6 +20,7 @@ ALIASES = {
     "claude-code-cli":{"claude code","claude code cli","claude-code-cli"},
 }
 RUNTIME_DIRS = ("references","scripts","assets","schemas")
+LOCAL_LINK_RE = re.compile(r"\]\((<[^>]+>|[^)]+)\)")
 
 def sha256(path: Path) -> str:
     digest=hashlib.sha256()
@@ -70,6 +72,26 @@ def host_is_declared(manifest, host):
         raise ValueError(f"Skill manifest explicitly marks {HOSTS[host]['label']} unsupported")
     return entries[0]
 
+def validate_portable_local_references(source: Path):
+    content=(source/"SKILL.md").read_text(encoding="utf-8")
+    for raw in LOCAL_LINK_RE.findall(content):
+        target=raw.strip()
+        if target.startswith("<") and target.endswith(">"):
+            target=target[1:-1]
+        parsed=urlsplit(target)
+        if parsed.scheme or parsed.netloc or not parsed.path:
+            continue
+        decoded=unquote(parsed.path)
+        normalized=decoded.replace(chr(92),"/")
+        parts=PurePosixPath(normalized).parts
+        if normalized.startswith("/") or re.match(r"^[A-Za-z]:",normalized) or ".." in parts:
+            raise ValueError(f"unsafe cross-platform Skill reference: {target}")
+        resolved=(source/Path(*parts)).resolve()
+        try:
+            resolved.relative_to(source.resolve())
+        except ValueError:
+            raise ValueError(f"Skill reference escapes source directory: {target}")
+
 def validate_codex_metadata(source: Path):
     path=source/"agents/openai.yaml"
     if not path.exists():
@@ -84,7 +106,7 @@ def validate_codex_metadata(source: Path):
     for field in ("icon_small","icon_large"):
         value=interface.get(field)
         if value is not None:
-            if not isinstance(value,str) or not value.strip() or Path(value).is_absolute() or ".." in Path(value).parts:
+            if not isinstance(value,str) or not value.strip() or value.replace(chr(92),"/").startswith("/") or re.match(r"^[A-Za-z]:",value.replace(chr(92),"/")) or ".." in PurePosixPath(value.replace(chr(92),"/")).parts:
                 raise ValueError(f"agents/openai.yaml interface.{field} must be a safe relative path")
             target=(source/value).resolve()
             try: target.relative_to(source.resolve())
@@ -96,6 +118,7 @@ def validate_source(source: Path, host: str):
     if not source.is_dir():
         raise ValueError(f"source is not a directory: {source}")
     reject_symlinks(source)
+    validate_portable_local_references(source)
     errors=load_skill_validator().validate(source)
     if errors:
         raise ValueError("invalid canonical Skill: "+"; ".join(errors))
@@ -166,12 +189,8 @@ def package(source: Path, host: str, output: Path | None=None, install=False, sc
     destination=parent/destination.name
     if destination.exists() or destination.is_symlink():
         raise FileExistsError(f"refusing to overwrite existing destination: {destination}")
-    try:
-        destination.relative_to(source)
+    if destination == source or source in destination.parents:
         raise ValueError("package destination must not be inside the source Skill directory")
-    except ValueError as exc:
-        if str(exc).startswith("package destination"):
-            raise
     staging=Path(tempfile.mkdtemp(prefix=f".{name}.package-",dir=parent))
     try:
         package_files(source,staging,host)
