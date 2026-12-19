@@ -48,8 +48,8 @@ A Skill that only helps write requirements must not claim code generation or dep
 
 ## Quality progression
 
-- **R3 — engineered delivery candidate:** selected lifecycle scope is implemented as a modular Skill project with contracts, tools where justified, tests, CI, security boundaries, documentation, homepage README and host packaging.
-- **R4 — behaviorally validated:** real Codex and/or Claude Code Agent runs demonstrate reliable stage selection, requirement fidelity, code quality, test execution, safe handling of failures and truthful delivery reporting for declared scenarios.
-- **R5 — continuously improved:** sustained evaluation and operational feedback detect regressions, host/model drift and quality issues; verified improvements feed back into tests, assets and releases.
+- **L3 — Engineered:** the selected lifecycle scope is implemented as a modular Skill project with contracts, justified tools, tests, CI, security boundaries, documentation, homepage README and host packaging; all mandatory L3 rubric criteria have evidence.
+- **L4 — Intelligent:** real Codex and/or Claude Code Agent runs demonstrate context-sensitive stage selection, observable decisions, requirement fidelity, code quality, test execution, safe failure recovery and truthful delivery reporting for declared scenarios.
+- **L5 — Production:** sustained evaluation and operational feedback detect regressions, host/model drift and quality issues; verified improvements feed back into tests, assets and releases over time.
 
-R3/R4/R5 are the requested quality progression labels. The separate L0-L5 maturity rubric remains in place until an explicit mapping is approved.
+These are specializations of the single L0–L5 maturity rubric, not a second scale. The rubric remains authoritative for cumulative criteria, P0 gates and evidence. A Skill must not claim a level solely because it covers a lifecycle stage or generates the corresponding files.
