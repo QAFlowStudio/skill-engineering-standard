@@ -54,6 +54,12 @@ def resolve_question(task_dir,question_id,answer,source):
  ledger["decisions"].append({"question_id":question_id,"question":question["question"],"decision":answer,"source":source,"recorded_at":now()})
  task["updated_at"]=now(); write_json(task_dir/"decision-ledger.json",ledger); write_json(task_dir/"task.json",task)
  return question
+def validate_evidence(task_dir,evidence_path):
+ evidence=Path(evidence_path)
+ if evidence.is_absolute(): raise ValueError("evidence path must be relative to the task directory")
+ resolved=(task_dir/evidence).resolve()
+ if task_dir not in resolved.parents or not resolved.is_file(): raise ValueError("evidence file must exist inside the task directory")
+ return str(evidence)
 def advance_task(task_dir,evidence_path):
  task_dir,task,ledger=load_task(task_dir)
  current=task["current_stage"]; index=STAGES.index(current)
@@ -61,13 +67,19 @@ def advance_task(task_dir,evidence_path):
  next_stage=STAGES[index+1]
  if next_stage=="architecture" and any(q["status"]=="open" for q in ledger["open_questions"]):
   raise ValueError("cannot enter architecture while clarification questions remain open")
- evidence=Path(evidence_path)
- if evidence.is_absolute(): raise ValueError("evidence path must be relative to the task directory")
- resolved=(task_dir/evidence).resolve()
- if task_dir not in resolved.parents or not resolved.is_file(): raise ValueError("evidence file must exist inside the task directory")
+ evidence=validate_evidence(task_dir,evidence_path)
  task["completed_stages"].append(current)
  task["current_stage"]=next_stage; task["updated_at"]=now()
- task["stage_history"].append({"stage":next_stage,"entered_at":now(),"evidence":[str(evidence)]})
+ task["stage_history"].append({"stage":next_stage,"entered_at":now(),"evidence":[evidence]})
+ write_json(task_dir/"task.json",task)
+ return task
+def complete_task(task_dir,evidence_path):
+ task_dir,task,ledger=load_task(task_dir)
+ if task["current_stage"]!="delivery": raise ValueError("task can only be completed from the delivery stage")
+ if any(q["status"]=="open" for q in ledger["open_questions"]): raise ValueError("cannot complete task while clarification questions remain open")
+ evidence=validate_evidence(task_dir,evidence_path)
+ task["status"]="completed"; task["updated_at"]=now()
+ task["stage_history"].append({"stage":"completed","entered_at":now(),"evidence":[evidence]})
  write_json(task_dir/"task.json",task)
  return task
 def main(argv=None):
@@ -76,6 +88,7 @@ def main(argv=None):
  p=sub.add_parser("create-task"); p.add_argument("--request",required=True); p.add_argument("--workspace",required=True)
  p=sub.add_parser("resolve-question"); p.add_argument("--task-dir",required=True); p.add_argument("--question-id",required=True); p.add_argument("--answer",required=True); p.add_argument("--source",default="user_feedback")
  p=sub.add_parser("advance-task"); p.add_argument("--task-dir",required=True); p.add_argument("--evidence",required=True)
+ p=sub.add_parser("complete-task"); p.add_argument("--task-dir",required=True); p.add_argument("--evidence",required=True)
  args=parser.parse_args(argv)
  try:
   if args.command=="validate-request":
@@ -88,6 +101,8 @@ def main(argv=None):
    item=resolve_question(args.task_dir,args.question_id,args.answer,args.source); print("RESOLVED: {}".format(item["question_id"])); return 0
   if args.command=="advance-task":
    task=advance_task(args.task_dir,args.evidence); print("STAGE: {}".format(task["current_stage"])); return 0
+  if args.command=="complete-task":
+   task=complete_task(args.task_dir,args.evidence); print("STATUS: {}".format(task["status"])); return 0
  except (OSError,ValueError,KeyError,json.JSONDecodeError) as exc:
   print(str(exc),file=sys.stderr); return 2
  return 0
