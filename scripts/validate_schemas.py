@@ -4,7 +4,7 @@ import json, sys
 from pathlib import Path
 from jsonschema import Draft202012Validator, FormatChecker
 ROOT=Path(__file__).resolve().parents[1]
-PAIRS=[("schemas/skill-manifest.schema.json","templates/skill-manifest.json"),("schemas/evaluation-result.schema.json","templates/evaluation-result.json")]
+PAIRS=[("schemas/skill-manifest.schema.json","templates/skill-manifest.json"),("schemas/evaluation-result.schema.json","templates/evaluation-result.json"),("schemas/factory-request.schema.json","templates/factory-request.json")]
 def main():
     errors=[]
     for sp,ep in PAIRS:
