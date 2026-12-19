@@ -1,10 +1,51 @@
 {
-  "required_sections": ["What this standard covers", "Quick start", "Maturity levels", "Development status and governance"],
+  "required_sections": [
+    "What this standard covers | 本标准涵盖的内容",
+    "Quick start | 快速开始",
+    "Maturity levels | 成熟度等级",
+    "Development status and governance | 开发状态与治理"
+  ],
   "claims": [
-    {"id":"domain-neutral-factory","claim":"The factory supports any domain, with software development as a priority profile.","evidence":["standard/factory.md","standard/software-development-profile.md"]},
-    {"id":"maturity-model","claim":"The repository defines cumulative L0-L5 maturity levels and evidence gates.","evidence":["rubrics/L0-L5-maturity-model.md","standard/evaluation.md"]},
-    {"id":"factory-cli","claim":"The repository currently provides task orchestration CLI capabilities.","evidence":["scripts/factory.py","standard/factory-task-lifecycle.md"]},
-    {"id":"asset-registry","claim":"The asset registry is an initial candidate inventory and not an approved catalog.","evidence":["assets/registry.json","assets/README.md"]},
-    {"id":"validation","claim":"The repository provides schema and validator checks.","evidence":["scripts/validate_schemas.py","tests/test_schemas.py",".github/workflows/validate.yml"]}
+    {
+      "id": "domain-neutral-factory",
+      "claim": "The factory supports any domain, with software development as a priority profile.",
+      "evidence": [
+        "standard/factory.md",
+        "standard/software-development-profile.md"
+      ]
+    },
+    {
+      "id": "maturity-model",
+      "claim": "The repository defines cumulative L0-L5 maturity levels and evidence gates.",
+      "evidence": [
+        "rubrics/L0-L5-maturity-model.md",
+        "standard/evaluation.md"
+      ]
+    },
+    {
+      "id": "factory-cli",
+      "claim": "The repository currently provides task orchestration CLI capabilities.",
+      "evidence": [
+        "scripts/factory.py",
+        "standard/factory-task-lifecycle.md"
+      ]
+    },
+    {
+      "id": "asset-registry",
+      "claim": "The asset registry is an initial candidate inventory and not an approved catalog.",
+      "evidence": [
+        "assets/registry.json",
+        "assets/README.md"
+      ]
+    },
+    {
+      "id": "validation",
+      "claim": "The repository provides schema and validator checks.",
+      "evidence": [
+        "scripts/validate_schemas.py",
+        "tests/test_schemas.py",
+        ".github/workflows/validate.yml"
+      ]
+    }
   ]
 }
