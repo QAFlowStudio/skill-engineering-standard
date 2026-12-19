@@ -80,7 +80,14 @@
       "verification": {
         "status": "not_run",
         "tests": []
-      }
+      },
+      "manifest": "manifests/workflow.intake-qualification.json",
+      "source_tests": [
+        "scripts/selftest_intake.py"
+      ],
+      "dependency_findings": [
+        "Source LICENSE states its Python scripts use only the standard library; direct source reuse is still restricted."
+      ]
     },
     {
       "asset_id": "workflow.adaptive-routing",
@@ -131,7 +138,14 @@
       "verification": {
         "status": "not_run",
         "tests": []
-      }
+      },
+      "manifest": "manifests/workflow.adaptive-routing.json",
+      "source_tests": [
+        "scripts/selftest_decision.py"
+      ],
+      "dependency_findings": [
+        "Routing validator is documented as standard-library-only; direct source reuse is still restricted."
+      ]
     },
     {
       "asset_id": "artifact.validation-contract",
@@ -181,7 +195,15 @@
       "verification": {
         "status": "not_run",
         "tests": []
-      }
+      },
+      "manifest": "manifests/artifact.validation-contract.json",
+      "source_tests": [
+        "scripts/selftest_validation_contract.py",
+        "scripts/selftest_artifact_passing.py"
+      ],
+      "dependency_findings": [
+        "Source validator uses Python standard library; direct source reuse is still restricted."
+      ]
     },
     {
       "asset_id": "execution.lifecycle-state",
@@ -232,7 +254,14 @@
       "verification": {
         "status": "not_run",
         "tests": []
-      }
+      },
+      "manifest": "manifests/execution.lifecycle-state.json",
+      "source_tests": [
+        "scripts/test_execution_state.py"
+      ],
+      "dependency_findings": [
+        "execution_state.py imports the local reliability helper and Python standard library; repository requirements-dev.txt also pins openpyxl==3.1.5, but that dependency is not established as required by this isolated state-machine asset."
+      ]
     },
     {
       "asset_id": "execution.evidence-records",
@@ -283,7 +312,15 @@
       "verification": {
         "status": "not_run",
         "tests": []
-      }
+      },
+      "manifest": "manifests/execution.evidence-records.json",
+      "source_tests": [
+        "scripts/test_execution_records.py",
+        "scripts/test_record_protocol.py"
+      ],
+      "dependency_findings": [
+        "Source repository requirements-dev.txt pins openpyxl==3.1.5; isolate the selected modules and prove whether it is required before packaging."
+      ]
     },
     {
       "asset_id": "execution.recovery-policy",
@@ -334,7 +371,15 @@
       "verification": {
         "status": "not_run",
         "tests": []
-      }
+      },
+      "manifest": "manifests/execution.recovery-policy.json",
+      "source_tests": [
+        "scripts/test_reliability.py",
+        "scripts/test_intelligent_decision_layers.py"
+      ],
+      "dependency_findings": [
+        "The recovery policy imports local decision contracts and typing; repository requirements-dev.txt pins openpyxl==3.1.5, but module-level dependency closure is not yet proven."
+      ]
     },
     {
       "asset_id": "interaction.clarification-ledger",
@@ -386,7 +431,15 @@
       "verification": {
         "status": "not_run",
         "tests": []
-      }
+      },
+      "manifest": "manifests/interaction.clarification-ledger.json",
+      "source_tests": [
+        "tests/three-round-interaction-cases.md",
+        "tests/workflow-state-transition-cases.md"
+      ],
+      "dependency_findings": [
+        "Reference is a workflow/documentation pattern; no runtime package dependency has been identified."
+      ]
     },
     {
       "asset_id": "host.skill-packaging-adapter",
@@ -438,7 +491,15 @@
       "verification": {
         "status": "not_run",
         "tests": []
-      }
+      },
+      "manifest": "manifests/host.skill-packaging-adapter.json",
+      "source_tests": [
+        "tests/test_host_skill_packages.py",
+        "tests/test_workbuddy_package.py"
+      ],
+      "dependency_findings": [
+        "Reference packagers use Python standard-library argparse, pathlib and zipfile; validate target host-specific requirements independently."
+      ]
     }
   ]
 }
