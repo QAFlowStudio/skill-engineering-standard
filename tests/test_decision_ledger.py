@@ -70,3 +70,16 @@ def test_ledger_schema_and_duplicate_id_validation():
     ledger_module.add_entry(ledger, "A-1", "assumption", "Timezone is UTC")
     ledger["entries"].append(dict(ledger["entries"][0]))
     assert any("unique" in error for error in ledger_module.validate_ledger(ledger))
+
+def test_invalid_source_list_and_non_boolean_critical_are_rejected():
+    ledger = ledger_module.create_ledger("task-1")
+    with pytest.raises(ValueError, match="sources must be a list"):
+        ledger_module.add_entry(ledger, "U-1", "unknown", "Gap", sources="not-a-list")
+    with pytest.raises(ValueError, match="critical must be a boolean"):
+        ledger_module.add_entry(ledger, "U-2", "unknown", "Gap", critical="false")
+
+
+def test_loaded_conflict_with_duplicate_sources_is_invalid():
+    ledger = ledger_module.create_ledger("task-1")
+    ledger["entries"].append({"entry_id":"C-1","kind":"conflict","statement":"Conflict","critical":True,"status":"open","sources":["same","same"]})
+    assert any("two distinct sources" in error for error in ledger_module.validate_ledger(ledger))

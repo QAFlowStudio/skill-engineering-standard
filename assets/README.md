@@ -4,13 +4,13 @@ This catalog contains reviewed, versioned building blocks for generated Skills. 
 
 ## Current registry
 
-- [Machine-readable asset registry](registry.json): initial inventory of nine candidate patterns across engineering workflows and project documentation, source commits, candidate interfaces, source-test references and dependency findings.
+- [Machine-readable asset registry](registry.json): initial inventory of ten patterns: nine reference-only or rights-review candidates plus one independently implemented decision-ledger PoC.
 - `manifests/`: one manifest per candidate, all validated against the shared asset manifest schema.
-- [Project homepage README contract](../standard/project-homepage-readme-contract.md): a core asset defining domain-neutral homepage information architecture, evidence-backed claims and README quality checks.
+- [Decision-ledger contract](../standard/decision-ledger-contract.md): independent cross-domain PoC for evidence-aware facts, unknowns, conflicts and decisions.\n- [Project homepage README contract](../standard/project-homepage-readme-contract.md): a core asset defining domain-neutral homepage information architecture, evidence-backed claims and README quality checks.
 - [Asset manifest schema](../schemas/asset-manifest.schema.json) and [example manifest](../templates/asset-manifest.json): contract for an individual reusable asset.
 - [Asset interface and lifecycle contract](../standard/asset-contract.md): versioning, dependency, failure, compatibility, rights and promotion requirements.
 
-The current registry and all nine individual manifests are an **inventory, not an approved asset catalog**. No candidate is currently approved for production selection. `testcase-design-assistant` has a restrictive custom license; `testcase-executor-assistant` and `doc-edit-assistant` had no root license file in the inspected repository trees. Direct source reuse remains blocked until rights are resolved. See the [pinned-source deep-audit record](../standard/reference-project-audit.md) for inspected module dependencies, tests and asset-level decisions.
+The current registry contains nine reference-only or rights-review candidates and one independently implemented PoC. The PoC has passing unit tests but has not passed real-host validation or production approval. No asset is currently approved for production selection. `testcase-design-assistant` has a restrictive custom license; `testcase-executor-assistant` and `doc-edit-assistant` had no root license file in the inspected repository trees. Direct source reuse remains blocked until rights are resolved. See the [pinned-source deep-audit record](../standard/reference-project-audit.md) for inspected module dependencies, tests and asset-level decisions.
 
 ## Promotion requirements
 

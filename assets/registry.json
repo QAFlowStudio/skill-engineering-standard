@@ -558,6 +558,75 @@
       "dependency_findings": [
         "This asset captures high-level homepage design patterns only. Source README text, diagrams, branding and media are not copied. Rights review is required before reproducing expressive material."
       ]
+    },
+    {
+      "asset_id": "interaction.evidence-decision-ledger",
+      "name": "Evidence-aware clarification and decision ledger",
+      "version": "0.1.0",
+      "status": "independently_reimplemented",
+      "purpose": "Preserve evidence-backed facts, assumptions, unknowns, conflicts and proposals, and block progression on unresolved critical gaps.",
+      "source": {
+        "repository": "QAFlowStudio/skill-engineering-standard",
+        "commit": "461ed539784397459f28ab89303d14f986fa4203",
+        "paths": [
+          "scripts/decision_ledger.py",
+          "schemas/decision-ledger-record.schema.json",
+          "standard/decision-ledger-contract.md"
+        ]
+      },
+      "reuse_gate": {
+        "license_review": "not_applicable",
+        "source_code_reuse": "no reference source code copied",
+        "independent_reimplementation": "independently authored clean-room implementation",
+        "status": "implementation_tests_passed_host_validation_pending"
+      },
+      "candidate_contract": {
+        "inputs": [
+          "task_id",
+          "entry_id",
+          "kind",
+          "statement",
+          "evidence_sources",
+          "criticality",
+          "resolution_actor"
+        ],
+        "outputs": [
+          "validated_decision_ledger",
+          "readiness_status",
+          "open_critical_gaps",
+          "decision_attribution"
+        ],
+        "failure_modes": [
+          "fact_without_source_rejected",
+          "conflict_without_distinct_sources_rejected",
+          "duplicate_entry_rejected",
+          "critical_open_gap_blocks",
+          "resolution_without_actor_or_source_rejected"
+        ]
+      },
+      "dependencies": [
+        "Python 3.12+",
+        "jsonschema>=4.21,<5"
+      ],
+      "hosts": [
+        "Codex",
+        "Claude Code"
+      ],
+      "verification": {
+        "status": "passed",
+        "tests": [
+          "tests/test_decision_ledger.py",
+          "GitHub Actions run 50517983114: success"
+        ]
+      },
+      "manifest": "manifests/interaction.evidence-decision-ledger.json",
+      "source_tests": [
+        "tests/test_decision_ledger.py"
+      ],
+      "dependency_findings": [
+        "Independently authored; uses jsonschema for contract validation and Python standard-library modules for in-memory operations.",
+        "No Codex or Claude Code Agent behavior or installation validation has been performed."
+      ]
     }
   ]
 }

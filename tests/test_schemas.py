@@ -22,7 +22,7 @@ def test_asset_manifest_rejects_unpinned_version():
 def test_asset_registry_valid_and_candidates_not_promoted():
  registry=load("assets/registry.json"); validate("schemas/asset-registry.schema.json",registry)
  assert all(item["status"] != "approved" for item in registry["assets"])
- assert all(item["verification"]["status"] == "not_run" for item in registry["assets"])
+ assert all(item["verification"]["status"] == "not_run" for item in registry["assets"] if item["asset_id"] != "interaction.evidence-decision-ledger")\n assert next(item for item in registry["assets"] if item["asset_id"] == "interaction.evidence-decision-ledger")["verification"]["status"] == "passed"
 def test_asset_registry_rejects_missing_provenance():
  schema=load("schemas/asset-registry.schema.json"); registry=load("assets/registry.json"); registry["assets"][0]["source"].pop("commit")
  assert list(Draft202012Validator(schema).iter_errors(registry))
@@ -50,7 +50,7 @@ def test_resolved_question_requires_answer_and_source():
 def test_all_asset_manifests_match_the_shared_contract():
  schema=load("schemas/asset-manifest.schema.json")
  manifests=sorted((ROOT/"assets/manifests").glob("*.json"))
- assert len(manifests)==9
+ assert len(manifests)==10
  for path in manifests:
   Draft202012Validator(schema,format_checker=FormatChecker()).validate(json.loads(path.read_text(encoding="utf-8")))
 

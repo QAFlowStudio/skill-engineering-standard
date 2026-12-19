@@ -1,36 +1,212 @@
 {
-  "$schema":"https://json-schema.org/draft/2020-12/schema",
-  "$id":"https://qaflowstudio.github.io/skill-engineering-standard/schemas/decision-ledger-record.schema.json",
-  "title":"Domain-neutral Evidence-aware Decision Ledger",
-  "type":"object","additionalProperties":false,
-  "required":["schema_version","task_id","entries"],
-  "properties":{
-    "schema_version":{"const":"1.0"},
-    "task_id":{"type":"string","minLength":1},
-    "entries":{"type":"array","items":{"$ref":"#/$defs/entry"}}
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://qaflowstudio.github.io/skill-engineering-standard/schemas/decision-ledger-record.schema.json",
+  "title": "Domain-neutral Evidence-aware Decision Ledger",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "task_id",
+    "entries"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "task_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/entry"
+      }
+    }
   },
-  "$defs":{
-    "entry":{
-      "type":"object","additionalProperties":false,
-      "required":["entry_id","kind","statement","critical","status","sources"],
-      "properties":{
-        "entry_id":{"type":"string","minLength":1},
-        "kind":{"enum":["fact","assumption","unknown","conflict","proposal"]},
-        "statement":{"type":"string","minLength":1},
-        "critical":{"type":"boolean"},
-        "status":{"enum":["open","confirmed","resolved","rejected"]},
-        "sources":{"type":"array","items":{"type":"string"}},
-        "resolution":{
-          "type":"object","additionalProperties":false,
-          "required":["decision","actor","source"],
-          "properties":{"decision":{"type":"string","minLength":1},"actor":{"type":"string","minLength":1},"source":{"type":"string","minLength":1}}
+  "$defs": {
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "entry_id",
+        "kind",
+        "statement",
+        "critical",
+        "status",
+        "sources"
+      ],
+      "properties": {
+        "entry_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "fact",
+            "assumption",
+            "unknown",
+            "conflict",
+            "proposal"
+          ]
+        },
+        "statement": {
+          "type": "string",
+          "minLength": 1
+        },
+        "critical": {
+          "type": "boolean"
+        },
+        "status": {
+          "enum": [
+            "open",
+            "confirmed",
+            "resolved",
+            "rejected"
+          ]
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "resolution": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "decision",
+            "actor",
+            "source"
+          ],
+          "properties": {
+            "decision": {
+              "type": "string",
+              "minLength": 1
+            },
+            "actor": {
+              "type": "string",
+              "minLength": 1
+            },
+            "source": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
         }
       },
-      "allOf":[
-        {"if":{"properties":{"kind":{"const":"fact"}},"required":["kind"]},"then":{"properties":{"status":{"const":"confirmed"},"sources":{"minItems":1}}}},
-        {"if":{"properties":{"kind":{"const":"conflict"}},"required":["kind"]},"then":{"properties":{"sources":{"minItems":2}}}},
-        {"if":{"properties":{"status":{"enum":["resolved","rejected"]}},"required":["status"]},"then":{"required":["resolution"]}},
-        {"if":{"properties":{"status":{"const":"open"}},"required":["status"]},"then":{"not":{"required":["resolution"]}}}
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "fact"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "status": {
+                "const": "confirmed"
+              },
+              "sources": {
+                "minItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "assumption",
+                  "unknown",
+                  "conflict",
+                  "proposal"
+                ]
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "not": {
+              "properties": {
+                "status": {
+                  "const": "confirmed"
+                }
+              },
+              "required": [
+                "status"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "conflict"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "sources": {
+                "minItems": 2,
+                "uniqueItems": true
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "resolved",
+                  "rejected"
+                ]
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "resolution"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "open"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "not": {
+              "required": [
+                "resolution"
+              ]
+            }
+          }
+        }
       ]
     }
   }

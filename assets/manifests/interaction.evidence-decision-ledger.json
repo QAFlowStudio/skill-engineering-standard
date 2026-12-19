@@ -1,0 +1,106 @@
+{
+  "schema_version": "1.0",
+  "asset_id": "interaction.evidence-decision-ledger",
+  "name": "Evidence-aware clarification and decision ledger",
+  "version": "0.1.0",
+  "status": "independently_reimplemented",
+  "purpose": "Preserve evidence-backed facts, assumptions, unknowns, conflicts and proposals, and block progression on unresolved critical gaps.",
+  "non_goals": [
+    "Extract facts from source documents",
+    "Judge whether cited evidence is true",
+    "Infer business policy",
+    "Persist files or invoke external tools",
+    "Replace user approval"
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "ledger",
+        "type": "DecisionLedger object",
+        "required": true,
+        "description": "Validated ledger record tied to one task."
+      },
+      {
+        "name": "entry",
+        "type": "Structured entry",
+        "required": true,
+        "description": "Fact, assumption, unknown, conflict or proposal with optional evidence references."
+      },
+      {
+        "name": "resolution",
+        "type": "Decision record",
+        "required": false,
+        "description": "Resolution text, actor and source for an eligible open entry."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "ledger",
+        "type": "DecisionLedger object",
+        "description": "Updated validated ledger with source and decision attribution."
+      },
+      {
+        "name": "readiness",
+        "type": "Readiness result",
+        "description": "READY or BLOCKED with unresolved critical and non-critical entry IDs."
+      }
+    ],
+    "failure_modes": [
+      {
+        "code": "INVALID_LEDGER",
+        "behavior": "block",
+        "description": "Reject malformed records before mutation."
+      },
+      {
+        "code": "MISSING_EVIDENCE",
+        "behavior": "block",
+        "description": "Reject facts without source references and conflicts without two distinct sources."
+      },
+      {
+        "code": "CRITICAL_GAP_OPEN",
+        "behavior": "block",
+        "description": "Do not advance while a critical entry remains open."
+      }
+    ]
+  },
+  "dependencies": [
+    {
+      "name": "jsonschema",
+      "version_constraint": ">=4.21,<5",
+      "kind": "runtime",
+      "optional": false
+    }
+  ],
+  "host_compatibility": [
+    {
+      "host": "Codex CLI",
+      "status": "target",
+      "notes": "No real host invocation tested."
+    },
+    {
+      "host": "Claude Code CLI",
+      "status": "target",
+      "notes": "No real host invocation tested."
+    }
+  ],
+  "provenance": {
+    "source_type": "independent_reimplementation",
+    "sources": [],
+    "license_review": "not_applicable",
+    "attribution": "Original clean-room implementation authored in QAFlowStudio/skill-engineering-standard; no reference source code or expressive content copied."
+  },
+  "verification": {
+    "test_status": "passed",
+    "tests": [
+      "tests/test_decision_ledger.py",
+      "GitHub Actions run 50517983114"
+    ],
+    "limitations": [
+      "No Agent behavior, host installation or cross-host compatibility validation; not approved for production asset selection."
+    ],
+    "evidence": [
+      "https://github.com/QAFlowStudio/skill-engineering-standard/actions/runs/50517983114"
+    ]
+  },
+  "owner": "QAFlowStudio"
+}
