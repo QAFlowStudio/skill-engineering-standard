@@ -144,7 +144,6 @@
         "commit": "d35c696c86e68726bad2662a6021fb1ab2213a03",
         "paths": [
           "scripts/validation_contract.py",
-          "scripts/validation_contract.py",
           "scripts/design_validation.py",
           "scripts/case_contract.py"
         ]
