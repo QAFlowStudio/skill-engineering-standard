@@ -8,4 +8,11 @@ Do not present illustrative or unexecuted scenarios as evidence of quality.
 
 For the L4 evidence package, use [the L4 real-Agent evidence contract](../standard/l4-evidence-contract.md), [schema](../schemas/l4-evidence.schema.json), [template](../templates/l4-evidence.json), and scripts/validate_l4_evidence.py. The validator checks structure and file digests; independent human review is still required for transcript authenticity and decision quality.
 
-For real-host behavior coverage of the clean-room decision-ledger and adaptive-routing PoCs, see [cross-domain routing and decision-ledger Agent scenarios v1](scenarios/cross-domain-routing-decision-ledger-v1.md). These scenarios are authored but not executed and therefore are not L4 evidence.
+## Agent behavior scenarios
+
+- [Cross-domain routing and decision-ledger scenarios v1](scenarios/cross-domain-routing-decision-ledger-v1.md): route selection, critical-gap blocking, external side-effect approval and evidence-aware ledger behavior. Authored; not executed.
+- [Architecture decision and clarification scenarios v1](scenarios/architecture-decisions-clarification-v1.md): ADR quality, explicit approval, conflict handling, scoped blocking, incremental clarification and targeted regression. Authored; not executed.
+- [Software-development lifecycle scenarios v1](scenarios/software-development-lifecycle-v1.md): end-to-end delivery, lifecycle routing, production approval and failure recovery. Authored; not executed.
+- [Project homepage README scenarios v1](scenarios/project-homepage-readme-v1.md): claim discipline, link/image validation, rendered diagram policy and homepage usability. Authored; not executed.
+
+Authored scenarios are evaluation specifications, not evidence. Real-host runs and reviewed evidence are required for L4.
