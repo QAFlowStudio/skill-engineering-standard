@@ -1,0 +1,40 @@
+{
+  "schema_version": "1.0",
+  "idea": "Describe the business problem or capability request.",
+  "intended_users": [
+    "Primary user group"
+  ],
+  "desired_outcomes": [
+    "Observable business outcome"
+  ],
+  "in_scope": [
+    "Explicitly supported task"
+  ],
+  "out_of_scope": [
+    "Explicitly excluded task"
+  ],
+  "inputs": [
+    "Input types and examples"
+  ],
+  "outputs": [
+    "Expected output types and acceptance criteria"
+  ],
+  "constraints": [
+    "Security, privacy, performance, platform constraints"
+  ],
+  "integrations": [],
+  "target_hosts": [
+    {
+      "name": "Codex",
+      "status": "target"
+    }
+  ],
+  "risk_level": "medium",
+  "open_questions": [
+    "Unknowns that may affect architecture or correctness"
+  ],
+  "acceptance_criteria": [
+    "Observable, testable condition"
+  ],
+  "maintenance_owner": "TBD"
+}
