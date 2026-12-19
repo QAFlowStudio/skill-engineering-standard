@@ -1,0 +1,325 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://qaflowstudio.github.io/skill-engineering-standard/schemas/asset-manifest.schema.json",
+  "title": "Reusable Skill Engineering Asset Manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "asset_id",
+    "name",
+    "version",
+    "status",
+    "purpose",
+    "non_goals",
+    "interface",
+    "dependencies",
+    "host_compatibility",
+    "provenance",
+    "verification",
+    "owner"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "asset_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(\\.[a-z0-9-]+)+$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 3
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "status": {
+      "enum": [
+        "candidate",
+        "reference_only",
+        "rights_review_required",
+        "independently_reimplemented",
+        "validated",
+        "approved",
+        "deprecated"
+      ]
+    },
+    "purpose": {
+      "type": "string",
+      "minLength": 1
+    },
+    "non_goals": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "interface": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "inputs",
+        "outputs",
+        "failure_modes"
+      ],
+      "properties": {
+        "inputs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "type",
+              "required"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "type": {
+                "type": "string"
+              },
+              "required": {
+                "type": "boolean"
+              },
+              "description": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "outputs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "type"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "type": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "failure_modes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "code",
+              "behavior"
+            ],
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "behavior": {
+                "enum": [
+                  "block",
+                  "retry",
+                  "degrade",
+                  "report",
+                  "escalate"
+                ]
+              },
+              "description": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "dependencies": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "version_constraint",
+          "kind"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "version_constraint": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "runtime",
+              "development",
+              "host",
+              "external_service"
+            ]
+          },
+          "optional": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "host_compatibility": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "host",
+          "status"
+        ],
+        "properties": {
+          "host": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "target",
+              "tested",
+              "supported",
+              "unsupported",
+              "unknown"
+            ]
+          },
+          "notes": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_type",
+        "sources",
+        "license_review"
+      ],
+      "properties": {
+        "source_type": {
+          "enum": [
+            "original",
+            "derived",
+            "independent_reimplementation",
+            "reference_pattern"
+          ]
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "repository",
+              "commit",
+              "path"
+            ],
+            "properties": {
+              "repository": {
+                "type": "string"
+              },
+              "commit": {
+                "type": "string",
+                "minLength": 7
+              },
+              "path": {
+                "type": "string"
+              },
+              "file_sha": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "license_review": {
+          "enum": [
+            "approved",
+            "restricted",
+            "missing",
+            "unknown",
+            "not_applicable"
+          ]
+        },
+        "attribution": {
+          "type": "string"
+        },
+        "authorization_record": {
+          "type": "string"
+        }
+      }
+    },
+    "verification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "test_status",
+        "tests",
+        "limitations"
+      ],
+      "properties": {
+        "test_status": {
+          "enum": [
+            "not_run",
+            "failed",
+            "partial",
+            "passed"
+          ]
+        },
+        "tests": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "owner": {
+      "type": "string",
+      "minLength": 1
+    },
+    "deprecation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "replaced_by": {
+          "type": "string"
+        },
+        "sunset_date": {
+          "type": "string",
+          "format": "date"
+        },
+        "reason": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}
