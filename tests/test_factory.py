@@ -38,8 +38,8 @@ def test_resolved_questions_allow_progress_with_local_evidence(tmp_path):
  task_dir=create_task(request_copy(tmp_path,["Confirm data owner"]),tmp_path/"workspace")
  resolve_question(task_dir,"Q001","The product owner is the data owner.","user_feedback")
  (task_dir/"intake.md").write_text("Validated intake")
- task=advance_task(task_dir,"clarification.md")
- assert task["current_stage"]=="architecture"
+ task=advance_task(task_dir,"intake.md")
+ assert task["current_stage"]=="clarification"
  assert task["stage_history"][0]["stage"]=="intake"
  assert task["stage_history"][0]["evidence"]==["intake.md"]
  assert task["stage_history"][1]["stage"]=="clarification"
@@ -127,8 +127,8 @@ def test_task_requires_explicit_boundary_confirmation_before_architecture(tmp_pa
  register=module.load(task_dir/"boundary-register.json")
  for item in register["items"]:
   module.decide(task_dir/"boundary-register.json",item["boundary_id"],"confirmed","requester","explicit user confirmation")
- task=advance_task(task_dir,"intake.md")
- assert task["current_stage"]=="clarification"
+ task=advance_task(task_dir,"clarification.md")
+ assert task["current_stage"]=="architecture"
 
 def test_boundary_register_preserves_confirmed_items_when_new_scope_is_proposed(tmp_path):
  spec=importlib.util.spec_from_file_location("capability_boundaries",ROOT/"scripts/capability_boundaries.py")
