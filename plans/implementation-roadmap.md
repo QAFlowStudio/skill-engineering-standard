@@ -9,7 +9,7 @@ This roadmap is the execution backlog for evolving the standard repository into 
 - Treat the README homepage information architecture and evidence-based claim validation as a first-class reusable asset and required delivery artifact.
 - Treat Codex and Claude Code as first-class host targets; preserve one canonical Skill package and isolate host adapters.
 - Do not directly reuse reference source code until rights are cleared. Prefer independently specified and implemented assets when rights are unknown.
-- R3 is the default engineering delivery target; R4 requires real Agent behavior evidence and R5 requires sustained feedback-loop evidence. The existing L0-L5 maturity rubric remains a separate classification until explicitly mapped.
+- L3 is the default engineered-delivery target; L4 requires real Agent behavior evidence; L5 requires sustained production and feedback-loop evidence. Use the single authoritative L0–L5 rubric throughout; Factory-specific criteria specialize, but do not replace, that rubric.
 - Execute one task at a time on `feat/standard-v1.0-foundation`; no PR or main-branch changes before production readiness.
 
 ## Backlog
@@ -27,7 +27,7 @@ This roadmap is the execution backlog for evolving the standard repository into 
 | SF-007 | Define architecture decision records and interactive clarification contracts | SF-003, SF-004 | Planned | Schema-valid decisions, explicit known/unknown/conflict/proposed states, critical-gap gates and round-trip tests |
 | SF-008 | Build project generator for complete Skill engineering candidates, including evidence-backed project homepage README | SF-005, SF-006, SF-007, SF-013 | Planned | Generates Skill entrypoint, references, justified scripts, contracts, tests, evals, CI, homepage README, docs and manifest from a task |
 | SF-009 | Implement Codex and Claude Code packaging/install adapters | SF-008 | Planned | Isolated install, discovery, explicit invocation, resource loading and package integrity tests on declared host versions |
-| SF-010 | Build factory benchmark and R3/R4/R5 evidence reporting | SF-008, SF-009, SF-013, SF-014 | Planned | Versioned cases across unrelated domains and the software lifecycle; raw runs, scorecards, README checks and honest R3/R4/R5 gates |
+| SF-010 | Build factory benchmark and L3/L4/L5 evidence reporting | SF-008, SF-009, SF-013, SF-014 | Planned | Versioned cases across unrelated domains and the software lifecycle; raw runs, scorecards, README checks and honest L3/L4/L5 gates |
 | SF-011 | Pilot the factory against unrelated domains and revise failure cases | SF-010 | Planned | Multiple end-to-end generated projects; defects, unsupported assumptions, host compatibility and cost tracked |
 | SF-012 | Establish continuous evaluation and feedback loop toward L5 | SF-011 | Planned | Scheduled regression, ownership, incident handling, host/model drift and verified feedback changes |
 
@@ -35,4 +35,4 @@ This roadmap is the execution backlog for evolving the standard repository into 
 
 Completed work establishes the asset registry contract and the first task orchestration CLI. It does **not** yet implement model-assisted architecture design, approved asset resolution, complete project generation, host installation, real Agent evaluation or L3 delivery certification.
 
-Next execution tasks: continue **SF-004 — complete the per-asset deep audit and rights/provenance review**, then implement SF-013 README validation and SF-014 software lifecycle scenarios alongside the first clean-room PoCs. Do not claim R3 until the generated project passes its complete acceptance gates.
+Next execution tasks: continue **SF-004 — complete the per-asset deep audit and rights/provenance review**, then implement SF-013 README validation and SF-014 software lifecycle scenarios alongside the first clean-room PoCs. Do not claim L3 until the generated project passes every applicable mandatory L3 acceptance gate with evidence.
