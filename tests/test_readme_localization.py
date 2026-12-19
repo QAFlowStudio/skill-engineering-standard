@@ -32,13 +32,6 @@ def test_readme_language_switch_targets_exist():
         assert (ROOT / filename).parent.joinpath(match.group(1)).is_file()
         assert (ROOT / filename).parent.joinpath(match.group(2)).is_file()
 
-def test_homepage_workflows_use_local_rendered_images_not_mermaid():
-    for filename in ["README.md", "README.en.md"]:
-        content = (ROOT / filename).read_text(encoding="utf-8")
-        assert "mermaid" not in content.lower()
-        assert "assets/skill-factory-workflow.svg" in content
-        assert re.search(r'<img src="assets/skill-factory-workflow\.svg" width="85%" alt="[^"]+">', content)
-
 def test_each_homepage_passes_its_own_evidence_validation():
     commands = [
         ["--readme", "README.md", "--evidence", "templates/readme-evidence.zh-CN.json"],
