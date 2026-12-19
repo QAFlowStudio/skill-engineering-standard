@@ -10,7 +10,7 @@ This catalog contains reviewed, versioned building blocks for generated Skills. 
 - [Asset manifest schema](../schemas/asset-manifest.schema.json) and [example manifest](../templates/asset-manifest.json): contract for an individual reusable asset.
 - [Asset interface and lifecycle contract](../standard/asset-contract.md): versioning, dependency, failure, compatibility, rights and promotion requirements.
 
-The current registry and all eight individual manifests are an **inventory, not an approved asset catalog**. No candidate is currently approved for production selection. `testcase-design-assistant` has a restrictive custom license; `testcase-executor-assistant` and `doc-edit-assistant` had no root license file in the inspected repository trees. Direct source reuse remains blocked until rights are resolved.
+The current registry and all nine individual manifests are an **inventory, not an approved asset catalog**. No candidate is currently approved for production selection. `testcase-design-assistant` has a restrictive custom license; `testcase-executor-assistant` and `doc-edit-assistant` had no root license file in the inspected repository trees. Direct source reuse remains blocked until rights are resolved. See the [pinned-source deep-audit record](../standard/reference-project-audit.md) for inspected module dependencies, tests and asset-level decisions.
 
 ## Promotion requirements
 
