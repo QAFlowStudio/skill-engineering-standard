@@ -2,7 +2,9 @@
 
 ## Purpose
 
-The Skill Factory turns a business idea or capability request into a maintainable, testable, host-aware Skill project using approved engineering patterns and evidence gates. It is not merely a prompt writer or a directory copier.
+The Skill Factory is domain-neutral: it turns an idea, problem statement or source materials from **any professional or personal domain** into a maintainable, testable, host-aware Skill project using approved engineering patterns and evidence gates. The factory must not impose a software-development workflow on domains where it does not fit.
+
+Software development is a **priority capability profile**, not an exclusive scope. For software-focused Skills, strengthen the full lifecycle from requirements and clarification through architecture, frontend/backend implementation, code review, testing, release/deployment, operation and maintenance. It is not merely a prompt writer or a directory copier.
 
 The factory MUST produce a traceable project whose requirements, selected assets, implementation decisions, tests, evaluation results, and maturity claims can be reviewed.
 
@@ -38,6 +40,8 @@ The factory may accept an incomplete idea as an intake request. It MUST distingu
 8. **Maturity assessment** — apply the L0–L5 gates using evidence. The factory targets L3 as its default engineering baseline, but may report a lower supported level if required gates fail.
 9. **Delivery and handoff** — provide project files, setup instructions, limitations, test/evaluation evidence, asset provenance, and next-step backlog.
 10. **Evolution** — collect regressions, user feedback, incidents, host/model changes, and feed verified learnings back into shared assets through review.
+
+11. **Homepage authoring** — generate a truthful, audience-oriented repository README using the [project homepage contract](project-homepage-readme-contract.md). README quality is a first-class deliverable and a core reusable asset; it is not a substitute for implementation or evaluation evidence.
 
 ## L3 baseline output contract
 
@@ -88,6 +92,16 @@ The first catalog extraction should examine:
 - doc-edit-assistant: material recognition, document-type routing, clarification workflow, traceability, output delivery, and host packaging.
 
 These are candidate sources, not blanket approvals. Each asset must be reviewed for generality, duplication, dependencies, licensing, safety, and independent usefulness before being promoted.
+
+## R3, R4 and R5 quality progression
+
+The factory's delivery target is R3: a complete, independently testable engineering Skill project with contracts, justified tools, tests, CI, host packaging and an evidence-backed project homepage. R3 is a target gate, not an automatic result of generation.
+
+R4 requires successful real-Agent validation on declared hosts and versions, using representative scenarios. Evidence must include actual invocations, outputs, decisions, failure handling and regressions; unit tests or CI alone are insufficient.
+
+R5 requires sustained operation and a closed feedback loop: continuous evaluation, monitoring, incident ownership, host/model/version tracking, regression response and verified changes driven by feedback. A generated monitoring configuration is not R5.
+
+The existing L0-L5 maturity rubric remains a separate engineering-maturity classification unless a formal mapping to R-level quality gates is approved. Do not use R3/R4/R5 and L3/L4/L5 interchangeably.
 
 ## L4 and L5 progression
 
