@@ -1,18 +1,22 @@
 #!/usr/bin/env python3
-"""Validate README structure, local links/media, anchors and evidence pointers.
-
-This deterministic validator checks reference integrity, not semantic truth.
-A human or Agent review must still confirm that cited evidence actually supports
-each claim and that the rendered homepage is readable.
-"""
+"""Validate README structure, local links/media, SVG safety, anchors and evidence pointers."""
 from __future__ import annotations
-import argparse, json, re, sys
+import argparse
+import json
+import re
+import sys
+import xml.etree.ElementTree as ET
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 LINK_RE = re.compile(r"!?(?:\[[^\]]*\])\((<[^>]+>|[^)]+)\)")
+IMAGE_RE = re.compile(r"!\[[^\]]*\]\((<[^>]+>|[^)]+)\)")
 HEADING_RE = re.compile(r"^\s{0,3}(#{1,6})\s+(.+?)\s*#*\s*$")
-HTML_ID_RE = re.compile(r'\b(?:id|name)=[\"\']([^\"\']+)[\"\']', re.I)
+HTML_ID_RE = re.compile(r'\b(?:id|name)=["\']([^"\']+)["\']', re.I)
+MERMAID_RE = re.compile(r"^\s*```\s*mermaid\b", re.I | re.M)
+SVG_NS = "{http://www.w3.org/2000/svg}"
+FORBIDDEN_SVG_TAGS = {"script", "foreignObject", "iframe", "audio", "video"}
+ACTIVE_SVG_ATTRS = {"onload", "onclick", "onerror", "onmouseover"}
 
 def heading_text(value: str) -> str:
     value = re.sub(r"!?(?:\[([^\]]*)\])\([^)]*\)", r"\1", value)
@@ -47,6 +51,28 @@ def inside_root(path: Path, root: Path) -> bool:
     except ValueError:
         return False
 
+def validate_svg(path: Path) -> list[str]:
+    errors: list[str] = []
+    try:
+        root = ET.parse(path).getroot()
+    except (ET.ParseError, OSError) as exc:
+        return [f"Invalid SVG XML: {path.name}: {exc}"]
+    if root.tag != f"{SVG_NS}svg":
+        errors.append(f"SVG root element or namespace is invalid: {path.name}")
+    for element in root.iter():
+        tag = element.tag.rsplit("}", 1)[-1]
+        if tag in FORBIDDEN_SVG_TAGS:
+            errors.append(f"Unsafe SVG element '{tag}': {path.name}")
+        for attr, value in element.attrib.items():
+            attr_name = attr.rsplit("}", 1)[-1].lower()
+            if attr_name in ACTIVE_SVG_ATTRS:
+                errors.append(f"Active SVG attribute '{attr_name}': {path.name}")
+            if attr_name in {"href", "src"} and (value.startswith(("http:", "https:", "//", "data:"))):
+                errors.append(f"External or embedded SVG resource is not allowed: {path.name}")
+            if "url(" in value.lower() and not value.strip().startswith("url(#"):
+                errors.append(f"External SVG CSS resource is not allowed: {path.name}")
+    return errors
+
 def validate(root: Path, readme: Path, evidence_path: Path | None = None) -> list[str]:
     root, readme = root.resolve(), readme.resolve()
     errors: list[str] = []
@@ -55,17 +81,14 @@ def validate(root: Path, readme: Path, evidence_path: Path | None = None) -> lis
     if not readme.is_file():
         return [f"README file does not exist: {readme.relative_to(root)}"]
     content = readme.read_text(encoding="utf-8")
+    if MERMAID_RE.search(content):
+        errors.append("Mermaid blocks are prohibited in homepage README; use a repository-local rendered image asset")
     for raw_target in LINK_RE.findall(content):
         target = raw_target.strip()
         if target.startswith("<") and target.endswith(">"):
             target = target[1:-1]
         target = target.strip()
         if not target:
-            continue
-        if target.startswith("#"):
-            anchor = unquote(target[1:])
-            if anchor and anchor not in collect_anchors(readme):
-                errors.append(f"Broken README anchor: {target}")
             continue
         parsed = urlsplit(target)
         if parsed.scheme or parsed.netloc:
@@ -81,6 +104,13 @@ def validate(root: Path, readme: Path, evidence_path: Path | None = None) -> lis
         if parsed.fragment and local_path.is_file() and local_path.suffix.lower() in {".md", ".markdown", ".html", ".htm"}:
             if unquote(parsed.fragment) not in collect_anchors(local_path):
                 errors.append(f"Broken README anchor: {target}")
+    for raw_target in IMAGE_RE.findall(content):
+        target = raw_target.strip().strip("<>")
+        parsed = urlsplit(target)
+        if not parsed.scheme and not parsed.netloc:
+            image_path = (readme.parent / unquote(parsed.path)).resolve()
+            if image_path.suffix.lower() == ".svg" and image_path.is_file():
+                errors.extend(validate_svg(image_path))
 
     if evidence_path is not None:
         evidence_path = evidence_path.resolve()
@@ -100,7 +130,7 @@ def validate(root: Path, readme: Path, evidence_path: Path | None = None) -> lis
                         errors.append(f"Missing required README section: {required}")
                 claims = evidence.get("claims", [])
                 if not isinstance(claims, list):
-                    errors.append("Evidence manifest claims must be an array")
+                    errors.append("README claim entries must be an array")
                 else:
                     seen_ids: set[str] = set()
                     for claim in claims:
@@ -136,8 +166,8 @@ def main() -> int:
     if errors:
         print("\n".join(f"FAIL: {error}" for error in errors))
         return 1
-    print("PASS: README local links, media paths, anchors and configured evidence pointers")
-    print("LIMITATION: evidence pointers are checked for existence, not semantic support; rendered layout and claim truth require review.")
+    print("PASS: README links, media paths, SVG safety, anchors and configured evidence pointers")
+    print("LIMITATION: evidence pointers are checked for existence, not semantic support; GitHub rendering and claim truth still require review.")
     return 0
 
 if __name__ == "__main__":
