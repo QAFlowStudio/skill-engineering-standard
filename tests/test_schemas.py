@@ -47,3 +47,16 @@ def test_resolved_question_requires_answer_and_source():
  example=load("templates/decision-ledger.json")
  example["open_questions"][0]["status"]="resolved"
  assert list(Draft202012Validator(schema).iter_errors(example))
+def test_all_asset_manifests_match_the_shared_contract():
+ schema=load("schemas/asset-manifest.schema.json")
+ manifests=sorted((ROOT/"assets/manifests").glob("*.json"))
+ assert len(manifests)==8
+ for path in manifests:
+  Draft202012Validator(schema,format_checker=FormatChecker()).validate(json.loads(path.read_text(encoding="utf-8")))
+
+def test_registry_links_every_asset_manifest_and_source_test():
+ registry=load("assets/registry.json")
+ for item in registry["assets"]:
+  assert item["manifest"]
+  assert (ROOT/"assets"/item["manifest"]).is_file()
+  assert item["source_tests"]
