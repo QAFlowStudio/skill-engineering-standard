@@ -1,0 +1,33 @@
+import json
+from pathlib import Path
+import pytest
+from scripts.factory import create_task, resolve_question, advance_task, validate_request
+ROOT=Path(__file__).resolve().parents[1]
+def request_copy(tmp_path,questions=None):
+ data=json.loads((ROOT/"templates/factory-request.json").read_text(encoding="utf-8"))
+ data["open_questions"]=questions or []
+ path=tmp_path/"request.json"; path.write_text(json.dumps(data,ensure_ascii=False),encoding="utf-8"); return path
+def test_create_task_persists_request_and_question_ledger(tmp_path):
+ task_dir=create_task(request_copy(tmp_path,["Which system owns the source data?"]),tmp_path/"workspace")
+ task=json.loads((task_dir/"task.json").read_text(encoding="utf-8"))
+ ledger=json.loads((task_dir/"decision-ledger.json").read_text(encoding="utf-8"))
+ assert task["current_stage"]=="intake" and task["status"]=="in_progress"
+ assert ledger["open_questions"][0]["question_id"]=="Q001"
+ assert (task_dir/"TASK.md").is_file()
+def test_create_task_rejects_invalid_request(tmp_path):
+ path=request_copy(tmp_path); data=json.loads(path.read_text()); data["risk_level"]="invalid"; path.write_text(json.dumps(data))
+ with pytest.raises(ValueError): create_task(path,tmp_path/"workspace")
+def test_open_questions_block_architecture_transition(tmp_path):
+ task_dir=create_task(request_copy(tmp_path,["Confirm data owner"]),tmp_path/"workspace")
+ (task_dir/"evidence.md").write_text("Intake evidence")
+ with pytest.raises(ValueError,match="questions remain open"): advance_task(task_dir,"evidence.md")
+def test_resolved_questions_allow_progress_with_local_evidence(tmp_path):
+ task_dir=create_task(request_copy(tmp_path,["Confirm data owner"]),tmp_path/"workspace")
+ resolve_question(task_dir,"Q001","The product owner is the data owner.","user_feedback")
+ (task_dir/"intake.md").write_text("Validated intake")
+ task=advance_task(task_dir,"intake.md")
+ assert task["current_stage"]=="clarification"
+def test_evidence_cannot_escape_task_directory(tmp_path):
+ task_dir=create_task(request_copy(tmp_path),tmp_path/"workspace")
+ outside=tmp_path/"outside.md"; outside.write_text("evidence")
+ with pytest.raises(ValueError,match="relative to the task directory"): advance_task(task_dir,"../outside.md")
