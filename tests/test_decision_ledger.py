@@ -83,3 +83,15 @@ def test_loaded_conflict_with_duplicate_sources_is_invalid():
     ledger = ledger_module.create_ledger("task-1")
     ledger["entries"].append({"entry_id":"C-1","kind":"conflict","statement":"Conflict","critical":True,"status":"open","sources":["same","same"]})
     assert ledger_module.validate_ledger(ledger)
+
+def test_unhashable_kind_is_rejected_as_invalid_input():
+    ledger = ledger_module.create_ledger("task-1")
+    with pytest.raises(ValueError, match="unsupported entry kind"):
+        ledger_module.add_entry(ledger, "U-1", ["unknown"], "Gap")
+
+
+def test_duplicate_id_with_surrounding_whitespace_is_rejected():
+    ledger = ledger_module.create_ledger("task-1")
+    ledger_module.add_entry(ledger, "U-1", "unknown", "Gap")
+    with pytest.raises(ValueError, match="duplicate"):
+        ledger_module.add_entry(ledger, " U-1 ", "unknown", "Duplicate")

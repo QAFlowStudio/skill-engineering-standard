@@ -41,7 +41,7 @@ def add_entry(ledger: dict, entry_id: str, kind: str, statement: str, *,
         raise ValueError("entry_id must be non-empty")
     if not isinstance(statement, str) or not statement.strip():
         raise ValueError("statement must be non-empty")
-    if kind not in KINDS:
+    if not isinstance(kind, str) or kind not in KINDS:
         raise ValueError(f"unsupported entry kind: {kind}")
     if not isinstance(critical, bool):
         raise ValueError("critical must be a boolean")
@@ -55,6 +55,7 @@ def add_entry(ledger: dict, entry_id: str, kind: str, statement: str, *,
         raise ValueError("a fact requires at least one evidence source")
     if kind == "conflict" and len(set(source_list)) < 2:
         raise ValueError("a conflict requires at least two distinct evidence sources")
+    entry_id = entry_id.strip()
     if any(item["entry_id"] == entry_id for item in ledger["entries"]):
         raise ValueError(f"duplicate entry_id: {entry_id}")
     entry = {"entry_id":entry_id.strip(),"kind":kind,"statement":statement.strip(),

@@ -91,3 +91,22 @@ def test_source_file_must_match_pinned_provenance_digest(tmp_path):
     (root / "scripts/asset.py").write_text("VALUE = 2\\n", encoding="utf-8")
     with pytest.raises(ValueError, match="source digest mismatch"):
         resolver.resolve_assets(root, {"host":"codex","assets":[{"asset_id":"workflow.demo","version":"1.0.0"}]})
+
+def test_duplicate_registry_ids_are_rejected(tmp_path):
+    root = fixture_root(tmp_path)
+    registry_path = root / "assets/registry.json"
+    registry = json.loads(registry_path.read_text())
+    registry["assets"].append(dict(registry["assets"][0]))
+    write_json(registry_path, registry)
+    with pytest.raises(ValueError, match="duplicate asset_id"):
+        resolver.resolve_assets(root, {"host":"codex","assets":[{"asset_id":"workflow.demo","version":"1.0.0"}]})
+
+
+def test_ambiguous_host_compatibility_is_rejected(tmp_path):
+    root = fixture_root(tmp_path)
+    manifest_path = root / "assets/manifests/workflow.demo.json"
+    manifest = json.loads(manifest_path.read_text())
+    manifest["host_compatibility"].append({"host":"Codex CLI","status":"supported"})
+    write_json(manifest_path, manifest)
+    with pytest.raises(ValueError, match="missing or ambiguous"):
+        resolver.resolve_assets(root, {"host":"codex","assets":[{"asset_id":"workflow.demo","version":"1.0.0"}]})

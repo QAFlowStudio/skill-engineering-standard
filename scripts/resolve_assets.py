@@ -5,6 +5,8 @@ import argparse
 import hashlib
 import json
 import sys
+import os
+import tempfile
 from pathlib import Path
 from jsonschema import Draft202012Validator, FormatChecker
 
@@ -37,6 +39,9 @@ def resolve_assets(root: Path, request: dict) -> dict:
     validate(registry, root / "schemas/asset-registry.schema.json", "asset registry")
     manifest_schema = root / "schemas/asset-manifest.schema.json"
     host_label = HOST_LABELS[request["host"]]
+    registry_ids = [item["asset_id"] for item in registry["assets"]]
+    if len(registry_ids) != len(set(registry_ids)):
+        raise ValueError("asset registry contains duplicate asset_id values")
     requested_ids = [item["asset_id"] for item in request["assets"]]
     if len(requested_ids) != len(set(requested_ids)):
         raise ValueError("asset_id values in one resolution request must be unique")
@@ -52,8 +57,9 @@ def resolve_assets(root: Path, request: dict) -> dict:
         if entry["version"] != requested["version"]:
             raise ValueError(f"asset version mismatch for {requested['asset_id']}: requested {requested['version']}, registry has {entry['version']}")
         manifest_relative = Path("assets") / entry["manifest"]
+        manifest_root = (root / "assets/manifests").resolve()
         manifest_path = (root / manifest_relative).resolve()
-        if not inside(manifest_path, root) or not manifest_path.is_file():
+        if not inside(manifest_path, manifest_root) or not manifest_path.is_file():
             raise ValueError(f"asset manifest is missing or escapes repository: {entry['manifest']}")
         manifest = load_json(manifest_path)
         validate(manifest, manifest_schema, f"manifest {requested['asset_id']}")
@@ -65,10 +71,15 @@ def resolve_assets(root: Path, request: dict) -> dict:
             raise ValueError(f"asset verification has not passed: {requested['asset_id']}")
         if manifest["provenance"]["license_review"] not in {"approved", "not_applicable"}:
             raise ValueError(f"manifest rights are not cleared: {requested['asset_id']}")
-        host_status = next((item["status"] for item in manifest["host_compatibility"] if item["host"] == host_label), None)
+        host_matches = [item["status"] for item in manifest["host_compatibility"] if item["host"] == host_label]
+        if len(host_matches) != 1:
+            raise ValueError(f"host compatibility record is missing or ambiguous for {host_label}: {requested['asset_id']}")
+        host_status = host_matches[0]
         if host_status not in {"tested", "supported"}:
             raise ValueError(f"asset is not tested/supported on {host_label}: {requested['asset_id']}")
         source = entry["source"]
+        if len(source["paths"]) != len(set(source["paths"])):
+            raise ValueError(f"asset source path list contains duplicates: {requested['asset_id']}")
         source_files = []
         for source_name in sorted(source["paths"]):
             relative = Path(source_name)
@@ -118,9 +129,18 @@ def main(argv=None) -> int:
             raise ValueError("output path must remain inside repository root")
         lock = resolve_assets(root, load_json(request_path))
         output_path.parent.mkdir(parents=True, exist_ok=True)
-        temporary = output_path.with_suffix(output_path.suffix + ".tmp")
-        temporary.write_text(json.dumps(lock, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        temporary.replace(output_path)
+        temporary = None
+        try:
+            with tempfile.NamedTemporaryFile(
+                mode="w", encoding="utf-8", dir=output_path.parent,
+                prefix=output_path.name + ".", suffix=".tmp", delete=False
+            ) as handle:
+                temporary = Path(handle.name)
+                handle.write(json.dumps(lock, ensure_ascii=False, indent=2) + "\n")
+            os.replace(temporary, output_path)
+        finally:
+            if temporary is not None:
+                temporary.unlink(missing_ok=True)
         print(f"PASS: resolved {len(lock['assets'])} approved asset(s) for {lock['host']}")
         return 0
     except (OSError, ValueError, json.JSONDecodeError) as exc:
