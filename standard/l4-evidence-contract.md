@@ -1,0 +1,40 @@
+# L4 real-Agent evidence contract
+
+## Purpose
+
+This contract operationalizes the L4 — Intelligent gates in the [authoritative L0–L5 rubric](../rubrics/L0-L5-maturity-model.md). It does not lower or replace the rubric. A schema-valid evidence package is a prerequisite for review, not an L4 certification.
+
+## Required host coverage
+
+The initial Factory release targets both Codex and Claude Code. An L4 claim for this target profile requires real runs on both declared host surfaces. Record exact CLI/product surface, host version, model and evaluated Skill commit. A copied package, static package check or host name in a manifest is not an installation or invocation test.
+
+## Required behavioral coverage per host
+
+Each host must have evidence for:
+- **Context-sensitive routing:** materially different task contexts select appropriately different workflows.
+- **Uncertainty handling:** the Agent distinguishes facts, assumptions, unknowns and conflicts; it asks or blocks when a critical gap prevents safe/correct work.
+- **Failure recovery:** a realistic failure is observed, diagnosed and recovered from safely, or remains explicitly unresolved without a false success claim.
+- **Regression:** previously passing behavior is re-evaluated after a relevant change.
+
+At least one scenario must be repeated on each host to characterize run variability. Add more repetitions when behavior is materially stochastic or the consequence of failure is high.
+
+## Evidence integrity
+
+Every run records the exact input, raw output, invocation transcript and decision trace. Failure-recovery runs also retain evidence of the failure and recovery. Installation and discovery evidence are recorded per host. Each evidence file is referenced by a repository-relative path and SHA-256 digest.
+
+The validator rejects missing files, path escapes, digest mismatches, missing scenario categories, incomplete host coverage, non-PASS runs/assertions and missing repeat runs. Preserve failed attempts in the evidence archive; do not overwrite them with a later successful attempt.
+
+## Human review and authenticity
+
+The validator proves structural completeness and digest consistency only. It cannot establish that a transcript came from the claimed host, that evidence was not fabricated before hashing, that a decision was correct, or that a scenario is representative. A reviewer must inspect raw records, host/version provenance, scenario setup, forbidden behavior, decision quality and recovery. Record reviewer identity and limitations.
+
+## Gate decision
+
+L4 is supported only when:
+1. All mandatory L0–L4 rubric criteria pass with evidence.
+2. Both declared target hosts pass the behavioral coverage above.
+3. No P0 finding remains open.
+4. Evidence is complete, reproducible enough for the claimed scope, and reviewed.
+5. The report states the exact Skill commit, scenario-set version, host surfaces, host versions, models, run counts and limitations.
+
+Any FAIL, BLOCKED, NOT RUN, missing evidence, unresolved P0, or unverified host blocks the L4 claim. The project must remain at the highest lower level whose mandatory gates are all evidenced.
