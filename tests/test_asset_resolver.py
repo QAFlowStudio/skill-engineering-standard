@@ -16,6 +16,7 @@ def write_json(path, data):
     path.write_text(json.dumps(data), encoding="utf-8")
 
 def fixture_root(tmp_path):
+    (tmp_path / "schemas").mkdir(parents=True, exist_ok=True)
     for name in ["asset-resolution-request.schema.json", "asset-lock.schema.json", "asset-registry.schema.json", "asset-manifest.schema.json"]:
         shutil.copy(ROOT / "schemas" / name, tmp_path / "schemas" / name)
     source = tmp_path / "scripts" / "asset.py"
