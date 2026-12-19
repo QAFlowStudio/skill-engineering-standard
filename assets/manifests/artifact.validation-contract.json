@@ -1,0 +1,117 @@
+{
+  "schema_version": "1.0",
+  "asset_id": "artifact.validation-contract",
+  "name": "Artifact contract and validation pattern",
+  "version": "0.1.0",
+  "status": "reference_only",
+  "purpose": "Validate an artifact against explicit structural and semantic contracts and detect changes after validation.",
+  "non_goals": [
+    "Do not embed domain-specific business rules from the reference project.",
+    "Do not treat source repository tests as independent validation of a new implementation."
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "artifact",
+        "type": "object",
+        "required": true
+      },
+      {
+        "name": "contract_schema",
+        "type": "object",
+        "required": true
+      },
+      {
+        "name": "validation_context",
+        "type": "object",
+        "required": true
+      }
+    ],
+    "outputs": [
+      {
+        "name": "validation_status",
+        "type": "enum"
+      },
+      {
+        "name": "errors",
+        "type": "array"
+      },
+      {
+        "name": "content_fingerprint",
+        "type": "sha256"
+      }
+    ],
+    "failure_modes": [
+      {
+        "code": "SCHEMA_VIOLATION",
+        "behavior": "block",
+        "description": "Fail explicitly; never fabricate a successful result."
+      },
+      {
+        "code": "STALE_FINGERPRINT",
+        "behavior": "escalate",
+        "description": "Fail explicitly; never fabricate a successful result."
+      },
+      {
+        "code": "MISSING_EVIDENCE",
+        "behavior": "block",
+        "description": "Fail explicitly; never fabricate a successful result."
+      }
+    ]
+  },
+  "dependencies": [
+    {
+      "name": "Python",
+      "version_constraint": ">=3.10",
+      "kind": "runtime",
+      "optional": false
+    }
+  ],
+  "host_compatibility": [
+    {
+      "host": "Codex CLI",
+      "status": "target",
+      "notes": "Not yet installed or invoked."
+    },
+    {
+      "host": "Claude Code CLI",
+      "status": "target",
+      "notes": "Not yet installed or invoked."
+    }
+  ],
+  "provenance": {
+    "source_type": "reference_pattern",
+    "sources": [
+      {
+        "repository": "QAFlowStudio/testcase-design-assistant",
+        "commit": "d35c696c86e68726bad2662a6021fb1ab2213a03",
+        "path": "scripts/validation_contract.py"
+      },
+      {
+        "repository": "QAFlowStudio/testcase-design-assistant",
+        "commit": "d35c696c86e68726bad2662a6021fb1ab2213a03",
+        "path": "scripts/design_validation.py"
+      },
+      {
+        "repository": "QAFlowStudio/testcase-design-assistant",
+        "commit": "d35c696c86e68726bad2662a6021fb1ab2213a03",
+        "path": "scripts/case_contract.py"
+      }
+    ],
+    "license_review": "restricted",
+    "attribution": "Reference inventory only. No source implementation copied into this asset.",
+    "authorization_record": "Not granted/recorded; direct source reuse remains blocked."
+  },
+  "verification": {
+    "test_status": "not_run",
+    "tests": [
+      "scripts/selftest_validation_contract.py",
+      "scripts/selftest_artifact_passing.py"
+    ],
+    "limitations": [
+      "Listed tests belong to the source repository and have not been run as independent asset tests.",
+      "Candidate interface is an initial abstraction and requires review before implementation."
+    ]
+  },
+  "owner": "unassigned"
+}
