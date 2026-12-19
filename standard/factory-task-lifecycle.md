@@ -11,6 +11,7 @@ The factory treats each requested Skill as a tracked engineering task. The CLI i
 3. `resolve-question`: record user feedback against a stable question ID. The original request remains unchanged; the decision ledger records the resolution.
 4. `advance-task`: move exactly one stage forward only when evidence exists inside the task directory. Unresolved questions block entry into architecture.
 5. Continue through architecture, implementation, verification, evaluation and delivery. Each transition records the evidence path; stage tracking is not a substitute for reviewing evidence quality.
+6. `complete-task`: mark the task completed only from the delivery stage and only when final delivery evidence exists inside the task directory.
 
 ## Example
 
@@ -31,6 +32,12 @@ Before advancing, place a reviewable evidence file (for example `intake-evidence
 python scripts/factory.py advance-task --task-dir ./tasks/<task-id> --evidence intake-evidence.md
 ```
 
+After advancing through the required stages, record delivery evidence and close the task:
+
+```bash
+python scripts/factory.py complete-task --task-dir ./tasks/<task-id> --evidence delivery-evidence.md
+```
+
 ## Safety and integrity rules
 
 - A request is validated before task creation; invalid requests fail closed.
@@ -38,6 +45,7 @@ python scripts/factory.py advance-task --task-dir ./tasks/<task-id> --evidence i
 - The source request snapshot is retained and hashed; user decisions are appended to a separate ledger.
 - Open clarification questions block architecture progression.
 - Evidence paths must be relative, exist, and resolve inside the task directory; path traversal is rejected.
+- A task can be marked completed only from delivery and with a final evidence file.
 - The CLI records stage progression but does not infer that evidence is sufficient, that implementation is correct, or that the generated Skill is L3.
 - Model-assisted requirement analysis and project generation are later pipeline stages; they must consume this task record and preserve its decision/provenance trail.
 
