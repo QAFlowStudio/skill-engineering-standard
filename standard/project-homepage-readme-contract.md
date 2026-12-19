@@ -83,7 +83,7 @@ Every material claim should map to one of:
 
 Claims about reliability, accuracy, autonomy, security, supported hosts, production readiness or maturity require stronger evidence than descriptive capability statements.
 
-The validation report should check:
+The repository includes a deterministic baseline validator. Run it from the repository root with:\n\n\`\`\`bash\npython scripts/validate_readme.py --root . --readme README.md --evidence templates/readme-evidence.json\n\`\`\`\n\nThe validator checks local file/image references, Markdown heading anchors, configured required sections, and evidence-path existence. Evidence-path existence is not semantic proof: a reviewer must still verify that each source supports its claim. The GitHub-rendered page must also receive a separate visual review.\n\nThe validation report should check:
 - internal links, anchors, images and downloadable examples;
 - consistency of version, license and host claims;
 - consistency with SKILL.md, manifests, changelog and actual implementation;
