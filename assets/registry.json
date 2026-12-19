@@ -500,6 +500,66 @@
       "dependency_findings": [
         "Reference packagers use Python standard-library argparse, pathlib and zipfile; validate target host-specific requirements independently."
       ]
+    },
+    {
+      "asset_id": "documentation.project-homepage-readme",
+      "name": "Project homepage README design system",
+      "version": "0.1.0",
+      "status": "reference_only",
+      "purpose": "Evidence-backed repository homepage information architecture, content design and validation.",
+      "source": {
+        "repository": "QAFlowStudio/three-reference-projects",
+        "commit": "multiple-pinned-source-commits",
+        "paths": [
+          "README.md (testcase-design-assistant)",
+          "README.md (testcase-executor-assistant)",
+          "README.md (doc-edit-assistant)"
+        ]
+      },
+      "reuse_gate": {
+        "license_review": "unknown",
+        "source_code_reuse": "not_applicable_no_source_code_copied",
+        "independent_reimplementation": "high-level information architecture only; do not copy expressive text or media",
+        "status": "reference_pattern_only"
+      },
+      "candidate_contract": {
+        "inputs": [
+          "verified_project_manifest",
+          "project_evidence",
+          "audience_profiles",
+          "brand_and_style_constraints"
+        ],
+        "outputs": [
+          "README.md",
+          "homepage_information_architecture",
+          "readme_validation_report"
+        ],
+        "failure_modes": [
+          "unverified_claim_blocks",
+          "broken_internal_link_blocks",
+          "source_of_truth_duplication_degrades",
+          "license_or_maturity_misrepresentation_blocks"
+        ]
+      },
+      "dependencies": [],
+      "hosts": [
+        "GitHub repository homepage",
+        "Codex",
+        "Claude Code"
+      ],
+      "verification": {
+        "status": "not_run",
+        "tests": [
+          "planned: claims-to-evidence checker",
+          "planned: link and anchor checker",
+          "planned: rendered homepage review"
+        ]
+      },
+      "manifest": "manifests/documentation.project-homepage-readme.json",
+      "source_tests": [],
+      "dependency_findings": [
+        "This asset captures high-level homepage design patterns only. Source README text, diagrams, branding and media are not copied. Rights review is required before reproducing expressive material."
+      ]
     }
   ]
 }
