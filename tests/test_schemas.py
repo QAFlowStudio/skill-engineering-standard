@@ -26,3 +26,13 @@ def test_asset_registry_valid_and_candidates_not_promoted():
 def test_asset_registry_rejects_missing_provenance():
  schema=load("schemas/asset-registry.schema.json"); registry=load("assets/registry.json"); registry["assets"][0]["source"].pop("commit")
  assert list(Draft202012Validator(schema).iter_errors(registry))
+
+def test_approved_asset_requires_rights_tests_and_host_evidence():
+ schema=load("schemas/asset-manifest.schema.json")
+ example=load("templates/asset-manifest.json")
+ example["status"]="approved"
+ example["verification"]["test_status"]="passed"
+ example["host_compatibility"][0]["status"]="tested"
+ assert not list(Draft202012Validator(schema).iter_errors(example))
+ example["provenance"]["license_review"]="restricted"
+ assert list(Draft202012Validator(schema).iter_errors(example))
