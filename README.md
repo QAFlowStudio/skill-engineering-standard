@@ -1,18 +1,19 @@
 # Skill Engineering Standard
 
-**A versioned, evidence-driven engineering standard for AI agent skills.**
+**A versioned, evidence-driven engineering standard and factory for AI agent skills.**
 
-This repository defines how to design, implement, evaluate, release, and maintain reusable AI agent skills for use across agent hosts.
+This repository defines how to turn an idea or source materials into a maintainable, testable, host-aware Skill engineering project—not merely a prompt file. It covers intake and clarification, architecture, implementation, validation, agent evaluation, packaging, release and continuous improvement.
 
 > **Status:** Standard development and validation in progress · **Target:** production-ready v1.0
 
 ## What this standard covers
 
-- Skill lifecycle from problem qualification through maintenance.\n- A reusable Skill Factory pipeline for generating L3 engineering candidates from business ideas.
-- Architecture boundaries for instructions, references, deterministic tools, model reasoning, and external integrations.
+- An idea-to-project Skill Factory pipeline with iterative clarification and task tracking.
+- A versioned asset registry with explicit interfaces, dependencies, provenance, rights and compatibility gates.
+- Architecture boundaries for instructions, references, deterministic tools, model reasoning and external integrations.
 - L0–L5 maturity classification with mandatory gates and evidence requirements.
-- Machine-readable manifests and evaluation records.
-- Static validation, schema tests, scenario-based agent evaluation, and release governance.
+- Machine-readable manifests, schemas, validation, scenario-based agent evaluation and release governance.
+- Host adapters that keep canonical Skill capabilities separate from Codex/Claude-specific packaging.
 
 ## Core principle
 
@@ -20,10 +21,12 @@ Maturity is determined by demonstrated capability and evidence—not by director
 
 ## Quick start
 
-1. Read [the lifecycle](standard/lifecycle.md), [architecture standard](standard/architecture.md), and [Skill Factory standard](standard/factory.md).\n2. Describe the idea using [the factory request template](templates/factory-request.json), then consult the [reusable asset catalog](assets/README.md).
-3. Start from [the skill manifest template](templates/skill-manifest.json).
-4. Select the intended maturity level using [the L0–L5 rubric](rubrics/L0-L5-maturity-model.md).
-5. Install development dependencies and run checks:
+1. Read the [lifecycle](standard/lifecycle.md), [architecture standard](standard/architecture.md), and [Skill Factory standard](standard/factory.md).
+2. Describe the idea using the [factory request template](templates/factory-request.json).
+3. Review the [asset registry](assets/registry.json) and [asset interface contract](standard/asset-contract.md). Registry candidates are not approved for production reuse.
+4. Start from the [skill manifest template](templates/skill-manifest.json) and [asset manifest template](templates/asset-manifest.json).
+5. Select the intended maturity level using the [L0–L5 rubric](rubrics/L0-L5-maturity-model.md).
+6. Install development dependencies and run checks:
 
    ```bash
    python -m pip install -r requirements-dev.txt
@@ -31,7 +34,7 @@ Maturity is determined by demonstrated capability and evidence—not by director
    python -m pytest -q
    ```
 
-6. Evaluate actual agent behavior using versioned scenarios. Record host, model, skill commit, scenario set, raw output, and evidence using [the evaluation result template](templates/evaluation-result.json).
+7. Evaluate actual agent behavior using versioned scenarios. Record host, model, skill commit, scenario set, raw output and evidence using [the evaluation result template](templates/evaluation-result.json).
 
 ## Maturity levels
 
@@ -40,9 +43,9 @@ Maturity is determined by demonstrated capability and evidence—not by director
 | L0 | Prompt: role and instructions |
 | L1 | Workflow: explicit process and I/O contract |
 | L2 | Professional: domain knowledge and reusable methods |
-| L3 | Engineered: tools, automation, and independent checks |
+| L3 | Engineered: tools, automation and independent checks |
 | L4 | Intelligent: demonstrated agent decisions and recovery |
-| L5 | Production: continuous evaluation, monitoring, and feedback loop |
+| L5 | Production: continuous evaluation, monitoring and feedback loop |
 
 Levels are cumulative. Mandatory gates apply before any scoring or qualitative summary. Missing evidence is not a pass.
 
@@ -50,18 +53,19 @@ Levels are cumulative. Mandatory gates apply before any scoring or qualitative s
 
 | Path | Purpose |
 |---|---|
-| `standard/` | Normative lifecycle, architecture, evaluation, governance |
+| `standard/` | Normative lifecycle, architecture, factory, asset, evaluation and governance contracts |
 | `rubrics/` | L0–L5 maturity model |
-| `schemas/` | JSON Schemas |
-| `templates/` | Factory request, project skeleton, manifest, evaluation, review, and scenario templates |\n| `assets/` | Reusable engineering asset catalog and extraction backlog |
+| `schemas/` | JSON Schemas for requests, assets, manifests and evaluation records |
+| `templates/` | Factory request, project skeleton, asset/skill manifests, evaluation and review templates |
+| `assets/` | Reference inventory and reusable engineering asset registry |
 | `evals/` | Scenario evaluation guidance |
 | `scripts/` | Deterministic validation tools |
 | `tests/` | Tests for the standard and validators |
 
 ## Development status and governance
 
-The standard is not yet declared production-ready. Development and validation work is being performed on a feature branch; no pull request or merge is initiated until the production-readiness criteria have been met and reviewed.
+The standard is not yet declared production-ready. Development and validation work is being performed on a feature branch; no pull request or merge is initiated until production-readiness criteria have been met and reviewed.
 
-A maturity claim must identify the evaluated commit, skill version, host/model context, scenario set, raw outcomes, and supporting evidence. See [evaluation requirements](standard/evaluation.md) and [contribution rules](CONTRIBUTING.md).
+A maturity claim must identify the evaluated commit, skill version, host/model context, scenario set, raw outcomes and supporting evidence. See [evaluation requirements](standard/evaluation.md) and [contribution rules](CONTRIBUTING.md).
 
 The normative core is host-neutral. Host-specific packaging and installation guidance belongs in adapters or implementation documentation, not in the core standard.
