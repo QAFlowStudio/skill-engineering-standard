@@ -1,0 +1,119 @@
+#!/usr/bin/env python3
+"""Resolve only approved, compatible assets and emit a deterministic content lock."""
+from __future__ import annotations
+import argparse
+import hashlib
+import json
+import sys
+from pathlib import Path
+from jsonschema import Draft202012Validator, FormatChecker
+
+HOST_LABELS = {"codex": "Codex CLI", "claude-code": "Claude Code CLI"}
+
+def inside(path: Path, root: Path) -> bool:
+    try:
+        path.relative_to(root)
+        return True
+    except ValueError:
+        return False
+
+def load_json(path: Path) -> dict:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+def validate(data: dict, schema_path: Path, label: str) -> None:
+    schema = load_json(schema_path)
+    Draft202012Validator.check_schema(schema)
+    errors = list(Draft202012Validator(schema, format_checker=FormatChecker()).iter_errors(data))
+    if errors:
+        raise ValueError(f"{label} is invalid: " + "; ".join(e.message for e in errors))
+
+def digest(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+def resolve_assets(root: Path, request: dict) -> dict:
+    root = root.resolve()
+    validate(request, root / "schemas/asset-resolution-request.schema.json", "resolution request")
+    registry = load_json(root / "assets/registry.json")
+    validate(registry, root / "schemas/asset-registry.schema.json", "asset registry")
+    manifest_schema = root / "schemas/asset-manifest.schema.json"
+    host_label = HOST_LABELS[request["host"]]
+    requested_ids = [item["asset_id"] for item in request["assets"]]
+    if len(requested_ids) != len(set(requested_ids)):
+        raise ValueError("asset_id values in one resolution request must be unique")
+    locked = []
+    for requested in sorted(request["assets"], key=lambda item: item["asset_id"]):
+        entry = next((item for item in registry["assets"] if item["asset_id"] == requested["asset_id"]), None)
+        if entry is None:
+            raise ValueError(f"asset is not registered: {requested['asset_id']}")
+        if entry["status"] != "approved" or entry["reuse_gate"]["status"] != "approved":
+            raise ValueError(f"asset is not approved for production selection: {requested['asset_id']} ({entry['status']})")
+        if entry["reuse_gate"]["license_review"] not in {"approved", "not_applicable"}:
+            raise ValueError(f"asset rights gate is not cleared: {requested['asset_id']}")
+        if entry["version"] != requested["version"]:
+            raise ValueError(f"asset version mismatch for {requested['asset_id']}: requested {requested['version']}, registry has {entry['version']}")
+        manifest_relative = Path("assets") / entry["manifest"]
+        manifest_path = (root / manifest_relative).resolve()
+        if not inside(manifest_path, root) or not manifest_path.is_file():
+            raise ValueError(f"asset manifest is missing or escapes repository: {entry['manifest']}")
+        manifest = load_json(manifest_path)
+        validate(manifest, manifest_schema, f"manifest {requested['asset_id']}")
+        if manifest["asset_id"] != entry["asset_id"] or manifest["version"] != requested["version"]:
+            raise ValueError(f"registry/manifest identity mismatch: {requested['asset_id']}")
+        if manifest["status"] != "approved":
+            raise ValueError(f"manifest is not approved: {requested['asset_id']}")
+        if manifest["verification"]["test_status"] != "passed":
+            raise ValueError(f"asset verification has not passed: {requested['asset_id']}")
+        if manifest["provenance"]["license_review"] not in {"approved", "not_applicable"}:
+            raise ValueError(f"manifest rights are not cleared: {requested['asset_id']}")
+        host_status = next((item["status"] for item in manifest["host_compatibility"] if item["host"] == host_label), None)
+        if host_status not in {"tested", "supported"}:
+            raise ValueError(f"asset is not tested/supported on {host_label}: {requested['asset_id']}")
+        source = entry["source"]
+        source_files = []
+        for source_name in sorted(source["paths"]):
+            relative = Path(source_name)
+            source_path = (root / relative).resolve()
+            if relative.is_absolute() or not inside(source_path, root) or not source_path.is_file():
+                raise ValueError(f"asset source file is missing or escapes repository: {source_name}")
+            source_files.append({"path": relative.as_posix(), "sha256": digest(source_path)})
+        locked.append({
+            "asset_id": entry["asset_id"],
+            "version": manifest["version"],
+            "manifest_path": manifest_relative.as_posix(),
+            "manifest_sha256": digest(manifest_path),
+            "source_repository": source["repository"],
+            "source_commit": source["commit"],
+            "source_files": source_files,
+            "dependencies": sorted(manifest["dependencies"], key=lambda item: (item["name"], item["kind"])),
+        })
+    lock = {"schema_version":"1.0","host":request["host"],"assets":locked}
+    validate(lock, root / "schemas/asset-lock.schema.json", "resolved asset lock")
+    return lock
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root", default=".", help="Repository root")
+    parser.add_argument("--request", required=True, help="Resolution request JSON")
+    parser.add_argument("--output", required=True, help="Lock file path relative to repository root")
+    args = parser.parse_args(argv)
+    root = Path(args.root).resolve()
+    try:
+        request_path = (root / args.request).resolve()
+        output_path = (root / args.output).resolve()
+        if not inside(request_path, root) or not request_path.is_file():
+            raise ValueError("request file must exist inside repository root")
+        if not inside(output_path, root):
+            raise ValueError("output path must remain inside repository root")
+        lock = resolve_assets(root, load_json(request_path))
+        output_path.parent.mkdir(parents=True, exist_ok=True)
+        temporary = output_path.with_suffix(output_path.suffix + ".tmp")
+        temporary.write_text(json.dumps(lock, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        temporary.replace(output_path)
+        print(f"PASS: resolved {len(lock['assets'])} approved asset(s) for {lock['host']}")
+        return 0
+    except (OSError, ValueError, json.JSONDecodeError) as exc:
+        print(f"FAIL: {exc}", file=sys.stderr)
+        return 2
+
+if __name__ == "__main__":
+    raise SystemExit(main())

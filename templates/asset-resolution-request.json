@@ -1,0 +1,6 @@
+{
+  "host":"codex",
+  "assets":[
+    {"asset_id":"replace.with.approved-asset","version":"1.0.0"}
+  ]
+}
