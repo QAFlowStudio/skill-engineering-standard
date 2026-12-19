@@ -1,79 +1,115 @@
-# Skill Engineering Standard
+# Skill 工程标准（Skill Engineering Standard）
 
-[English](README.md) | [简体中文](README.zh-CN.md)
+[简体中文](README.md) | [English](README.en.md)
 
-**A versioned, evidence-driven engineering standard and factory for AI Agent Skills.**
+<p align="center">
+  <strong>让 AI Agent Skill 从提示词走向可验证、可维护、可持续演进的工程项目。</strong>
+</p>
 
-This repository defines how to turn an idea or source materials into a maintainable, testable, host-aware Skill engineering project—not merely a prompt file. It supports any domain, with a priority software-development profile spanning requirements, architecture, frontend/backend implementation, testing, release, deployment and maintenance.
+<p align="center">
+  <img alt="项目状态：开发与验证中" src="https://img.shields.io/badge/项目状态-开发与验证中-orange">
+  <img alt="成熟度目标：L0 至 L5" src="https://img.shields.io/badge/成熟度模型-L0--L5-blue">
+  <img alt="适用范围：跨领域" src="https://img.shields.io/badge/适用范围-跨领域-2ea44f">
+</p>
 
-> **Status:** Standard development and validation in progress  
-> **Target:** Production-ready v1.0
+本项目提供一套**跨领域、证据驱动的 Skill 工程标准与工厂基础设施**，帮助使用者把想法、需求和已有资料，逐步整理为结构清晰、边界明确、可校验、可评测的 Skill 项目。
 
-## What this standard covers
+标准不局限于软件开发；软件开发是当前优先建设的专业能力配置，覆盖需求、架构、前后端实现、集成审查、测试、发布部署和运维维护。
 
-- **Idea-to-project Skill Factory:** iterative clarification, task tracking and complete project delivery.
-- **Versioned asset registry:** explicit interfaces, dependencies, provenance, rights and compatibility gates, including a reusable project-homepage README design system.
-- **Architecture boundaries:** separate instructions, references, deterministic tools, model reasoning and external integrations.
-- **L0–L5 maturity model:** cumulative levels with mandatory gates and evidence requirements.
-- **Engineering contracts:** machine-readable manifests, schemas, validation, scenario-based Agent evaluation and release governance.
-- **Host adapters:** keep canonical Skill capabilities separate from Codex- and Claude Code-specific packaging.
+> **当前状态：** 标准与工厂能力持续开发、验证中，尚未宣称达到生产就绪或 L4。
 
-## Core principle
+## 核心能力
 
-Maturity is determined by demonstrated capability and evidence—not by directory structure, code volume, README claims or CI badges. Automated checks prove only the properties they test; they do not prove that an Agent reliably uses a Skill.
+| 能力 | 解决的问题 | 当前提供的工程资产 |
+|---|---|---|
+| **跨领域 Skill 工厂标准** | 如何从想法和资料开始，形成可管理的 Skill 工程任务 | 工厂请求契约、任务生命周期与 CLI |
+| **可治理的资产复用** | 如何判断资产能否复用、来源是否可信、依赖和授权是否明确 | 资产注册表、Manifest、来源与摘要校验、解析契约 |
+| **清晰的架构边界** | 如何避免把所有逻辑堆进提示词或单一脚本 | 生命周期、架构、资产接口和宿主适配契约 |
+| **自适应决策与过程留痕** | 如何区分事实、假设、未知和冲突，并按风险选择处理深度 | 决策台账与自适应路由 PoC |
+| **可验证的质量与成熟度** | 如何证明 Skill 达到某个工程等级，而不是只看文档或 CI | Schema、校验脚本、场景评测、L0–L5 模型 |
+| **面向真实宿主的交付边界** | 如何区分 Skill 核心能力与不同 Agent 宿主的打包方式 | Codex / Claude Code 宿主适配契约 |
 
-## Quick start
+## 标准工作流程
 
-1. **Understand the standard:** start with the [lifecycle](standard/lifecycle.md), [architecture standard](standard/architecture.md) and [Skill Factory standard](standard/factory.md).
-2. **Describe the idea:** use the [factory request template](templates/factory-request.json).
-3. **Review reusable assets:** review the [asset registry](assets/registry.json), [asset interface contract](standard/asset-contract.md), [approved asset resolution contract](standard/asset-resolution-contract.md), [project homepage README contract](standard/project-homepage-readme-contract.md) and [software development lifecycle profile](standard/software-development-profile.md). Registry candidates are not approved for production reuse.
-4. **Create a tracked task:** follow the [factory task lifecycle](standard/factory-task-lifecycle.md):
-   `python scripts/factory.py create-task --request <request.json> --workspace .`
-5. **Define the Skill project:** start from the [skill manifest template](templates/skill-manifest.json) and [asset manifest template](templates/asset-manifest.json). See the [Codex/Claude Code adapter contract](standard/host-adapter-contract.md) for host packaging boundaries.
-6. **Set the target maturity:** use the [L0–L5 rubric](rubrics/L0-L5-maturity-model.md).
-7. **Run engineering checks:** install development dependencies and run:
-   ```bash
-   python -m pip install -r requirements-dev.txt
-   python scripts/validate_schemas.py
-   python -m pytest -q
-   ```
-8. **Evaluate real Agent behavior:** use versioned scenarios and record the host, model, Skill commit, scenario set, raw output and evidence with the [evaluation result template](templates/evaluation-result.json). For L4 readiness, follow the [real-Agent evidence contract](standard/l4-evidence-contract.md). Structural validation is not L4 certification.
+从输入识别到工程验证，按任务规模、风险和证据情况选择必要步骤；不是每个 Skill 都必须实现所有工具或覆盖所有领域阶段。
 
-## Implementation roadmap
+```mermaid
+flowchart TD
+    A["想法、需求或已有资料"] --> B["输入识别与工厂请求"]
+    B --> C["范围、目标、约束与未知项"]
+    C --> D["任务路由与工程方案"]
+    D --> E["资产检索与复用审查"]
+    E --> F["Skill 结构、契约与交付设计"]
+    F --> G["Schema / 规则 / 自动化校验"]
+    G --> H["真实 Agent 场景评测"]
+    H --> I["证据审查与成熟度判定"]
+    I --> J["反馈、修订与持续改进"]
+```
 
-Track factory delivery through the [sequenced implementation backlog](plans/implementation-roadmap.md). The task CLI creates execution records; the roadmap tracks repository-level milestones.
+**当前实现边界：** 仓库已提供工厂任务 CLI、资产解析初版、决策台账与路由 PoC、Schema 和校验测试。完整的端到端 Skill 项目生成器、宿主安装适配以及 Codex / Claude Code 的 L4 真实行为证据仍在建设中。上图描述标准目标流程，不代表所有环节都已自动化。
 
-## Maturity levels
+## 典型使用场景
 
-| Level | Meaning |
+- **从零规划 Skill：** 输入目标、使用者、业务范围和约束，形成结构化工厂请求与可跟踪任务。
+- **评估已有 Skill：** 对照生命周期、架构、资产和成熟度契约检查工程完整性，识别证据缺口。
+- **复用已有工程资产：** 检查资产来源、版本、文件摘要、依赖、宿主兼容性和许可状态；未经批准的候选资产不能直接进入生产复用。
+- **验证复杂决策：** 使用事实/假设/未知/冲突台账和风险路由 PoC，验证是否正确澄清、升级或阻断。
+- **评估 Agent 实际表现：** 使用场景集记录宿主、模型、Skill Commit、原始输出和决策/恢复证据。
+
+## 工程交付与质量门禁
+
+项目交付不以“生成了文件”作为完成标准。至少需要明确：
+
+- **范围与输入：** 目标、用户、来源材料、约束、依赖和非目标。
+- **工程结构：** Skill Manifest、资产 Manifest、目录结构及宿主适配边界。
+- **过程与决策：** 事实、假设、未知、冲突、审批点和关键决策记录。
+- **验证结果：** Schema、静态校验、自动化测试和真实 Agent 场景结果分别报告，不混为一谈。
+- **交付状态：** 已完成、部分完成、阻断、待确认和未验证事项均需如实呈现。
+
+### L0–L5 成熟度模型
+
+| 等级 | 能力定义 | 关键证据方向 |
+|---|---|---|
+| **L0 — Prompt** | 角色与指令 | 指令边界清晰 |
+| **L1 — Workflow** | 明确流程与输入输出契约 | 流程可遵循、交付可识别 |
+| **L2 — Professional** | 专业知识与可复用方法 | 领域方法和质量标准 |
+| **L3 — Engineered** | 工具、自动化与独立校验 | 工程测试和可重复验证 |
+| **L4 — Intelligent** | 真实 Agent 决策、推理与异常恢复 | Codex、Claude Code 等真实宿主行为证据 |
+| **L5 — Production** | 持续评测、监控与反馈闭环 | 生产运行数据和持续改进记录 |
+
+等级逐级累积。**CI PASS 不等于 L4；脚本测试通过也不能替代真实 Agent 行为验证。** 缺少必需证据时，不得判定达到对应等级。
+
+## 能力边界与治理原则
+
+- **不绑定单一领域：** 核心标准跨领域适用，专业能力通过独立 Profile 扩展。
+- **不把提示词等同于工程能力：** 指令、参考资料、确定性工具、模型推理和外部集成应有清晰边界。
+- **不把候选资产当作已批准资产：** 必须审查来源、许可、依赖、完整性和兼容性。
+- **不夸大自动化程度：** 规划能力、PoC、已实现工具和真实 Agent 验证结果分别标注。
+- **保留人的决策权：** 涉及外部副作用、权限、数据或高风险操作时，必须明确审批和恢复边界。
+- **不以文档替代证据：** 成熟度、可靠性和宿主兼容性声明必须能追溯到具体验证记录。
+
+## 文档导航
+
+按使用目的进入对应规范和模板；快速开始命令也放在这里，避免首页变成完整操作手册。
+
+| 我想…… | 从这里开始 |
 |---|---|
-| **L0 — Prompt** | Role and instructions |
-| **L1 — Workflow** | Explicit process and input/output contract |
-| **L2 — Professional** | Domain knowledge and reusable methods |
-| **L3 — Engineered** | Tools, automation and independent checks |
-| **L4 — Intelligent** | Demonstrated Agent decisions and recovery |
-| **L5 — Production** | Continuous evaluation, monitoring and feedback loop |
+| 了解标准总体设计 | [生命周期规范](standard/lifecycle.md) · [架构规范](standard/architecture.md) |
+| 创建和跟踪 Skill 工程任务 | [工厂规范](standard/factory.md) · [任务生命周期](standard/factory-task-lifecycle.md) · [工厂请求模板](templates/factory-request.json) |
+| 开始执行基础检查 | `python -m pip install -r requirements-dev.txt`<br>`python scripts/validate_schemas.py`<br>`python -m pytest -q` |
+| 了解资产复用和授权边界 | [资产接口契约](standard/asset-contract.md) · [资产解析契约](standard/asset-resolution-contract.md) · [资产注册表](assets/registry.json) |
+| 规划软件开发类 Skill | [软件开发全生命周期 Profile](standard/software-development-profile.md) |
+| 设计宿主打包方式 | [Codex / Claude Code 适配契约](standard/host-adapter-contract.md) |
+| 评估成熟度与 Agent 行为 | [L0–L5 成熟度模型](rubrics/L0-L5-maturity-model.md) · [评测规范](standard/evaluation.md) · [L4 证据契约](standard/l4-evidence-contract.md) |
+| 查看建设进度 | [实施路线图](plans/implementation-roadmap.md) · [场景评测集](evals/scenarios/README.md) |
+| 参与贡献 | [贡献指南](CONTRIBUTING.md) |
 
-Levels are cumulative. Mandatory gates apply before any scoring or qualitative summary. Missing evidence is not a pass.
+## 项目状态
 
-## Repository map
+当前重点是补齐从标准、资产治理和确定性校验，到真实 Agent 行为验证之间的工程链路。仓库仍处于开发与验证阶段，尚未宣布生产就绪；达到生产级门槛并完成审查前，不会启动合并流程。
 
-| Path | Purpose |
-|---|---|
-| `standard/` | Normative lifecycle, architecture, factory, asset, README homepage, software development, host adapter, evaluation and governance contracts. |
-| `rubrics/` | L0–L5 maturity model. |
-| `schemas/` | JSON Schemas for requests, assets, manifests and evaluation records. |
-| `templates/` | Factory request, project skeleton, asset/Skill manifests, evaluation and review templates. |
-| `assets/` | Reference inventory and reusable engineering asset registry, including README homepage patterns. |
-| `evals/` | Scenario evaluation guidance. |
-| `plans/` | Sequenced Skill Factory implementation backlog. |
-| `scripts/` | Deterministic validation and factory task tools. |
-| `tests/` | Tests for the standard and validators. |
+核心规范保持宿主中立。宿主专属安装、打包和运行要求应由适配器或实现文档承载。
 
-## Development status and governance
+---
 
-The standard is not yet declared production-ready. Development and validation work is being performed on a feature branch; no pull request or merge is initiated until production-readiness criteria have been met and reviewed.
-
-A maturity claim must identify the evaluated commit, Skill version, host/model context, scenario set, raw outcomes and supporting evidence. See [evaluation requirements](standard/evaluation.md) and [contribution rules](CONTRIBUTING.md).
-
-The normative core is host-neutral. Host-specific packaging and installation guidance belongs in adapters or implementation documentation, not in the core standard.
+<sub>English documentation: [README.en.md](README.en.md) · 本项目的成熟度声明以可复核证据为准。</sub>
