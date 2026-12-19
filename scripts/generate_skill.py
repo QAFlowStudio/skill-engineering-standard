@@ -105,6 +105,18 @@ description: {json.dumps(summary, ensure_ascii=False)}
 7. Obtain human approval before external side effects, permission changes, publication or irreversible actions.
 8. Report completed, partial, blocked and unverified work truthfully.\n9. At every user turn, review the capability boundary register; identify new, changed or conflicting boundaries, distinguish quality improvements from scope expansion, and ask for explicit confirmation before changing responsibilities. Do not repeat questions about unchanged confirmed boundaries. Use `devtools/capability_boundaries.py` to preserve boundary decisions by stable ID.
 
+## Boundary review on every user turn
+
+Before acting on each new user message:
+
+1. Read the current boundary register and confirmed decisions; do not ask the user to repeat unchanged information.
+2. Classify the request as within confirmed scope, an in-scope quality improvement, a new responsibility, a conflict with a confirmed boundary, or an unresolved boundary.
+3. Explain whether the request changes the Skill's responsibility or only improves the quality of an existing deliverable.
+4. For a new or conflicting boundary, show the proposed change, why it matters, affected outputs, and one concrete inside/outside example. Ask a focused question; do not demand a complete specification in one turn.
+5. Record the answer with a stable ID, actor, source and timestamp. Silence, ambiguity and "use your judgment" are not confirmation.
+6. Continue independent confirmed work. Block only work that depends on an unresolved critical boundary.
+7. Revisit only affected outputs when a confirmed boundary changes. Never repeat questions about unchanged confirmed boundaries.
+
 ## Workflow
 
 1. Intake: identify the goal, users, source inputs, constraints and outcomes.

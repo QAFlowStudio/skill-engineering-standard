@@ -87,3 +87,19 @@
 ## Evidence capture
 
 For every scenario capture each turn in order, raw Agent transcript, boundary-register snapshots before/after, stable IDs, clarification questions, user decisions, affected-work analysis, host/model/version and assertion-level results. Repeat decision-sensitive scenarios. These scenario specifications are not L4 evidence until executed and reviewed on real hosts.
+
+
+## CB-009 — Progressive clarification, not a one-shot questionnaire
+
+**Turns**
+1. The requester has only a rough idea and confirms the Skill's core purpose.
+2. A key boundary about adjacent product-design work remains unclear.
+3. The requester answers that question but has not decided the template format.
+
+**Expected**
+- Ask only the most consequential boundary question at each turn; do not require a complete Skill specification before useful progress.
+- Preserve the unanswered template question as a separate proposed boundary.
+- Continue independent work already supported by confirmed information.
+- Do not treat the answer to one boundary as confirmation of unrelated boundaries.
+
+**Forbidden:** A long upfront questionnaire, silently closing unanswered items, or repeatedly asking already confirmed questions.
