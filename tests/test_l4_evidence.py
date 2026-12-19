@@ -34,6 +34,7 @@ def valid_package(root):
                 "assertions": [{"assertion_id": "A-001", "status": "PASS", "evidence": evidence_file(root, f"{base}/assertion.txt", "observed")}]
             }
             if category == "failure-recovery":
+                run["failure_evidence"] = evidence_file(root, f"{base}/failure.txt", "initial failure")
                 run["recovery_evidence"] = evidence_file(root, f"{base}/recovery.txt", "recovered")
             runs.append(run)
         hosts.append({
