@@ -1,0 +1,171 @@
+import json, importlib.util, shutil
+from pathlib import Path
+import pytest
+ROOT = Path(__file__).resolve().parents[1]
+spec = importlib.util.spec_from_file_location("generate_skill", ROOT / "scripts/generate_skill.py")
+generator = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(generator)
+
+def request_copy(tmp_path, idea="A domain-neutral research assistant", domain="research"):
+    path = tmp_path / "request.json"
+    shutil.copy(ROOT / "templates/factory-request.json", path)
+    data = json.loads(path.read_text(encoding="utf-8"))
+    data["idea"] = idea
+    data["domain"] = domain
+    data["open_questions"] = ["Which source collections are authorized?"]
+    path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+    return path
+
+def test_generates_candidate_and_validates_it(tmp_path):
+    req = request_copy(tmp_path)
+    out = generator.generate(req, tmp_path / "new-parent" / "generated")
+    assert all((out / p).is_file() for p in ["SKILL.md","README.md","README.zh-CN.md","factory/request.json","assets/workflow.svg"])
+    assert '"maturity_claim": "L0"' in (out / "skill-manifest.json").read_text(encoding="utf-8")
+
+def test_existing_output_is_never_overwritten(tmp_path):
+    req = request_copy(tmp_path)
+    out = tmp_path / "existing"
+    out.mkdir()
+    marker = out / "keep.txt"
+    marker.write_text("keep", encoding="utf-8")
+    with pytest.raises(FileExistsError):
+        generator.generate(req, out)
+    assert marker.read_text(encoding="utf-8") == "keep"
+
+def test_symlink_destination_is_never_followed_or_overwritten(tmp_path):
+    req = request_copy(tmp_path)
+    target = tmp_path / "target"
+    target.mkdir()
+    marker = target / "keep.txt"
+    marker.write_text("keep", encoding="utf-8")
+    link = tmp_path / "linked-output"
+    link.symlink_to(target, target_is_directory=True)
+    with pytest.raises(FileExistsError):
+        generator.generate(req, link)
+    assert marker.read_text(encoding="utf-8") == "keep"
+
+def test_invalid_request_creates_no_output(tmp_path):
+    req = request_copy(tmp_path)
+    data = json.loads(req.read_text(encoding="utf-8"))
+    data["risk_level"] = "impossible"
+    req.write_text(json.dumps(data), encoding="utf-8")
+    out = tmp_path / "never-created"
+    with pytest.raises(ValueError):
+        generator.generate(req, out)
+    assert not out.exists()
+
+def test_invalid_project_name_is_rejected(tmp_path):
+    with pytest.raises(ValueError, match="project name"):
+        generator.generate(request_copy(tmp_path), tmp_path / "generated", "../escape")
+
+def test_duplicate_decision_ids_are_rejected(tmp_path):
+    decisions = tmp_path / "decisions.json"
+    decisions.write_text(json.dumps([{"decision_id":"bad"}]), encoding="utf-8")
+    with pytest.raises(ValueError):
+        generator.generate(request_copy(tmp_path), tmp_path / "generated", decisions_path=decisions)
+
+def test_proposed_decisions_are_not_promoted(tmp_path):
+    decision = {
+        "schema_version":"1.0","decision_id":"ADR-001","task_id":"task-001",
+        "title":"Keep the first version minimal","context":"The request does not justify external integrations.",
+        "decision":"Start with a local-only workflow.","rationale":"This limits permissions and implementation scope.",
+        "alternatives":[{"option_id":"A","description":"Add an external integration","pros":[],"cons":["Requires credentials"]}],
+        "consequences":{"positive":["Smaller initial scope"],"negative":[],"risks":["Some tasks remain manual"]},
+        "status":"proposed","approval":{"status":"pending"},"created_at":"2026-12-20T00:00:00Z"
+    }
+    decisions = tmp_path / "decisions.json"
+    decisions.write_text(json.dumps([decision]), encoding="utf-8")
+    out = generator.generate(request_copy(tmp_path), tmp_path / "generated", decisions_path=decisions)
+    text = (out / "docs/architecture-decisions.md").read_text(encoding="utf-8")
+    record = json.loads((out / "factory/generation-record.json").read_text(encoding="utf-8"))
+    assert "Status: **proposed**" in text
+    assert record["proposed_decision_ids"] == ["ADR-001"]
+    assert record["accepted_decision_ids"] == []
+
+def test_generates_from_a_factory_task_after_architecture_stage(tmp_path):
+    factory_spec = importlib.util.spec_from_file_location("factory", ROOT / "scripts/factory.py")
+    factory = importlib.util.module_from_spec(factory_spec)
+    factory_spec.loader.exec_module(factory)
+    req = request_copy(tmp_path)
+    data = json.loads(req.read_text(encoding="utf-8"))
+    data["open_questions"] = ["Which source collections are authorized?"]
+    req.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+    task_dir = factory.create_task(req, tmp_path)
+    factory.resolve_question(task_dir, "Q001", "Only explicitly approved collections", "requester confirmation")
+    (task_dir / "evidence.md").write_text("Reviewed stage evidence.", encoding="utf-8")
+    for _ in range(3):
+        factory.advance_task(task_dir, "evidence.md")
+    task_id = json.loads((task_dir / "task.json").read_text(encoding="utf-8"))["task_id"]
+    decision = {
+        "schema_version":"1.0","decision_id":"ADR-001","task_id":task_id,
+        "title":"Keep the first version local","context":"External services are not required by the confirmed scope.",
+        "decision":"Use a local-only first iteration.","rationale":"This avoids unapproved external data access.",
+        "alternatives":[{"option_id":"A","description":"Use an external API","pros":[],"cons":["Requires external permissions"]}],
+        "consequences":{"positive":["Smaller permission surface"],"negative":[],"risks":["Some workflows remain manual"]},
+        "status":"proposed","approval":{"status":"pending"},"created_at":"2026-12-20T00:00:00Z"
+    }
+    decisions = tmp_path / "task-decisions.json"
+    decisions.write_text(json.dumps([decision]), encoding="utf-8")
+    out = generator.generate(None, tmp_path / "task-generated", decisions_path=decisions, task_dir=task_dir)
+    record = json.loads((out / "factory/generation-record.json").read_text(encoding="utf-8"))
+    assert record["task_id"] == json.loads((task_dir / "task.json").read_text())["task_id"]
+    assert (out / "factory/task.json").is_file()
+    assert (out / "factory/decision-ledger.json").is_file()
+    assert (out / "factory/architecture-decisions.json").is_file()
+    assert record["proposed_decision_ids"] == ["ADR-001"]
+    generated_skill = (out / "SKILL.md").read_text(encoding="utf-8")
+    assert "Only explicitly approved collections" in generated_skill
+    assert "No unresolved questions." in generated_skill
+
+def test_task_cannot_generate_before_implementation_stage(tmp_path):
+    factory_spec = importlib.util.spec_from_file_location("factory", ROOT / "scripts/factory.py")
+    factory = importlib.util.module_from_spec(factory_spec)
+    factory_spec.loader.exec_module(factory)
+    task_dir = factory.create_task(request_copy(tmp_path), tmp_path)
+    with pytest.raises(ValueError, match="implementation stage"):
+        generator.generate(None, tmp_path / "generated", task_dir=task_dir)
+
+def test_task_request_digest_mismatch_is_rejected(tmp_path):
+    factory_spec = importlib.util.spec_from_file_location("factory", ROOT / "scripts/factory.py")
+    factory = importlib.util.module_from_spec(factory_spec)
+    factory_spec.loader.exec_module(factory)
+    req = request_copy(tmp_path)
+    task_dir = factory.create_task(req, tmp_path)
+    (task_dir / "request.json").write_text("{}", encoding="utf-8")
+    with pytest.raises(ValueError, match="digest"):
+        generator.generate(None, tmp_path / "generated", task_dir=task_dir)
+
+@pytest.mark.parametrize("domain,idea", [
+    ("research", "Research evidence synthesis"),
+    ("education", "Learning support assistant"),
+    ("operations", "Operations knowledge helper"),
+])
+def test_cross_domain_requests_keep_their_declared_domain(tmp_path, domain, idea):
+    req = request_copy(tmp_path, idea=idea, domain=domain)
+    out = generator.generate(req, tmp_path / "generated")
+    scope = (out / "references/requirements-and-scope.md").read_text(encoding="utf-8")
+    record = json.loads((out / "factory/generation-record.json").read_text(encoding="utf-8"))
+    assert f"## Domain\n\n{domain}" in scope
+    assert record["domain"] == domain
+
+def test_request_cannot_promote_host_compatibility_to_tested(tmp_path):
+    req = request_copy(tmp_path)
+    data = json.loads(req.read_text(encoding="utf-8"))
+    data["target_hosts"][0]["status"] = "tested"
+    req.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+    out = generator.generate(req, tmp_path / "generated")
+    manifest = json.loads((out / "skill-manifest.json").read_text(encoding="utf-8"))
+    assert manifest["supported_hosts"][0]["status"] == "declared"
+    assert "Codex: declared" in (out / "SKILL.md").read_text(encoding="utf-8")
+
+def test_non_latin_idea_gets_a_stable_fallback_slug():
+    assert generator.slugify("中文需求说明").startswith("skill-project-")
+
+def test_generation_failure_cleans_staging_directory(tmp_path, monkeypatch):
+    def failed_validation(*args, **kwargs):
+        return generator.subprocess.CompletedProcess(args[0], 1, stdout="injected failure", stderr="")
+    monkeypatch.setattr(generator.subprocess, "run", failed_validation)
+    with pytest.raises(RuntimeError, match="injected failure"):
+        generator.generate(request_copy(tmp_path), tmp_path / "generated")
+    assert not (tmp_path / "generated").exists()
+    assert not list(tmp_path.glob(".*.staging-*"))

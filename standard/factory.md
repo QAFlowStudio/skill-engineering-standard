@@ -34,7 +34,7 @@ The factory may accept an incomplete idea as an intake request. It MUST distingu
 2. **Capability decomposition** — break the outcome into capabilities, contracts, inputs/outputs, dependencies, and failure paths.
 3. **Architecture selection** — choose a minimal architecture; distinguish deterministic operations from model judgment and external actions.
 4. **Asset matching** — search the approved pattern catalog and select only relevant, compatible assets. Record asset IDs, versions, provenance, and adaptations.
-5. **L3 project generation** — create the repository skeleton, entry instructions, references, scripts where justified, schemas/contracts, tests, eval scenarios, CI, documentation, and host packaging configuration.
+5. **Project candidate generation** — create a request-derived, reviewable scaffold with entry instructions, bilingual homepage, manifest, references, supplied ADR records, evaluation starters, structural checks and CI. The initial deterministic implementation is documented in [project generator contract](project-generator-contract.md). This output is a candidate, not an L3 declaration.
 6. **Implementation** — fill business-specific behavior from approved requirements. Reused assets MUST remain generic and MUST NOT silently import assumptions from their source project.
 7. **Verification** — run static checks, unit/contract tests, security checks, packaging checks, and realistic behavior scenarios. Report each result as PASS, FAIL, BLOCKED, or NOT RUN.
 8. **Maturity assessment** — apply the L0–L5 gates using evidence. The factory targets L3 as its default engineering baseline, but may report a lower supported level if required gates fail.
@@ -95,7 +95,7 @@ These are candidate sources, not blanket approvals. Each asset must be reviewed 
 
 ## L3, L4 and L5 quality progression
 
-The factory's default delivery target is **L3 — Engineered** under the single authoritative [L0–L5 maturity rubric](../rubrics/L0-L5-maturity-model.md). A generated candidate must be a complete, independently testable engineering Skill project with contracts, justified tools, tests, CI, security boundaries, host packaging and an evidence-backed project homepage. Generation alone does not establish L3; every mandatory rubric criterion requires evidence.
+The factory's default delivery target is **L3 — Engineered** under the single authoritative [L0–L5 maturity rubric](../rubrics/L0-L5-maturity-model.md). A generated candidate must be a complete, independently testable engineering Skill project with contracts, justified tools, tests, CI, security boundaries, host packaging and an evidence-backed project homepage. Generation alone does not establish L3; every mandatory rubric criterion requires evidence. The current generator declares L0 conservatively and does not yet compose approved production assets or implement domain-specific behavior.
 
 **L4 — Intelligent** requires successful real-Agent validation on declared hosts and versions, using representative scenarios. Evidence must include actual invocations, outputs, context-sensitive workflow decisions, uncertainty handling, failure recovery and regression results; unit tests or CI alone are insufficient.
 

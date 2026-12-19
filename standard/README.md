@@ -12,7 +12,8 @@ This directory contains normative requirements.
 - [Decision ledger contract](decision-ledger-contract.md): facts, assumptions, unknowns, conflicts, proposals and evidence-attributed resolution.
 - [Architecture decision contract](architecture-decision-contract.md): ADR records, explicit approval and incremental clarification interaction.
 - [Host adapter contract](host-adapter-contract.md): canonical Skill packaging and Codex/Claude Code installation and validation boundaries.
-- [Project homepage README contract](project-homepage-readme-contract.md): domain-neutral repository homepage information architecture, rendered-image workflow diagrams, evidence-backed claims and quality review.
+- [Project homepage README contract](project-homepage-readme-contract.md)
+- [Project generator contract](project-generator-contract.md): validated request/task generation, ADR provenance, safe staging and candidate validation.
 - [Software development profile](software-development-profile.md): requirements-to-delivery coverage across frontend, backend, testing, release, deployment and operations.
 - [Reference project audit](reference-project-audit.md): pinned-source, dependency, test and rights findings for the initial nine candidate assets.
 

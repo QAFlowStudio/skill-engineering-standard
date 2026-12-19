@@ -40,11 +40,12 @@ def create_task(request_path,workspace):
  task_id=task_id_for(request); task_dir=Path(workspace).resolve()/"tasks"/task_id
  if task_dir.exists(): raise FileExistsError(f"task already exists: {task_dir}")
  task_dir.mkdir(parents=True)
- (task_dir/"request.json").write_text(json.dumps(request,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+ request_snapshot=json.dumps(request,ensure_ascii=False,indent=2)+"\n"
+ (task_dir/"request.json").write_text(request_snapshot,encoding="utf-8")
  questions=[{"question_id":f"Q{i:03d}","question":q,"status":"open"} for i,q in enumerate(request.get("open_questions",[]),1)]
  ledger={"schema_version":"1.0","open_questions":questions,"decisions":[]}
  write_json(task_dir/"decision-ledger.json",ledger)
- task={"schema_version":"1.0","task_id":task_id,"status":"in_progress","current_stage":"intake","created_at":now(),"updated_at":now(),"request_sha256":hashlib.sha256(request_path.read_bytes()).hexdigest(),"stage_history":[{"stage":"intake","entered_at":now(),"evidence":[]}],"completed_stages":[]}
+ task={"schema_version":"1.0","task_id":task_id,"status":"in_progress","current_stage":"intake","created_at":now(),"updated_at":now(),"request_sha256":hashlib.sha256(request_snapshot.encode("utf-8")).hexdigest(),"stage_history":[{"stage":"intake","entered_at":now(),"evidence":[]}],"completed_stages":[]}
  write_json(task_dir/"task.json",task)
  lines=["# Skill Factory Task", "",f"- Task ID: `{task_id}`","- Status: `{}`".format(task["status"]),"- Current stage: `{}`".format(task["current_stage"]),"", "## Idea", "",request["idea"],"", "## Open questions",""]
  lines += ["- [ ] {question_id}: {question}".format(question_id=q["question_id"],question=q["question"]) for q in questions] or ["- No open questions were supplied."]

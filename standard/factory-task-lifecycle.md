@@ -2,7 +2,7 @@
 
 ## Purpose
 
-The factory treats each requested Skill as a tracked engineering task. The CLI in `scripts/factory.py` provides the first deterministic layer: request validation, task creation, clarification records and evidence-gated stage transitions. Runtime task and decision records are validated against [factory-task.schema.json](../schemas/factory-task.schema.json) and [decision-ledger.schema.json](../schemas/decision-ledger.schema.json); matching examples are in [factory-task.json](../templates/factory-task.json) and [decision-ledger.json](../templates/decision-ledger.json). It does not claim to generate a complete Skill or certify L3 maturity.
+The factory treats each requested Skill as a tracked engineering task. The CLI in `scripts/factory.py` provides the first deterministic layer: request validation, task creation, clarification records and evidence-gated stage transitions. Runtime task and decision records are validated against [factory-task.schema.json](../schemas/factory-task.schema.json) and [decision-ledger.schema.json](../schemas/decision-ledger.schema.json); matching examples are in [factory-task.json](../templates/factory-task.json) and [decision-ledger.json](../templates/decision-ledger.json). It does not itself generate a complete Skill or certify L3 maturity. The separate [project generator](project-generator-contract.md) consumes a validated request or an eligible factory task plus optional ADR records to create an initial candidate scaffold.
 
 ## Initial task workflow
 
@@ -48,6 +48,14 @@ python scripts/factory.py complete-task --task-dir ./tasks/<task-id> --evidence 
 - A task can be marked completed only from delivery and with a final evidence file.
 - The CLI records stage progression but does not infer that evidence is sufficient, that implementation is correct, or that the generated Skill is L3.
 - Model-assisted requirement analysis and project generation are later pipeline stages; they must consume this task record and preserve its decision/provenance trail.
+
+## Project candidate generation
+
+After the task reaches the implementation stage, generate a candidate from the tracked task directory:
+
+    python scripts/generate_skill.py --task-dir ./tasks/<task-id> --output ./generated/example-skill
+
+The generator verifies the immutable request digest, validates task and ledger records, refuses existing output paths, validates the staged candidate before promotion, and preserves task/ledger snapshots. It does not execute generated content or certify L3/L4.
 
 ## Current limitations
 

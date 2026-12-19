@@ -22,7 +22,7 @@
 
 | 能力 | 解决的问题 | 当前提供的工程资产 |
 |---|---|---|
-| **跨领域 Skill 工厂标准** | 如何从想法和资料开始，形成可管理的 Skill 工程任务 | 工厂请求契约、任务生命周期与 CLI |
+| **跨领域 Skill 工厂标准** | 如何从想法和资料开始，形成可管理的 Skill 工程任务 | 工厂请求契约、任务生命周期 CLI 与初版项目生成器 |
 | **可治理的资产复用** | 如何判断资产能否复用、来源是否可信、依赖和授权是否明确 | 资产注册表、Manifest、来源与摘要校验、解析契约 |
 | **清晰的架构边界** | 如何避免把所有逻辑堆进提示词或单一脚本 | 生命周期、架构、资产接口和宿主适配契约 |
 | **自适应决策与过程留痕** | 如何区分事实、假设、未知和冲突，并按风险选择处理深度 | 决策台账与自适应路由 PoC |
@@ -37,11 +37,11 @@
   <img src="assets/skill-factory-workflow.svg" width="85%" alt="Skill 工程工厂从需求输入、决策路由、资产审查、工程生成到 Agent 评测和持续改进的完整流程图">
 </p>
 
-**当前实现边界：** 仓库已提供工厂任务 CLI、资产解析初版、决策台账与路由 PoC、Schema 和校验测试。完整的端到端 Skill 项目生成器、宿主安装适配以及 Codex / Claude Code 的 L4 真实行为证据仍在建设中。流程图描述目标标准流程，不代表所有环节都已自动化。
+**当前实现边界：** 仓库已提供工厂任务 CLI、资产解析初版、决策台账与路由 PoC、Schema 和校验测试。初版确定性项目生成器已可根据经过校验的需求和可选 ADR 生成受控的工程候选骨架。模型辅助领域实现、已批准资产组合、宿主安装适配以及 Codex / Claude Code 的 L4 真实行为证据仍在建设中。流程图描述目标标准流程，不代表所有环节都已自动化。
 
 ## 典型使用场景
 
-- **从零规划 Skill：** 输入目标、使用者、业务范围和约束，形成结构化工厂请求与可跟踪任务。
+- **规划并生成 Skill：** 输入目标、使用者、业务范围和约束，形成结构化工厂请求与可跟踪任务，并生成供审查的双语工程候选项目。
 - **评估已有 Skill：** 对照生命周期、架构、资产和成熟度契约检查工程完整性，识别证据缺口。
 - **复用已有工程资产：** 检查资产来源、版本、文件摘要、依赖、宿主兼容性和许可状态；未经批准的候选资产不能直接进入生产复用。
 - **验证复杂决策：** 使用事实/假设/未知/冲突台账和风险路由 PoC，验证是否正确澄清、升级或阻断。
@@ -87,6 +87,7 @@
 |---|---|
 | 了解标准总体设计 | [生命周期规范](standard/lifecycle.md) · [架构规范](standard/architecture.md) |
 | 创建和跟踪 Skill 工程任务 | [工厂规范](standard/factory.md) · [任务生命周期](standard/factory-task-lifecycle.md) · [工厂请求模板](templates/factory-request.json) |
+| 生成 Skill 工程候选项目 | [项目生成器契约](standard/project-generator-contract.md) · `python scripts/generate_skill.py --request templates/factory-request.json --output ./generated/example-skill` |
 | 开始执行基础检查 | `python -m pip install -r requirements-dev.txt`<br>`python scripts/validate_schemas.py`<br>`python -m pytest -q` |
 | 了解资产复用和授权边界 | [资产接口契约](standard/asset-contract.md) · [资产解析契约](standard/asset-resolution-contract.md) · [资产注册表](assets/registry.json) |
 | 规划软件开发类 Skill | [软件开发全生命周期 Profile](standard/software-development-profile.md) |

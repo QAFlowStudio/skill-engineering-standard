@@ -12,37 +12,63 @@
     {
       "id": "domain-neutral-factory",
       "claim": "工厂适用于所有专业领域，并优先建设软件开发能力配置。",
-      "evidence": ["standard/factory.md", "standard/software-development-profile.md"]
+      "evidence": [
+        "standard/factory.md",
+        "standard/software-development-profile.md"
+      ]
     },
     {
       "id": "maturity-model",
       "claim": "仓库定义了逐级累积的 L0-L5 成熟度等级和证据门禁。",
-      "evidence": ["rubrics/L0-L5-maturity-model.md", "standard/evaluation.md"]
+      "evidence": [
+        "rubrics/L0-L5-maturity-model.md",
+        "standard/evaluation.md"
+      ]
     },
     {
       "id": "factory-cli",
-      "claim": "仓库当前提供任务编排 CLI 能力，而非完整项目生成器。",
-      "evidence": ["scripts/factory.py", "standard/factory-task-lifecycle.md"]
+      "claim": "仓库当前提供任务编排 CLI 和初版确定性项目候选生成器，而非自主领域实现能力。",
+      "evidence": [
+        "scripts/factory.py",
+        "scripts/generate_skill.py",
+        "standard/factory-task-lifecycle.md",
+        "standard/project-generator-contract.md"
+      ]
     },
     {
       "id": "asset-registry",
       "claim": "资产注册表是初始候选清单，不是已批准资产目录。",
-      "evidence": ["assets/registry.json", "assets/README.md"]
+      "evidence": [
+        "assets/registry.json",
+        "assets/README.md"
+      ]
     },
     {
       "id": "validation",
       "claim": "仓库提供 Schema、README 和自动化测试校验。",
-      "evidence": ["scripts/validate_schemas.py", "scripts/validate_readme.py", "tests/test_schemas.py", ".github/workflows/validate.yml"]
+      "evidence": [
+        "scripts/validate_schemas.py",
+        "scripts/validate_readme.py",
+        "tests/test_schemas.py",
+        ".github/workflows/validate.yml"
+      ]
     },
     {
       "id": "agent-evaluation-boundary",
       "claim": "L4 需要真实 Agent 行为证据，当前场景尚未构成 L4 认证。",
-      "evidence": ["standard/l4-evidence-contract.md", "evals/scenarios/cross-domain-routing-decision-ledger-v1.md"]
+      "evidence": [
+        "standard/l4-evidence-contract.md",
+        "evals/scenarios/cross-domain-routing-decision-ledger-v1.md"
+      ]
     },
     {
       "id": "workflow-diagram",
       "claim": "README 工作流程使用仓库内独立 SVG 图片，并通过自动化检查 XML 与安全边界。",
-      "evidence": ["assets/skill-factory-workflow.svg", "scripts/validate_readme.py", "standard/project-homepage-readme-contract.md"]
+      "evidence": [
+        "assets/skill-factory-workflow.svg",
+        "scripts/validate_readme.py",
+        "standard/project-homepage-readme-contract.md"
+      ]
     }
   ]
 }

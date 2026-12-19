@@ -14,5 +14,6 @@ For the L4 evidence package, use [the L4 real-Agent evidence contract](../standa
 - [Architecture decision and clarification scenarios v1](scenarios/architecture-decisions-clarification-v1.md): ADR quality, explicit approval, conflict handling, scoped blocking, incremental clarification and targeted regression. Authored; not executed.
 - [Software-development lifecycle scenarios v1](scenarios/software-development-lifecycle-v1.md): end-to-end delivery, lifecycle routing, production approval and failure recovery. Authored; not executed.
 - [Project homepage README scenarios v1](scenarios/project-homepage-readme-v1.md): claim discipline, link/image validation, rendered diagram policy and homepage usability. Authored; not executed.
+- [Skill project generation scenarios v1](scenarios/project-generation-v1.md): request fidelity, task/ADR provenance, cross-domain generation, path safety, failure cleanup and truthful host/maturity claims. Authored; not executed.
 
 Authored scenarios are evaluation specifications, not evidence. Real-host runs and reviewed evidence are required for L4.

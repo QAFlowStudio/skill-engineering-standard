@@ -22,7 +22,7 @@ The standard is not limited to software development. Software development is the
 
 | Capability | Problem addressed | Engineering assets available |
 |---|---|---|
-| **Cross-domain Skill Factory standard** | How to turn an idea and source materials into a trackable Skill engineering task | Factory request contract, task lifecycle and CLI |
+| **Cross-domain Skill Factory standard** | How to turn an idea and source materials into a trackable Skill engineering task | Factory request contract, task lifecycle CLI and initial project generator |
 | **Governed asset reuse** | How to verify provenance, dependencies, rights and compatibility before reuse | Asset registry, manifests, provenance and digest checks, resolution contract |
 | **Clear architecture boundaries** | How to avoid placing all logic in prompts or a single script | Lifecycle, architecture, asset interface and host adapter contracts |
 | **Adaptive decisions and traceability** | How to distinguish facts, assumptions, unknowns and conflicts, then route work by risk | Decision ledger and adaptive-routing PoCs |
@@ -37,11 +37,11 @@ Identify the input and choose only the steps required by task size, risk and ava
   <img src="assets/skill-factory-workflow.svg" width="85%" alt="Skill Factory workflow from intake and routing through asset review, project generation, Agent evaluation and continuous improvement">
 </p>
 
-**Implementation boundary:** The repository currently provides a factory task CLI, an initial asset resolver, decision-ledger and routing PoCs, schemas and validator tests. A complete end-to-end Skill project generator, host installation adapters, and L4 behavioral evidence from real Codex / Claude Code sessions remain in progress. The image describes the target standard workflow; it does not imply every stage is automated today.
+**Implementation boundary:** The repository currently provides a factory task CLI, an initial asset resolver, decision-ledger and routing PoCs, schemas and validator tests. An initial deterministic project generator now creates a bounded candidate scaffold from a validated request and optional ADR records. Model-assisted domain implementation, approved-asset composition, host installation adapters, and L4 behavioral evidence from real Codex / Claude Code sessions remain in progress. The image describes the target standard workflow; it does not imply every stage is automated today.
 
 ## Typical use cases
 
-- **Plan a Skill from scratch:** Capture the goal, users, domain scope and constraints in a structured factory request and track the resulting engineering task.
+- **Plan and scaffold a Skill:** Capture the goal, users, domain scope and constraints in a structured factory request, track the engineering task, and generate an initial bilingual project candidate for review.
 - **Assess an existing Skill:** Review engineering completeness against lifecycle, architecture, asset and maturity contracts; identify evidence gaps.
 - **Reuse existing engineering assets:** Check provenance, version, file digest, dependencies, host compatibility and license status. Unapproved candidates must not be reused in production.
 - **Validate complex decisions:** Use the fact/assumption/unknown/conflict ledger and risk-routing PoCs to test clarification, escalation and blocking behavior.
@@ -87,6 +87,7 @@ Choose a starting point by task. Quick-start commands are included here so the h
 |---|---|
 | Understand the overall standard | [Lifecycle](standard/lifecycle.md) · [Architecture](standard/architecture.md) |
 | Create and track a Skill engineering task | [Factory standard](standard/factory.md) · [Task lifecycle](standard/factory-task-lifecycle.md) · [Factory request template](templates/factory-request.json) |
+| Generate a Skill project candidate | [Project generator contract](standard/project-generator-contract.md) · `python scripts/generate_skill.py --request templates/factory-request.json --output ./generated/example-skill` |
 | Run the baseline checks | `python -m pip install -r requirements-dev.txt`<br>`python scripts/validate_schemas.py`<br>`python -m pytest -q` |
 | Understand asset reuse and rights | [Asset interface contract](standard/asset-contract.md) · [Asset resolution contract](standard/asset-resolution-contract.md) · [Asset registry](assets/registry.json) |
 | Plan a software-development Skill | [Software development lifecycle profile](standard/software-development-profile.md) |

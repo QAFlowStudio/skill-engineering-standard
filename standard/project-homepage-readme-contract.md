@@ -127,8 +127,8 @@ Claims about reliability, accuracy, autonomy, security, supported hosts, product
 Run the validator independently for every published language:
 
 ```bash
-python scripts/validate_readme.py --root . --readme README.md --evidence templates/readme-evidence.zh-CN.json
-python scripts/validate_readme.py --root . --readme README.en.md --evidence templates/readme-evidence.en.json
+python scripts/validate_readme.py --root . --readme README.md --evidence templates/readme-evidence.en.json
+python scripts/validate_readme.py --root . --readme README.zh-CN.md --evidence templates/readme-evidence.zh-CN.json
 ```
 
 The validator checks local file/image references, SVG safety and XML well-formedness, Mermaid prohibition, Markdown heading anchors, configured required sections, and evidence-path existence. Evidence-path existence is not semantic proof: a reviewer must still verify that each source supports its claim. The GitHub-rendered page must also receive a separate visual review.
