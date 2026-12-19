@@ -37,6 +37,10 @@ Maturity is determined by demonstrated capability and evidence—not by director
 
 8. Evaluate actual agent behavior using versioned scenarios. Record host, model, skill commit, scenario set, raw output and evidence using [the evaluation result template](templates/evaluation-result.json).
 
+## Implementation roadmap
+
+Track factory delivery by [the sequenced implementation backlog](plans/implementation-roadmap.md). The task CLI creates execution records; the roadmap tracks repository-level milestones.
+
 ## Maturity levels
 
 | Level | Meaning |
@@ -60,6 +64,7 @@ Levels are cumulative. Mandatory gates apply before any scoring or qualitative s
 | `templates/` | Factory request, project skeleton, asset/skill manifests, evaluation and review templates |
 | `assets/` | Reference inventory and reusable engineering asset registry |
 | `evals/` | Scenario evaluation guidance |
+| `plans/` | Sequenced Skill Factory implementation backlog |
 | `scripts/` | Deterministic validation and factory task tools |
 | `tests/` | Tests for the standard and validators |
 
