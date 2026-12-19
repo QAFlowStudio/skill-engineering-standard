@@ -1,0 +1,122 @@
+{
+  "schema_version": "1.0",
+  "asset_id": "execution.recovery-policy",
+  "name": "Bounded recovery and retry pattern",
+  "version": "0.1.0",
+  "status": "rights_review_required",
+  "purpose": "Classify failures and select bounded retry, reconciliation, degradation, escalation or stop behavior.",
+  "non_goals": [
+    "Do not embed domain-specific business rules from the reference project.",
+    "Do not treat source repository tests as independent validation of a new implementation."
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "failure_class",
+        "type": "enum",
+        "required": true
+      },
+      {
+        "name": "attempt_history",
+        "type": "array",
+        "required": true
+      },
+      {
+        "name": "idempotency_key",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "reconciliation_state",
+        "type": "object",
+        "required": false
+      }
+    ],
+    "outputs": [
+      {
+        "name": "recovery_decision",
+        "type": "enum"
+      },
+      {
+        "name": "retry_budget",
+        "type": "integer"
+      },
+      {
+        "name": "decision_rationale",
+        "type": "string"
+      }
+    ],
+    "failure_modes": [
+      {
+        "code": "RETRY_BUDGET_EXHAUSTED",
+        "behavior": "block",
+        "description": "Fail explicitly; never fabricate a successful result."
+      },
+      {
+        "code": "UNKNOWN_SIDE_EFFECT",
+        "behavior": "escalate",
+        "description": "Fail explicitly; never fabricate a successful result."
+      },
+      {
+        "code": "UNSAFE_RETRY",
+        "behavior": "block",
+        "description": "Fail explicitly; never fabricate a successful result."
+      }
+    ]
+  },
+  "dependencies": [
+    {
+      "name": "Python",
+      "version_constraint": ">=3.10",
+      "kind": "runtime",
+      "optional": false
+    }
+  ],
+  "host_compatibility": [
+    {
+      "host": "Codex CLI",
+      "status": "target",
+      "notes": "Not yet installed or invoked."
+    },
+    {
+      "host": "Claude Code CLI",
+      "status": "target",
+      "notes": "Not yet installed or invoked."
+    }
+  ],
+  "provenance": {
+    "source_type": "reference_pattern",
+    "sources": [
+      {
+        "repository": "QAFlowStudio/testcase-executor-assistant",
+        "commit": "4437e77f34eedde3d08d1aa32a55b2ea85d0cf26",
+        "path": "scripts/reliability.py"
+      },
+      {
+        "repository": "QAFlowStudio/testcase-executor-assistant",
+        "commit": "4437e77f34eedde3d08d1aa32a55b2ea85d0cf26",
+        "path": "scripts/intelligent_decision_layers/recovery.py"
+      },
+      {
+        "repository": "QAFlowStudio/testcase-executor-assistant",
+        "commit": "4437e77f34eedde3d08d1aa32a55b2ea85d0cf26",
+        "path": "references/intelligent-decision.md"
+      }
+    ],
+    "license_review": "missing",
+    "attribution": "Reference inventory only. No source implementation copied into this asset.",
+    "authorization_record": "Not granted/recorded; direct source reuse remains blocked."
+  },
+  "verification": {
+    "test_status": "not_run",
+    "tests": [
+      "scripts/test_reliability.py",
+      "scripts/test_intelligent_decision_layers.py"
+    ],
+    "limitations": [
+      "Listed tests belong to the source repository and have not been run as independent asset tests.",
+      "Candidate interface is an initial abstraction and requires review before implementation."
+    ]
+  },
+  "owner": "unassigned"
+}
