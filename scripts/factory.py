@@ -37,8 +37,8 @@ def create_task(request_path,workspace):
  write_json(task_dir/"decision-ledger.json",ledger)
  task={"schema_version":"1.0","task_id":task_id,"status":"in_progress","current_stage":"intake","created_at":now(),"updated_at":now(),"request_sha256":hashlib.sha256(request_path.read_bytes()).hexdigest(),"stage_history":[{"stage":"intake","entered_at":now(),"evidence":[]}],"completed_stages":[]}
  write_json(task_dir/"task.json",task)
- lines=["# Skill Factory Task", "",f"- Task ID: `{task_id}`",f"- Status: `{task["status"]}`",f"- Current stage: `{task["current_stage"]}`","", "## Idea", "",request["idea"],"", "## Open questions",""]
- lines += [f"- [ ] {q["question_id"]}: {q["question"]}" for q in questions] or ["- No open questions were supplied."]
+ lines=["# Skill Factory Task", "",f"- Task ID: `{task_id}`","- Status: `{}`".format(task["status"]),"- Current stage: `{}`".format(task["current_stage"]),"", "## Idea", "",request["idea"],"", "## Open questions",""]
+ lines += ["- [ ] {question_id}: {question}".format(question_id=q["question_id"],question=q["question"]) for q in questions] or ["- No open questions were supplied."]
  lines += ["","## Production stages",""]+[f"- [ ] {stage}" for stage in STAGES]
  lines += ["","This task record tracks progress; stage completion requires evidence and does not by itself certify quality or maturity.",""]
  (task_dir/"TASK.md").write_text("\n".join(lines),encoding="utf-8")
@@ -85,9 +85,9 @@ def main(argv=None):
   if args.command=="create-task":
    task_dir=create_task(args.request,args.workspace); print(task_dir); return 0
   if args.command=="resolve-question":
-   item=resolve_question(args.task_dir,args.question_id,args.answer,args.source); print(f"RESOLVED: {item["question_id"]}"); return 0
+   item=resolve_question(args.task_dir,args.question_id,args.answer,args.source); print("RESOLVED: {}".format(item["question_id"])); return 0
   if args.command=="advance-task":
-   task=advance_task(args.task_dir,args.evidence); print(f"STAGE: {task["current_stage"]}"); return 0
+   task=advance_task(args.task_dir,args.evidence); print("STAGE: {}".format(task["current_stage"])); return 0
  except (OSError,ValueError,KeyError,json.JSONDecodeError) as exc:
   print(str(exc),file=sys.stderr); return 2
  return 0
