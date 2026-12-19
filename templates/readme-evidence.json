@@ -1,9 +1,9 @@
 {
   "required_sections": [
-    "What this standard covers | 本标准涵盖的内容",
-    "Quick start | 快速开始",
-    "Maturity levels | 成熟度等级",
-    "Development status and governance | 开发状态与治理"
+    "What this standard covers",
+    "Quick start",
+    "Maturity levels",
+    "Development status and governance"
   ],
   "claims": [
     {

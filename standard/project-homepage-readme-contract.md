@@ -40,6 +40,21 @@ The README MUST NOT:
 - include process commentary, self-evaluation or claims of quality unsupported by evidence;
 - use badges, diagrams, tables or screenshots as decoration without explanatory value.
 
+## Language and localization
+
+When a project publishes more than one homepage language, use **separate language-specific files** rather than placing full translations in one mixed-language README.
+
+The repository MUST:
+- keep `README.md` as the default English homepage when English is a supported project language;
+- use an explicit locale suffix for translated homepages, such as `README.zh-CN.md`;
+- place a concise language switch at the top of every localized homepage;
+- make every language switch reciprocal and point to an existing file;
+- keep section intent, capability claims, maturity/status statements, navigation and safety boundaries semantically aligned across languages;
+- validate local links and required sections independently for every published language;
+- review translated content for natural language and meaning, not merely literal word-for-word equivalence.
+
+Do not duplicate the full language content in the default README. If only one language is maintained, do not add empty or placeholder translation links.
+
 ## Recommended information architecture
 
 Select and order sections according to the project. A typical repository homepage may use:
@@ -83,13 +98,23 @@ Every material claim should map to one of:
 
 Claims about reliability, accuracy, autonomy, security, supported hosts, production readiness or maturity require stronger evidence than descriptive capability statements.
 
-The repository includes a deterministic baseline validator. Run it from the repository root with:\n\n\`\`\`bash\npython scripts/validate_readme.py --root . --readme README.md --evidence templates/readme-evidence.json\n\`\`\`\n\nThe validator checks local file/image references, Markdown heading anchors, configured required sections, and evidence-path existence. Evidence-path existence is not semantic proof: a reviewer must still verify that each source supports its claim. The GitHub-rendered page must also receive a separate visual review.\n\nThe validation report should check:
+The repository includes a deterministic baseline validator. Run it for each published language from the repository root:
+
+```bash
+python scripts/validate_readme.py --root . --readme README.md --evidence templates/readme-evidence.json
+python scripts/validate_readme.py --root . --readme README.zh-CN.md --evidence templates/readme-evidence.zh-CN.json
+```
+
+The validator checks local file/image references, Markdown heading anchors, configured required sections, and evidence-path existence. Evidence-path existence is not semantic proof: a reviewer must still verify that each source supports its claim. The GitHub-rendered page must also receive a separate visual review.
+
+The validation report should check:
 - internal links, anchors, images and downloadable examples;
 - consistency of version, license and host claims;
 - consistency with SKILL.md, manifests, changelog and actual implementation;
 - whether badges reflect the correct branch and workflow;
 - whether navigation is concise and points to authoritative sources;
-- whether the rendered homepage is readable on desktop and mobile widths.
+- whether the rendered homepage is readable on desktop and mobile widths;
+- whether each language homepage offers a working reciprocal language switch.
 
 ## Quality review rubric
 
@@ -107,6 +132,7 @@ Assess the README on these dimensions; do not reward length:
 | Navigation | Does the homepage route readers to the right authoritative detail? |
 | Consistency | Does it agree with the actual Skill, version, tests and release state? |
 | Presentation | Is the rendered page scannable, accessible and free of broken media? |
+| Localization | Are translations semantically aligned and language switches reciprocal? |
 
 A README cannot compensate for missing implementation. Passing this contract certifies homepage quality only, not the Skill's overall maturity.
 

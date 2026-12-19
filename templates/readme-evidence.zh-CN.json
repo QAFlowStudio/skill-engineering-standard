@@ -1,0 +1,51 @@
+{
+  "required_sections": [
+    "本标准涵盖的内容",
+    "快速开始",
+    "成熟度等级",
+    "开发状态与治理"
+  ],
+  "claims": [
+    {
+      "id": "domain-neutral-factory",
+      "claim": "工厂适用于所有专业领域，并优先建设软件开发能力配置。",
+      "evidence": [
+        "standard/factory.md",
+        "standard/software-development-profile.md"
+      ]
+    },
+    {
+      "id": "maturity-model",
+      "claim": "仓库定义了逐级累积的 L0-L5 成熟度等级和证据门禁。",
+      "evidence": [
+        "rubrics/L0-L5-maturity-model.md",
+        "standard/evaluation.md"
+      ]
+    },
+    {
+      "id": "factory-cli",
+      "claim": "仓库当前提供任务编排 CLI 能力。",
+      "evidence": [
+        "scripts/factory.py",
+        "standard/factory-task-lifecycle.md"
+      ]
+    },
+    {
+      "id": "asset-registry",
+      "claim": "资产注册表是初始候选清单，不是已批准资产目录。",
+      "evidence": [
+        "assets/registry.json",
+        "assets/README.md"
+      ]
+    },
+    {
+      "id": "validation",
+      "claim": "仓库提供 Schema 和校验器检查。",
+      "evidence": [
+        "scripts/validate_schemas.py",
+        "tests/test_schemas.py",
+        ".github/workflows/validate.yml"
+      ]
+    }
+  ]
+}
