@@ -1,0 +1,141 @@
+{
+  "schema_version": "1.0",
+  "asset_id": "documentation.project-homepage-readme",
+  "name": "Project homepage README design system",
+  "version": "0.1.0",
+  "status": "reference_only",
+  "purpose": "Turn verified project capabilities and operating boundaries into a high-signal repository homepage that explains what the project is, who it serves, what it can do, how it works, how to start, what it delivers, what it cannot do, and where authoritative details live.",
+  "non_goals": [
+    "Do not treat README length or visual decoration as quality.",
+    "Do not invent capabilities, host compatibility, maturity, CI status, license permissions or roadmap commitments.",
+    "Do not duplicate the full SKILL.md, API reference or implementation documentation.",
+    "Do not impose one identical layout on every domain; retain a consistent information architecture while adapting sections to the project."
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "verified_project_manifest",
+        "type": "object",
+        "required": true,
+        "description": "Project purpose, audience, capabilities, workflows, outputs, boundaries, hosts, version, license and evidence."
+      },
+      {
+        "name": "project_evidence",
+        "type": "array",
+        "required": true,
+        "description": "Verified source paths, tests, CI runs, examples, screenshots and release evidence."
+      },
+      {
+        "name": "audience_profiles",
+        "type": "array",
+        "required": false,
+        "description": "Primary readers and their first questions."
+      },
+      {
+        "name": "brand_and_style_constraints",
+        "type": "object",
+        "required": false,
+        "description": "Visual identity, language and repository conventions."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "README.md",
+        "type": "repository_homepage_markdown",
+        "description": "Complete, accurate project homepage."
+      },
+      {
+        "name": "homepage_information_architecture",
+        "type": "object",
+        "description": "Section order, audience intent, evidence source and authoritative detail links."
+      },
+      {
+        "name": "readme_validation_report",
+        "type": "object",
+        "description": "Claims, links, anchors, assets and consistency validation results."
+      }
+    ],
+    "failure_modes": [
+      {
+        "code": "UNVERIFIED_CAPABILITY_CLAIM",
+        "behavior": "block",
+        "description": "Block publication of capabilities without implementation or evaluation evidence."
+      },
+      {
+        "code": "BROKEN_INTERNAL_LINK",
+        "behavior": "block",
+        "description": "Block broken repository-relative links and anchors."
+      },
+      {
+        "code": "README_SOURCE_OF_TRUTH_DUPLICATION",
+        "behavior": "degrade",
+        "description": "Replace duplicated technical detail with links to authoritative project documentation."
+      },
+      {
+        "code": "MISSING_AUDIENCE_OR_QUICKSTART",
+        "behavior": "report",
+        "description": "Report missing reader orientation or first-use guidance."
+      },
+      {
+        "code": "LICENSE_OR_MATURITY_MISREPRESENTATION",
+        "behavior": "block",
+        "description": "Block unsupported license, maturity, support or validation claims."
+      }
+    ]
+  },
+  "dependencies": [],
+  "host_compatibility": [
+    {
+      "host": "GitHub repository homepage",
+      "status": "target",
+      "notes": "Rendered Markdown and relative-link behavior require repository-level validation."
+    },
+    {
+      "host": "Codex CLI",
+      "status": "target",
+      "notes": "README is a repository homepage, not the Skill runtime entrypoint."
+    },
+    {
+      "host": "Claude Code CLI",
+      "status": "target",
+      "notes": "README is a repository homepage, not the Skill runtime entrypoint."
+    }
+  ],
+  "provenance": {
+    "source_type": "reference_pattern",
+    "sources": [
+      {
+        "repository": "QAFlowStudio/testcase-design-assistant",
+        "commit": "d35c696c86e68726bad2662a6021fb1ab2213a03",
+        "path": "README.md"
+      },
+      {
+        "repository": "QAFlowStudio/testcase-executor-assistant",
+        "commit": "4437e77f34eedde3d08d1aa32a55b2ea85d0cf26",
+        "path": "README.md"
+      },
+      {
+        "repository": "QAFlowStudio/doc-edit-assistant",
+        "commit": "093426c9665b9396addaacffa06be842bc0a2b0b",
+        "path": "README.md"
+      }
+    ],
+    "license_review": "unknown",
+    "attribution": "Reference pattern inventory only. No README text or assets are copied. Each source repository has separate rights conditions; obtain rights review before reproducing expressive text, diagrams, logos or other assets.",
+    "authorization_record": "No source-content reuse authorization recorded. Extracted only high-level homepage design observations."
+  },
+  "verification": {
+    "test_status": "not_run",
+    "tests": [
+      "Future: README claims-to-evidence checker",
+      "Future: relative-link and anchor checker",
+      "Future: section completeness and duplicated-content review",
+      "Future: rendered GitHub README visual review"
+    ],
+    "limitations": [
+      "Pattern derived from three reference README files; no generated README has yet passed the independent validation suite.",
+      "No rights review has been completed for reproducing source wording, diagrams, branding or media."
+    ]
+  },
+  "owner": "unassigned"
+}
