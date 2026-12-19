@@ -50,7 +50,7 @@ def test_resolved_question_requires_answer_and_source():
 def test_all_asset_manifests_match_the_shared_contract():
  schema=load("schemas/asset-manifest.schema.json")
  manifests=sorted((ROOT/"assets/manifests").glob("*.json"))
- assert len(manifests)==8
+ assert len(manifests)==9
  for path in manifests:
   Draft202012Validator(schema,format_checker=FormatChecker()).validate(json.loads(path.read_text(encoding="utf-8")))
 
