@@ -36,5 +36,7 @@
   "acceptance_criteria": [
     "Observable, testable condition"
   ],
-  "maintenance_owner": "TBD"
+  "maintenance_owner": "TBD",
+  "domain": "software development",
+  "priority_profile": "software-development-lifecycle"
 }
