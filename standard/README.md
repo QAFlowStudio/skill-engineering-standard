@@ -10,7 +10,7 @@ This directory contains normative requirements.
 - [Asset contract](asset-contract.md): reusable asset interface, dependencies, versioning, provenance, rights and promotion gates.
 - [Factory task lifecycle](factory-task-lifecycle.md): task creation, clarification ledger, evidence-gated stage transitions and current CLI limits.
 - [Host adapter contract](host-adapter-contract.md): canonical Skill packaging and Codex/Claude Code installation and validation boundaries.
-- [Project homepage README contract](project-homepage-readme-contract.md): domain-neutral repository homepage information architecture, evidence-backed claims and quality review.
+- [Project homepage README contract](project-homepage-readme-contract.md): domain-neutral repository homepage information architecture, evidence-backed claims and quality review. The deterministic baseline validator is in `scripts/validate_readme.py`.
 - [Software development profile](software-development-profile.md): requirements-to-delivery coverage across frontend, backend, testing, release, deployment and operations.
 - [Reference project audit](reference-project-audit.md): pinned-source, dependency, test and rights findings for the initial nine candidate assets.
 
