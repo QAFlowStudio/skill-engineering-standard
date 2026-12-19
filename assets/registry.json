@@ -627,6 +627,76 @@
         "Independently authored; uses jsonschema for contract validation and Python standard-library modules for in-memory operations.",
         "No Codex or Claude Code Agent behavior or installation validation has been performed."
       ]
+    },
+    {
+      "asset_id": "workflow.domain-neutral-adaptive-routing",
+      "name": "Domain-neutral adaptive workflow router",
+      "version": "0.1.0",
+      "status": "independently_reimplemented",
+      "purpose": "Select the smallest sufficient workflow depth from explicit complexity, risk, uncertainty, critical-gap and side-effect signals.",
+      "source": {
+        "repository": "QAFlowStudio/skill-engineering-standard",
+        "commit": "4cbe911448adc20262267c28ddf9697d72b0ceca",
+        "paths": [
+          "scripts/adaptive_router.py",
+          "schemas/routing-request.schema.json",
+          "schemas/routing-decision.schema.json",
+          "standard/adaptive-routing-contract.md"
+        ]
+      },
+      "reuse_gate": {
+        "license_review": "not_applicable",
+        "source_code_reuse": "no reference source code copied",
+        "independent_reimplementation": "independently authored deterministic rules from a clean-room contract",
+        "status": "implementation_tests_passed_host_validation_pending"
+      },
+      "candidate_contract": {
+        "inputs": [
+          "task_id",
+          "complexity",
+          "risk",
+          "uncertainty",
+          "critical_gaps",
+          "external_side_effects"
+        ],
+        "outputs": [
+          "route",
+          "status",
+          "approval_required",
+          "required_controls",
+          "reason_codes"
+        ],
+        "failure_modes": [
+          "invalid_signals_rejected",
+          "critical_gaps_block",
+          "high_risk_cannot_be_downgraded",
+          "side_effects_require_human_approval",
+          "route_output_contract_violation_blocks"
+        ]
+      },
+      "dependencies": [
+        "Python 3.12+",
+        "jsonschema>=4.21,<5"
+      ],
+      "hosts": [
+        "Codex",
+        "Claude Code"
+      ],
+      "verification": {
+        "status": "passed",
+        "tests": [
+          "tests/test_adaptive_router.py",
+          "GitHub Actions run 50518553728: success"
+        ]
+      },
+      "manifest": "manifests/workflow.domain-neutral-adaptive-routing.json",
+      "source_tests": [
+        "tests/test_adaptive_router.py"
+      ],
+      "dependency_findings": [
+        "Independently authored; deterministic routing uses JSON Schema validation and fixed rule precedence.",
+        "No Agent behavior or Codex/Claude Code host compatibility has been tested."
+      ]
     }
   ]
 }
