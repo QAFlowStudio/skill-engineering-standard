@@ -56,7 +56,10 @@ def read_frontmatter(entry: Path):
     if not content.startswith("---\n") or "\n---" not in content[4:]:
         raise ValueError("SKILL.md must start with closed YAML frontmatter")
     front=content[4:].split("\n---",1)[0]
-    data=yaml.safe_load(front)
+    try:
+        data=yaml.safe_load(front)
+    except yaml.YAMLError as exc:
+        raise ValueError(f"invalid SKILL.md YAML frontmatter: {exc}")
     if not isinstance(data,dict):
         raise ValueError("SKILL.md frontmatter must be a YAML mapping")
     for field in ("name","description"):
@@ -96,7 +99,10 @@ def validate_codex_metadata(source: Path):
     path=source/"agents/openai.yaml"
     if not path.exists():
         return
-    data=yaml.safe_load(path.read_text(encoding="utf-8"))
+    try:
+        data=yaml.safe_load(path.read_text(encoding="utf-8"))
+    except yaml.YAMLError as exc:
+        raise ValueError(f"invalid agents/openai.yaml: {exc}")
     if not isinstance(data,dict) or not isinstance(data.get("interface"),dict):
         raise ValueError("agents/openai.yaml requires an interface mapping")
     interface=data["interface"]

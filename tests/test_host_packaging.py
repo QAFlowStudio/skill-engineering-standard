@@ -1,6 +1,6 @@
 import json, importlib.util, subprocess, sys
 from pathlib import Path
-import pytest
+import pytest, yaml
 
 ROOT=Path(__file__).resolve().parents[1]
 gen_spec=importlib.util.spec_from_file_location("generate_skill",ROOT/"scripts/generate_skill.py")
@@ -124,9 +124,9 @@ def test_windows_style_skill_path_traversal_is_rejected_on_posix(tmp_path):
 
 def test_windows_style_codex_icon_path_traversal_is_rejected(tmp_path):
     source=make_source(tmp_path)
-    (source/"agents/openai.yaml").write_text(
-        "interface:\\n  display_name: Demo\\n  short_description: Demo skill\\n  icon_small: ..\\\\..\\\\secret.png\\n",
-        encoding="utf-8")
+    (source/"agents/openai.yaml").write_text(yaml.safe_dump({
+        "interface":{"display_name":"Demo","short_description":"Demo skill","icon_small":r"..\\..\\secret.png"}
+    },sort_keys=False),encoding="utf-8")
     with pytest.raises(ValueError,match="safe relative path"):
         adapter.package(source,"codex-cli",tmp_path/"out")
 
