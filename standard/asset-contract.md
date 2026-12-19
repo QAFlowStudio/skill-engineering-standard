@@ -54,7 +54,7 @@ An asset MUST NOT hide required behavior in undocumented ambient context. Inputs
 
 ## 6. Provenance and rights gate
 
-- Every source-derived asset MUST record source repository, immutable commit, file paths and license review.
+- Every source-derived asset MUST record source repository, immutable commit, file paths and license review. Every source file included in an approved asset MUST also record a SHA-256 `file_sha` bound to that exact repository, commit and path; the resolver recomputes and verifies it.
 - A missing or ambiguous license is a blocking rights-review state, not permission to copy.
 - A restrictive license MUST be honored; do not copy code, prompts, templates, tests or other protected expression into the shared catalog without explicit authorization.
 - A clean-room reimplementation requires a separately authored specification, no source-code copying, independent review, and legal/provenance approval before promotion.

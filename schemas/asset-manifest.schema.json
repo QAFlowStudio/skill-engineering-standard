@@ -387,6 +387,14 @@
                   "approved",
                   "not_applicable"
                 ]
+              },
+              "sources": {
+                "minItems": 1,
+                "items": {
+                  "required": [
+                    "file_sha"
+                  ]
+                }
               }
             }
           }

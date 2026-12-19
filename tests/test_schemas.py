@@ -34,7 +34,10 @@ def test_approved_asset_requires_rights_tests_and_host_evidence():
  example["status"]="approved"
  example["verification"]["test_status"]="passed"
  example["host_compatibility"][0]["status"]="tested"
+ example["provenance"]["sources"]=[{"repository":"local","commit":"abcdef01234567","path":"scripts/example.py","file_sha":"a"*64}]
  assert not list(Draft202012Validator(schema).iter_errors(example))
+ example["provenance"]["sources"][0].pop("file_sha")
+ assert list(Draft202012Validator(schema).iter_errors(example))
  example["provenance"]["license_review"]="restricted"
  assert list(Draft202012Validator(schema).iter_errors(example))
 def test_factory_task_template_valid():
