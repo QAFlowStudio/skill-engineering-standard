@@ -19,8 +19,10 @@ def test_create_task_rejects_invalid_request(tmp_path):
  with pytest.raises(ValueError): create_task(path,tmp_path/"workspace")
 def test_open_questions_block_architecture_transition(tmp_path):
  task_dir=create_task(request_copy(tmp_path,["Confirm data owner"]),tmp_path/"workspace")
- (task_dir/"evidence.md").write_text("Intake evidence")
- with pytest.raises(ValueError,match="questions remain open"): advance_task(task_dir,"evidence.md")
+ (task_dir/"intake.md").write_text("Intake evidence")
+ advance_task(task_dir,"intake.md")
+ (task_dir/"clarification.md").write_text("Clarification review")
+ with pytest.raises(ValueError,match="questions remain open"): advance_task(task_dir,"clarification.md")
 def test_resolved_questions_allow_progress_with_local_evidence(tmp_path):
  task_dir=create_task(request_copy(tmp_path,["Confirm data owner"]),tmp_path/"workspace")
  resolve_question(task_dir,"Q001","The product owner is the data owner.","user_feedback")
@@ -30,4 +32,4 @@ def test_resolved_questions_allow_progress_with_local_evidence(tmp_path):
 def test_evidence_cannot_escape_task_directory(tmp_path):
  task_dir=create_task(request_copy(tmp_path),tmp_path/"workspace")
  outside=tmp_path/"outside.md"; outside.write_text("evidence")
- with pytest.raises(ValueError,match="relative to the task directory"): advance_task(task_dir,"../outside.md")
+ with pytest.raises(ValueError,match="inside the task directory"): advance_task(task_dir,"../outside.md")
