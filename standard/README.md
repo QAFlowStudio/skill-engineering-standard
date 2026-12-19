@@ -8,5 +8,6 @@ This directory contains normative requirements.
 - [Governance](governance.md): versioning, compatibility, exceptions, and deprecation.
 - [Skill Factory](factory.md): idea-to-project pipeline, L3 baseline, asset reuse, and L4/L5 progression.
 - [Asset contract](asset-contract.md): reusable asset interface, dependencies, versioning, provenance, rights and promotion gates.
+- [Factory task lifecycle](factory-task-lifecycle.md): task creation, clarification ledger, evidence-gated stage transitions and current CLI limits.
 
 Normative requirements use MUST/MUST NOT/SHOULD/SHOULD NOT/MAY. Examples are informative unless explicitly marked normative.
