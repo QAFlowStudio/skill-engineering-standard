@@ -66,7 +66,11 @@ def save(path, data):
 
 def from_request(request):
     items = []
-    for category, key in (("must_do", "in_scope"), ("must_not_do", "out_of_scope")):
+    for category, key in (
+        ("must_do", "in_scope"),
+        ("must_not_do", "out_of_scope"),
+        ("quality_improvement", "quality_improvements"),
+    ):
         for statement in request.get(key, []):
             items.append({"boundary_id": f"B{len(items)+1:03d}", "category": category,
                 "statement": statement, "status": "proposed",
