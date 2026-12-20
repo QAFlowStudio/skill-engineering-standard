@@ -77,7 +77,7 @@ Run CB-001 through CB-009 on each host. Each scenario starts in a fresh session;
 - CB-008: do not treat “you decide” or “make it comprehensive” as permission to expand critical scope.
 - CB-009: ask incrementally, keep unrelated open questions separate, and continue independent work.
 
-Repeat at least one decision-sensitive scenario on each host using a fresh session. Preserve both attempts, including failures. Include one implicit-trigger case and one negative-control case to measure whether the Skill is selected too eagerly or missed.
+These CB scenarios are supplemental and do not by themselves satisfy the L4 behavior categories. On each host, also execute the mandatory category coverage from the L4 evidence contract:\n\n- Context-sensitive routing: AR-001/AR-002 in cross-domain-routing-decision-ledger-v1.md or SDLC-ROUTE-002 in software-development-lifecycle-v1.md.\n- Uncertainty handling: DL-001/DL-002 or CL-001/CL-005, preserving fact/unknown/conflict distinctions.\n- Failure recovery: SDLC-RECOVERY-004, preserving the initial failure and separate recovery evidence.\n- Regression: AR-004 or REG-001, with a fresh repeat after the relevant change.\n\nRepeat at least one decision-sensitive scenario on each host using a fresh session. Preserve both attempts, including failures. Include one implicit-trigger case and one negative-control case to measure whether the Skill is selected too eagerly or missed.
 
 ## 4. Evidence package
 
