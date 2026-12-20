@@ -91,7 +91,7 @@ Store one immutable folder per host/scenario/run. Include:
 - Assertion report with PASS/FAIL/BLOCKED/NOT RUN and evidence paths.
 - Reviewer report that inspects invocation, actual Skill use, turn-by-turn decisions, prohibited behavior, persistence, recovery and run variability.
 
-Hash every evidence file and reference it from the L4 evidence manifest. Do not redact or overwrite original raw evidence; create a separately labeled redacted review copy if required. Never include auth tokens, API keys, environment dumps, credential files or unrelated user data.
+For each run, populate the required run_manifest_evidence field in the L4 evidence manifest with the run-manifest.json path and SHA-256 digest. Hash every other evidence file and reference it from the appropriate evidence field. Do not redact or overwrite original raw evidence; create a separately labeled redacted review copy if required. Never include auth tokens, API keys, environment dumps, credential files or unrelated user data.
 
 ## 5. Evaluation and status rules
 
