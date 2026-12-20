@@ -258,3 +258,19 @@ def test_package_manifest_rejects_encoded_and_windows_absolute_paths(tmp_path, u
     data["hosts"][0]["package_manifest_evidence"]["sha256"] = hashlib.sha256(content.encode()).hexdigest()
     errors = module.validate(tmp_path, write_manifest(tmp_path, data))
     assert any("unsafe path" in error for error in errors)
+
+def test_package_manifest_rejects_case_insensitive_path_collisions(tmp_path):
+    data = valid_package(tmp_path)
+    ref = data["hosts"][0]["package_manifest_evidence"]["path"]
+    path = tmp_path / ref
+    package = json.loads(path.read_text(encoding="utf-8"))
+    package["files"].extend([
+        {"path": "README.md", "sha256": "1" * 64},
+        {"path": "readme.md", "sha256": "2" * 64},
+    ])
+    package["files"] = sorted(package["files"], key=lambda item: item["path"])
+    content = json.dumps(package)
+    path.write_text(content, encoding="utf-8")
+    data["hosts"][0]["package_manifest_evidence"]["sha256"] = hashlib.sha256(content.encode()).hexdigest()
+    errors = module.validate(tmp_path, write_manifest(tmp_path, data))
+    assert any("colliding normalized paths" in error for error in errors)
