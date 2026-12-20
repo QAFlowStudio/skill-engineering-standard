@@ -43,7 +43,7 @@ This report records remediation work following the full repository quality revie
 - Asset registry, manifest and source-file reads now reject symlink paths and path escapes.
 - Python dependency scanning now covers nested requirements includes, cycles, escaping includes, symlinked manifests, `setup.cfg`, PEP 621, Poetry and PDM declarations.
 - Added pinned package/version inventory for Poetry, PDM, uv and Pipenv lockfiles, including lockfile hashes and strict-mode failures.
-- The scanner remains static: it does not install dependencies, resolve a target OS/Python environment, verify remote artifact authenticity or perform vulnerability scanning.
+- The scanner remains static: it does not install dependencies, resolve a target OS/Python environment, verify remote artifact authenticity or perform vulnerability scanning. Manual archive review also identified missing ZIP expansion limits in reference parsers and symlink-following risk in a reference report bundler; these are recorded as clean-room implementation controls, not silently treated as cleared.
 
 ### CI and documentation
 
@@ -69,7 +69,7 @@ This report records remediation work following the full repository quality revie
 | L3 formal acceptance | End-to-end task → boundary → ADR → generation → package → validation across multiple real domains; formal evidence review | In progress |
 | L4 Codex | Real CLI discovery, invocation, permissions, multi-turn decision/routing/recovery/regression runs with raw evidence | NOT RUN |
 | L4 Claude Code | Same real-host evidence requirements as Codex | NOT RUN |
-| Reference project security | Manual review of all static risk-call findings, archive/path handling, unsafe deserialization, subprocess and network sites | Partial review only |
+| Reference project security | Manual review of all static risk-call findings, including archive resource-exhaustion limits, symlink-safe report bundling, path handling, unsafe deserialization, subprocess and network sites | Partial review only |
 | Supply-chain assurance | Vulnerability scanning, environment-specific lock resolution, artifact provenance and license/legal review | Not complete |
 | L5 | Scheduled evaluations, production monitoring, incident ownership, regression feedback and measurable improvement loop | Not implemented |
 | UI acceptance | Actual GitHub desktop/mobile rendered review and host UI behavior | Not verified |
