@@ -410,7 +410,7 @@ def validate(root: Path) -> list[str]:
                     errors.append("SKILL.md frontmatter requires name and description")
             except yaml.YAMLError as exc:
                 errors.append(f"invalid SKILL.md YAML: {exc}")
-    required = ["README.md","README.zh-CN.md","references/requirements-and-scope.md","references/capability-boundaries.md","references/capability-boundary-interaction.md","docs/architecture-decisions.md","docs/capability-boundary-interaction.md","devtools/capability_boundaries.py","scripts/capability_boundaries.py","schemas/capability-boundary.schema.json","evals/scenarios/capability-boundary-interaction-v1.md","evals/scenarios/README.md","assets/workflow.svg","CHANGELOG.md"]
+    required = ["README.md","README.zh-CN.md","references/requirements-and-scope.md","references/capability-boundaries.md","references/capability-boundary-interaction.md","docs/architecture-decisions.md","docs/capability-boundary-interaction.md","devtools/capability_boundaries.py","scripts/capability_boundaries.py","schemas/capability-boundary.schema.json","evals/scenarios/capability-boundary-interaction-v1.md","evals/scenarios/README.md","assets/workflow.svg","requirements.txt","CHANGELOG.md"]
     for item in required:
         if not (root / item).is_file():
             errors.append(f"missing generated artifact: {item}")
