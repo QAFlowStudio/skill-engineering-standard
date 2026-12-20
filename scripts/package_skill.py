@@ -215,7 +215,7 @@ def package(source: Path, host: str, output: Path | None=None, install=False, sc
         inventory_bytes=json.dumps(files,sort_keys=True,separators=(",",":")).encode("utf-8")
         package_digest=hashlib.sha256(inventory_bytes).hexdigest()
         record={
-            "schema_version":"1.0","skill_name":name,"host_surface":host,
+            "schema_version":"1.0","skill_name":name,"skill_version":packaged_manifest["version"],"host_surface":host,
             "package_sha256":package_digest,
             "scope":scope or "package",
             "installation_state":"installed_not_invoked" if install else "package_only",
