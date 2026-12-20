@@ -1,4 +1,4 @@
-import json, importlib.util, subprocess, sys
+import json, importlib.util, subprocess, sys, hashlib
 from pathlib import Path
 import pytest, yaml
 
@@ -54,6 +54,9 @@ def test_codex_package_contains_runtime_files_and_optional_metadata(tmp_path):
     assert not (out/".github").exists()
     assert record["host_surface"]=="codex-cli"
     assert record["installation_state"]=="package_only"
+    expected=hashlib.sha256(json.dumps(record["files"],sort_keys=True,separators=(",",":")).encode("utf-8")).hexdigest()
+    assert record["package_sha256"]==expected
+    assert len(record["package_sha256"])==64
 
 def test_claude_code_package_excludes_codex_only_metadata(tmp_path):
     source=make_source(tmp_path)
