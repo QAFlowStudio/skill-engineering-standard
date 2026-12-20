@@ -82,7 +82,7 @@ def module_index(files: list[Path], root: Path) -> set[str]:
     return names | {name.split(".", 1)[0] for name in names if name}
 
 
-def resolve_import(node: ast.Import | ast.ImportFrom, current_module: str) -> list[tuple[str, int]]:
+def resolve_import(node: ast.Import | ast.ImportFrom, current_module: str, modules: set[str]) -> list[tuple[str, int]]:
     if isinstance(node, ast.Import):
         return [(alias.name, node.lineno) for alias in node.names]
     if node.level:
@@ -99,7 +99,14 @@ def resolve_import(node: ast.Import | ast.ImportFrom, current_module: str) -> li
         base = node.module or ""
     names = [base] if base else []
     if isinstance(node, ast.ImportFrom):
-        names.extend(f"{base}.{alias.name}" if base else alias.name for alias in node.names if alias.name != "*")
+        for alias in node.names:
+            if alias.name == "*":
+                continue
+            candidate = f"{base}.{alias.name}" if base else alias.name
+            # A from-import name is a module edge only when that module exists
+            # in the scanned source tree; otherwise it may be an attribute.
+            if candidate in modules:
+                names.append(candidate)
     return [(name, node.lineno) for name in names if name]
 
 
@@ -134,7 +141,7 @@ def analyze_file(path: Path, root: Path, modules: set[str]) -> dict:
 
     for node in ast.walk(tree):
         if isinstance(node, (ast.Import, ast.ImportFrom)):
-            for name, line in resolve_import(node, record["module"]):
+            for name, line in resolve_import(node, record["module"], modules):
                 record["imports"].append({"name": name, "kind": classify(name, modules), "line": line})
         elif isinstance(node, ast.Call):
             name = dotted_name(node.func)
