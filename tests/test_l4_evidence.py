@@ -28,10 +28,10 @@ def valid_package(root):
             json.dumps(package_files, sort_keys=True, separators=(",", ":")).encode("utf-8")
         ).hexdigest()
         package_record = {
-            "schema_version": "1.0", "skill_name": "demo",
+            "schema_version": "1.0", "skill_name": "demo", "skill_version": "1.0.0",
             "host_surface": "codex-cli" if host == "codex" else "claude-code-cli",
             "scope": "package", "installation_state": "package_only",
-            "source_manifest_sha256": "d" * 64, "package_sha256": package_digest,
+            "source_manifest_sha256": "c" * 64, "package_sha256": package_digest,
             "files": package_files,
         }
         package_manifest_ref = evidence_file(
