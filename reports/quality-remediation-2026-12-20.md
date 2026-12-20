@@ -55,10 +55,10 @@ This report records remediation work following the full repository quality revie
 
 ## Verification snapshot
 
-- Verified GitHub Actions run: [#334](https://github.com/QAFlowStudio/skill-engineering-standard/actions/runs/50580039818).
+- Verified GitHub Actions run: [#348](https://github.com/QAFlowStudio/skill-engineering-standard/actions/runs/50580508540).
 - Both `validate` and `reference-source-audit` jobs passed.
-- Test suite: **204 passed**.
-- Aggregate statement coverage: **84%**, above the enforced 80% minimum.
+- Test suite: **209 passed**.
+- Aggregate statement coverage: **85.21%**, above the enforced 80% minimum.
 - Reference audit: 80 Python source files across the three pinned commits; 0 parse errors, 0 supported dependency/lockfile manifest errors, and machine reports archived as CI artifacts.
 - This is an engineering verification snapshot, not L3/L4/L5 maturity certification.
 
