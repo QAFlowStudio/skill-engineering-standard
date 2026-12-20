@@ -5,6 +5,7 @@
   "scope":"package",
   "installation_state":"package_only",
   "source_manifest_sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "package_sha256":"dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
   "files":[
     {"path":"SKILL.md","sha256":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"},
     {"path":"skill-manifest.json","sha256":"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"}
