@@ -20,7 +20,7 @@ At least one scenario must be repeated on each host to characterize run variabil
 
 ## Evidence integrity
 
-Every run records the exact input, raw output, invocation transcript and decision trace. Failure-recovery runs must retain separate evidence of the initial failure and the recovery. Installation and discovery evidence are recorded per host. Each evidence file is referenced by a repository-relative path and SHA-256 digest.
+Every run records the exact input, raw output, invocation transcript, decision trace and a hashed run-manifest evidence file containing host/model/version, Skill/package identity, session, workspace, timestamps and permission provenance. Failure-recovery runs must retain separate evidence of the initial failure and the recovery. Installation and discovery evidence are recorded per host. Each evidence file is referenced by a repository-relative path and SHA-256 digest.
 
 The validator rejects missing files, path escapes, digest mismatches, missing scenario categories, incomplete host coverage, non-PASS runs/assertions and missing repeat runs. Preserve failed attempts in the evidence archive; do not overwrite them with a later successful attempt.
 
