@@ -27,8 +27,8 @@ def test_classifies_stdlib_local_and_third_party_imports(tmp_path):
 
 
 def test_resolves_bare_imports_from_scripts_directory_as_local(tmp_path):
-    write(tmp_path / "scripts/design_validation.py", "VALUE = 1\\n")
-    write(tmp_path / "scripts/case_contract.py", "import design_validation\\n")
+    write(tmp_path / "scripts/design_validation.py", "VALUE = 1\n")
+    write(tmp_path / "scripts/case_contract.py", "import design_validation\n")
     result = audit_module.audit(tmp_path, "example/repo", "b" * 40)
     record = next(item for item in result["files"] if item["path"] == "scripts/case_contract.py")
     assert {"name": "scripts.design_validation", "kind": "local", "line": 1} in record["imports"]
@@ -88,8 +88,8 @@ def test_skips_symlinked_python_files(tmp_path):
 def test_skips_symlinked_dependency_manifests_without_reading_targets(tmp_path):
     outside_requirements = tmp_path / "outside-requirements.txt"
     outside_pyproject = tmp_path / "outside-pyproject.toml"
-    write(outside_requirements, "requests>=2\\n")
-    write(outside_pyproject, "[project]\\ndependencies = ['dangerous-package']\\n")
+    write(outside_requirements, "requests>=2\n")
+    write(outside_pyproject, "[project]\ndependencies = ['dangerous-package']\n")
     (tmp_path / "requirements-external.txt").symlink_to(outside_requirements)
     (tmp_path / "pyproject.toml").symlink_to(outside_pyproject)
 
