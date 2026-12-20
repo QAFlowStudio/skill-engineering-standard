@@ -35,7 +35,7 @@ def make_source(tmp_path, hosts=None):
     manifest["intended_tasks"]=["Use the package fixture"]
     manifest["supported_hosts"]=hosts or [{"name":"Codex","status":"declared"},{"name":"Claude Code CLI","status":"declared"}]
     (source/"skill-manifest.json").write_text(json.dumps(manifest,indent=2),encoding="utf-8")
-    (source/"requirements.txt").write_text("jsonschema>=4.21,<5\\n",encoding="utf-8")
+    (source/"requirements.txt").write_text("jsonschema==4.26.0\n",encoding="utf-8")
     agents=source/"agents"
     agents.mkdir()
     (agents/"openai.yaml").write_text(
