@@ -159,6 +159,16 @@ def validate(root: Path, evidence_file: Path) -> list[str]:
                     if inventory_digest != host["package_sha256"]:
                         errors.append(f"{host['host']}: package SHA-256 does not match canonical file inventory")
                     package_root = package_relative.parent
+                    package_directory = root / package_root
+                    actual_package_paths = []
+                    for member in package_directory.rglob("*"):
+                        if member.is_symlink():
+                            errors.append(f"{host['host']}: package contains a symlink: {member.relative_to(package_directory).as_posix()}")
+                        elif member.is_file() and member.name != "adapter-manifest.json":
+                            actual_package_paths.append(member.relative_to(package_directory).as_posix())
+                    declared_package_paths = [item["path"] for item in package_record["files"]]
+                    for unlisted in sorted(set(actual_package_paths) - set(declared_package_paths)):
+                        errors.append(f"{host['host']}: package contains an unlisted file: {unlisted}")
                     for entry in package_record["files"]:
                         raw_path = entry["path"]
                         decoded_path = unquote(raw_path)
