@@ -20,6 +20,23 @@ def valid_package(root):
     hosts = []
     categories = ["context-routing", "uncertainty-handling", "failure-recovery", "regression", "regression"]
     for host in ["codex", "claude-code"]:
+        package_files = [
+            {"path": "SKILL.md", "sha256": "b" * 64},
+            {"path": "skill-manifest.json", "sha256": "c" * 64},
+        ]
+        package_digest = hashlib.sha256(
+            json.dumps(package_files, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        ).hexdigest()
+        package_record = {
+            "schema_version": "1.0", "skill_name": "demo",
+            "host_surface": "codex-cli" if host == "codex" else "claude-code-cli",
+            "scope": "package", "installation_state": "package_only",
+            "source_manifest_sha256": "d" * 64, "package_sha256": package_digest,
+            "files": package_files,
+        }
+        package_manifest_ref = evidence_file(
+            root, f"evidence/{host}/adapter-manifest.json", json.dumps(package_record)
+        )
         runs = []
         for index, category in enumerate(categories):
             base = f"evidence/{host}/run-{index}"
@@ -31,7 +48,7 @@ def valid_package(root):
                     "schema_version": "1.0", "run_id": f"{host}-{index}", "host": host,
                     "surface": "CLI", "host_version": "1.2.3", "model": "test-model",
                     "skill_name": "demo", "skill_version": "1.0.0",
-                    "skill_commit": "0123456789abcdef", "package_sha256": "a" * 64,
+                    "skill_commit": "0123456789abcdef", "package_sha256": package_digest,
                     "scenario_set": "scenarios/v1", "operating_system": "test-os",
                     "auth_method_category": "test-auth", "turn_count": 1, "exit_codes": [0],
                     "scenario_id": "REG-001" if index in (3, 4) else f"{category}-001",
@@ -54,7 +71,8 @@ def valid_package(root):
                 run["recovery_evidence"] = evidence_file(root, f"{base}/recovery.txt", "recovered")
             runs.append(run)
         hosts.append({
-            "host": host, "surface": "CLI", "version": "1.2.3", "model": "test-model", "package_sha256": "a" * 64,
+            "host": host, "surface": "CLI", "version": "1.2.3", "model": "test-model", "package_sha256": package_digest,
+            "package_manifest_evidence": package_manifest_ref,
             "installation_evidence": evidence_file(root, f"evidence/{host}/install.txt", "installed"),
             "discovery_evidence": evidence_file(root, f"evidence/{host}/discovery.txt", "discovered"),
             "runs": runs
