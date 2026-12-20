@@ -35,7 +35,7 @@ jobs:
       - name: Run tests and collect coverage
         run: python -m pytest -q --cov=scripts --cov-report=term-missing --cov-report=xml --cov-fail-under=80
       - name: Upload coverage report
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: standard-test-coverage
           path: coverage.xml
@@ -84,7 +84,7 @@ jobs:
           python scripts/audit_python_dependencies.py --root audit-sources/testcase-executor-assistant --repository QAFlowStudio/testcase-executor-assistant --commit 4437e77f34eedde3d08d1aa32a55b2ea85d0cf26 --output audit-results/testcase-executor-assistant.json --strict-parse --strict-manifests
           python scripts/audit_python_dependencies.py --root audit-sources/doc-edit-assistant --repository QAFlowStudio/doc-edit-assistant --commit 093426c9665b9396addaacffa06be842bc0a2b0b --output audit-results/doc-edit-assistant.json --strict-parse --strict-manifests
       - name: Upload immutable-reference audit reports
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: reference-project-static-audit
           path: audit-results/*.json
