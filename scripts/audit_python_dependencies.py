@@ -208,9 +208,12 @@ def declared_dependencies(root: Path) -> tuple[list[dict], list[dict]]:
         except ValueError:
             errors.append({"source": str(path), "error": "nested requirements include escapes repository root"})
             return
-        if path.is_symlink():
-            errors.append({"source": relative, "error": "symlinked dependency manifest skipped"})
-            return
+        cursor = root
+        for part in Path(relative).parts:
+            cursor = cursor / part
+            if cursor.is_symlink():
+                errors.append({"source": relative, "error": "symlinked dependency manifest skipped"})
+                return
         resolved = path.resolve()
         try:
             resolved.relative_to(root)
@@ -255,7 +258,7 @@ def declared_dependencies(root: Path) -> tuple[list[dict], list[dict]]:
                 elif option.startswith("-c") and len(option) > 2:
                     include = option[2:]
                 if include is not None:
-                    include_path = (resolved.parent / include).resolve(strict=False)
+                    include_path = resolved.parent / include
                     parse_requirements(include_path, active)
                     continue
                 if option.startswith("-"):
