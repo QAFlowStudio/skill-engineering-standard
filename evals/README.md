@@ -20,4 +20,4 @@ For the L4 evidence package, use [the L4 real-Agent evidence contract](../standa
 Authored scenarios are evaluation specifications, not evidence. Real-host runs and reviewed evidence are required for L4.
 
 
-- [Capability boundary interaction scenarios](scenarios/capability-boundary-interaction-v1.md): every-turn boundary review, scope expansion, requirements versus product design, template ownership and incremental confirmation.
+- [Capability boundary interaction scenarios](scenarios/capability-boundary-interaction-v1.md): every-turn boundary review, scope expansion, requirements versus product design, template ownership and incremental confirmation.\n- [Reference-project dependency audit scenarios](scenarios/reference-project-dependency-audit-v1.md): non-executing AST import inventory, dependency closure, dynamic imports, security-sensitive call triage, source hashing and audit limitations.
