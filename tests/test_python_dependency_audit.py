@@ -221,3 +221,14 @@ def test_reports_malformed_lockfile(tmp_path):
     result = audit_module.audit(tmp_path, "example/repo", "b" * 40)
     assert result["summary"]["lockfile_errors"] == 1
     assert result["lockfile_errors"][0]["source"] == "uv.lock"
+
+def test_strict_manifest_mode_fails_for_malformed_lockfile(tmp_path, capsys):
+    write(tmp_path / "uv.lock", "[[package]\\nname = ")
+    output = tmp_path / "report.json"
+    result = audit_module.main([
+        "--root", str(tmp_path), "--repository", "example/repo",
+        "--commit", "c" * 40, "--output", str(output), "--strict-manifests",
+    ])
+    assert result == 1
+    report = json.loads(output.read_text(encoding="utf-8"))
+    assert report["summary"]["lockfile_errors"] == 1
