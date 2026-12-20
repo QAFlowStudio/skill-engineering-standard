@@ -56,6 +56,14 @@
         "type": "string"
       }
     },
+    "quality_improvements": {
+      "type": "array",
+      "description": "Optional improvements that must remain within the confirmed core scope; each item is proposed for explicit confirmation.",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
     "inputs": {
       "type": "array",
       "items": {
