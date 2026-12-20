@@ -89,7 +89,7 @@ The `rev-parse` output for each checkout must exactly match the pinned commit in
 - A static import edge is not proof of runtime reachability. A local dependency closure is only as complete as statically visible imports.
 - Dynamic import sites and risk-sensitive calls require manual review. The scanner is not a vulnerability database, sandbox, license analyzer or security certification.
 - A clean scan result does not prove absence of command execution, network access, unsafe deserialization, path traversal or other security issues.
-- Declared dependencies are inventoried, not installed, resolved, pinned or vulnerability-scanned.
-- Syntax parse errors make the corresponding inventory incomplete; use `--strict-parse` so they fail the audit command.
+- Only `requirements*.txt` and PEP 621 dependencies in `pyproject.toml` are inventoried. Nested `-r` includes, `setup.cfg`, Poetry/PDM-specific declarations and lockfile resolution are not expanded.\n- Declared dependencies are inventoried, not installed, resolved, pinned or vulnerability-scanned.
+- Syntax parse errors make the corresponding inventory incomplete; use `--strict-parse --strict-manifests` so they fail the audit command.
 
 **Current execution status:** the scanner and its deterministic fixture tests are implemented. The three pinned reference checkouts have **not yet been rescanned with this tool** in this environment. No machine-generated dependency report is claimed as completed evidence until the exact source snapshots are available and the commands above are run. The scanner does not expand nested `-r` includes, `setup.cfg`, Poetry/PDM-specific declarations or lockfile resolution; these must be checked separately during manual review.
