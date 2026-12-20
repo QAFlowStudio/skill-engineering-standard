@@ -197,3 +197,39 @@ def test_package_manifest_inventory_digest_must_match_host_record(tmp_path):
     data["hosts"][0]["package_manifest_evidence"]["sha256"] = hashlib.sha256(content.encode()).hexdigest()
     errors = module.validate(tmp_path, write_manifest(tmp_path, data))
     assert any("package SHA-256 does not match canonical file inventory" in error for error in errors)
+
+def test_package_manifest_host_surface_must_match_host_record(tmp_path):
+    data = valid_package(tmp_path)
+    ref = data["hosts"][0]["package_manifest_evidence"]["path"]
+    path = tmp_path / ref
+    package = json.loads(path.read_text(encoding="utf-8"))
+    package["host_surface"] = "claude-code-cli"
+    content = json.dumps(package)
+    path.write_text(content, encoding="utf-8")
+    data["hosts"][0]["package_manifest_evidence"]["sha256"] = hashlib.sha256(content.encode()).hexdigest()
+    errors = module.validate(tmp_path, write_manifest(tmp_path, data))
+    assert any("package manifest host surface does not match" in error for error in errors)
+
+def test_package_manifest_rejects_unsafe_inventory_paths(tmp_path):
+    data = valid_package(tmp_path)
+    ref = data["hosts"][0]["package_manifest_evidence"]["path"]
+    path = tmp_path / ref
+    package = json.loads(path.read_text(encoding="utf-8"))
+    package["files"][0]["path"] = "../SKILL.md"
+    content = json.dumps(package)
+    path.write_text(content, encoding="utf-8")
+    data["hosts"][0]["package_manifest_evidence"]["sha256"] = hashlib.sha256(content.encode()).hexdigest()
+    errors = module.validate(tmp_path, write_manifest(tmp_path, data))
+    assert any("unsafe path" in error for error in errors)
+
+def test_package_source_manifest_digest_must_match_inventory_entry(tmp_path):
+    data = valid_package(tmp_path)
+    ref = data["hosts"][0]["package_manifest_evidence"]["path"]
+    path = tmp_path / ref
+    package = json.loads(path.read_text(encoding="utf-8"))
+    package["source_manifest_sha256"] = "f" * 64
+    content = json.dumps(package)
+    path.write_text(content, encoding="utf-8")
+    data["hosts"][0]["package_manifest_evidence"]["sha256"] = hashlib.sha256(content.encode()).hexdigest()
+    errors = module.validate(tmp_path, write_manifest(tmp_path, data))
+    assert any("source manifest digest does not match" in error for error in errors)
