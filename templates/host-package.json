@@ -1,6 +1,7 @@
 {
   "schema_version":"1.0",
   "skill_name":"example-skill",
+  "skill_version":"1.0.0",
   "host_surface":"codex-cli",
   "scope":"package",
   "installation_state":"package_only",
