@@ -22,3 +22,4 @@ Authored scenarios are evaluation specifications, not evidence. Real-host runs a
 
 - [Capability boundary interaction scenarios](scenarios/capability-boundary-interaction-v1.md): every-turn boundary review, scope expansion, requirements versus product design, template ownership and incremental confirmation.
 - [Reference-project dependency audit scenarios](scenarios/reference-project-dependency-audit-v1.md): non-executing AST import inventory, dependency closure, dynamic imports, security-sensitive call triage, source hashing and audit limitations.
+- [Real-Agent execution runbook](real-agent-execution-runbook.md): isolated host setup, explicit Skill invocation, multi-turn session continuity, raw transcript capture and L4 evidence review.
