@@ -53,6 +53,7 @@
           "surface",
           "version",
           "model",
+          "package_sha256",
           "installation_evidence",
           "discovery_evidence",
           "runs"
@@ -76,6 +77,7 @@
             "type": "string",
             "minLength": 1
           },
+          "package_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
           "installation_evidence": {
             "$ref": "#/$defs/evidence"
           },
