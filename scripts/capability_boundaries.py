@@ -12,10 +12,17 @@ SCHEMA = ROOT / "schemas/capability-boundary.schema.json"
 def now():
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
+def _reject_symlink_components(path):
+    absolute = Path(path).absolute()
+    cursor = Path(absolute.anchor)
+    for part in absolute.parts[1:]:
+        cursor = cursor / part
+        if cursor.is_symlink():
+            raise ValueError(f"capability boundary path must not traverse symlinks: {cursor}")
+
 def load(path):
     path = Path(path)
-    if path.is_symlink():
-        raise ValueError("capability boundary register must not be a symlink")
+    _reject_symlink_components(path)
     resolved = path.resolve(strict=True)
     if not resolved.is_file():
         raise ValueError("capability boundary register must be a regular file")
@@ -37,9 +44,9 @@ def validate(data):
 def save(path, data):
     validate(data)
     path = Path(path)
-    if path.is_symlink():
-        raise ValueError("refusing to write through a capability boundary register symlink")
+    _reject_symlink_components(path.parent)
     path.parent.mkdir(parents=True, exist_ok=True)
+    _reject_symlink_components(path)
     temporary = path.with_suffix(path.suffix + ".tmp")
     temporary.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     temporary.replace(path)
@@ -119,6 +126,9 @@ def decide(path, boundary_id, status, actor, source, rationale=""):
         prior["status"] = "superseded"
         prior["superseded_by"] = boundary_id
         prior["superseded_at"] = now()
+        prior["decision_actor"] = actor
+        prior["decision_source"] = source
+        prior["decided_at"] = prior["superseded_at"]
         prior.setdefault("status_history", []).append({
             "status": "superseded", "actor": actor, "source": source,
             "occurred_at": prior["superseded_at"], "rationale": rationale
