@@ -200,3 +200,24 @@ def test_inventories_setup_cfg_poetry_and_pdm_declarations(tmp_path):
     result = audit_module.audit(tmp_path, "example/repo", "9" * 40)
     names = {item["name"].lower() for item in result["declared_dependencies"]}
     assert {"requests", "pyyaml", "pytest", "httpx", "ruff", "rich", "coverage"}.issubset(names)
+
+def test_inventories_locked_versions_from_poetry_uv_and_pipenv(tmp_path):
+    write(tmp_path / "poetry.lock", '[[package]]\\nname = "requests"\\nversion = "2.32.0"\\n')
+    write(tmp_path / "uv.lock", '[[package]]\\nname = "httpx"\\nversion = "0.27.2"\\n')
+    write(tmp_path / "Pipfile.lock", json.dumps({
+        "default": {"pyyaml": {"version": "==6.0.2"}},
+        "develop": {"pytest": {"version": "==8.3.0"}}
+    }))
+    result = audit_module.audit(tmp_path, "example/repo", "a" * 40)
+    locked = {(item["name"].lower(), item.get("version")) for item in result["resolved_lock_packages"]}
+    assert ("requests", "2.32.0") in locked
+    assert ("httpx", "0.27.2") in locked
+    assert ("pyyaml", "==6.0.2") in locked
+    assert ("pytest", "==8.3.0") in locked
+    assert result["summary"]["lockfile_errors"] == 0
+
+def test_reports_malformed_lockfile(tmp_path):
+    write(tmp_path / "uv.lock", "[[package]\\nname = ")
+    result = audit_module.audit(tmp_path, "example/repo", "b" * 40)
+    assert result["summary"]["lockfile_errors"] == 1
+    assert result["lockfile_errors"][0]["source"] == "uv.lock"
