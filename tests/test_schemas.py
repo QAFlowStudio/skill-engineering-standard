@@ -80,3 +80,12 @@ def test_boundary_supersession_requires_linked_history():
  assert not list(Draft202012Validator(schema,format_checker=FormatChecker()).iter_errors(example))
  example["items"][0].pop("superseded_at")
  assert list(Draft202012Validator(schema,format_checker=FormatChecker()).iter_errors(example))
+
+def test_run_manifest_template_valid():
+ validate("schemas/run-manifest.schema.json",load("templates/run-manifest.json"))
+
+def test_run_manifest_rejects_missing_permission_provenance():
+ schema=load("schemas/run-manifest.schema.json")
+ example=load("templates/run-manifest.json")
+ example["permission_profile"].pop("approval_mode")
+ assert list(Draft202012Validator(schema,format_checker=FormatChecker()).iter_errors(example))
