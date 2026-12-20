@@ -407,6 +407,11 @@ def audit(root: Path, repository: str, commit: str) -> dict:
         record["local_dependency_closure"] = closure(record["module"])
     dependencies, dependency_errors = declared_dependencies(root)
     locked_packages, lockfile_errors = resolved_lock_packages(root)
+    lockfile_paths = sorted(
+        path.relative_to(root).as_posix()
+        for path in root.rglob("*")
+        if path.name in {"poetry.lock", "pdm.lock", "uv.lock", "Pipfile.lock"}
+    )
     python_inventory = "\n".join(f"{item['path']}\0{item['sha256']}" for item in records).encode("utf-8")
     return {
         "schema_version": "1.1", "repository": repository, "commit": commit,
@@ -419,11 +424,12 @@ def audit(root: Path, repository: str, commit: str) -> dict:
             "risk_call_sites": sum(len(item["risk_calls"]) for item in records),
             "symlinked_python_paths_skipped": len(symlinks),
             "dependency_manifest_errors": len(dependency_errors),
-            "lockfiles_detected": len({item["source"] for item in locked_packages} | {item["source"] for item in lockfile_errors}),
+            "lockfiles_detected": len(lockfile_paths),
             "lockfile_errors": len(lockfile_errors),
         },
         "declared_dependencies": dependencies,
         "resolved_lock_packages": locked_packages,
+        "lockfiles": lockfile_paths,
         "dependency_manifest_errors": dependency_errors,
         "lockfile_errors": lockfile_errors,
         "symlinked_python_paths_skipped": symlinks,
