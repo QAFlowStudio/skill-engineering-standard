@@ -26,7 +26,7 @@ At the start of every user turn, the Agent MUST:
 3. Explain the distinction when needed. In particular, separate improving the quality of an existing deliverable from adding a new deliverable, domain, authority or side effect.
 4. For a new or changed boundary, state the proposed boundary, why it matters, affected tasks/outputs, risk of proceeding without confirmation, and a concrete example of what is inside versus outside the boundary.
 5. Ask the requester to confirm, reject or defer the proposed boundary. Keep questions focused; do not demand that the requester fully specify the whole Skill in one turn.
-6. Record the decision under a stable boundary ID with actor, source and timestamp. Preserve prior decisions; changed boundaries supersede rather than overwrite confirmed history.
+6. Record each decision under a stable boundary ID with immutable proposal source/time, separate decision actor/source/time and an append-only status-history event. Keep `source` as the original proposal source; use `decision_source` for the later user decision. Preserve prior decisions; changed boundaries supersede rather than overwrite confirmed history.
 7. Re-evaluate only work affected by the boundary change. Do not restart or regenerate unrelated work.
 8. Continue independent, already-confirmed work where safe. Mark only dependent work BLOCKED when a critical boundary remains unresolved.
 
