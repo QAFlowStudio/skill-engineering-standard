@@ -35,7 +35,7 @@ def test_encoded_parent_traversal_is_rejected(tmp_path):
     assert any("escapes repository" in e for e in module.validate(tmp_path))
 
 def test_windows_absolute_reference_is_rejected(tmp_path):
-    write_entry(tmp_path, r"Read [outside](C:\\private\\secret.md).")
+    write_entry(tmp_path, r"Read [outside](C:\private\secret.md).")
     assert any("Unsafe absolute/cross-platform reference" in e for e in module.validate(tmp_path))
 
 def test_reference_through_symlink_is_rejected(tmp_path):
