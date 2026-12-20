@@ -1,0 +1,76 @@
+import importlib.util
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+MODULE = ROOT / "scripts" / "audit_python_dependencies.py"
+spec = importlib.util.spec_from_file_location("audit_python_dependencies", MODULE)
+audit_module = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(audit_module)
+
+
+def write(path: Path, content: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(content, encoding="utf-8")
+
+
+def test_classifies_stdlib_local_and_third_party_imports(tmp_path):
+    write(tmp_path / "pkg/__init__.py", "")
+    write(tmp_path / "pkg/core.py", "import json\nimport requests\nfrom pkg import helper\n")
+    write(tmp_path / "pkg/helper.py", "VALUE = 1\n")
+    result = audit_module.audit(tmp_path, "example/repo", "a" * 40)
+    record = next(item for item in result["files"] if item["path"] == "pkg/core.py")
+    kinds = {(item["name"], item["kind"]) for item in record["imports"]}
+    assert ("json", "stdlib") in kinds
+    assert ("requests", "third_party_or_unresolved") in kinds
+    assert ("pkg.helper", "local") in kinds
+    assert "pkg.helper" in record["local_dependency_closure"]
+
+
+def test_resolves_relative_import_and_dependency_closure(tmp_path):
+    write(tmp_path / "pkg/__init__.py", "")
+    write(tmp_path / "pkg/a.py", "from . import b\n")
+    write(tmp_path / "pkg/b.py", "from . import c\n")
+    write(tmp_path / "pkg/c.py", "VALUE = 1\n")
+    result = audit_module.audit(tmp_path, "example/repo", "b" * 40)
+    record = next(item for item in result["files"] if item["path"] == "pkg/a.py")
+    assert record["local_dependency_closure"] == ["pkg", "pkg.b", "pkg.c"]
+
+
+def test_reports_dynamic_imports_and_risky_calls_without_execution(tmp_path):
+    write(tmp_path / "unsafe.py", "import importlib, os, subprocess\n"
+          "plugin = importlib.import_module(name)\n"
+          "os.system('echo not executed')\n"
+          "subprocess.Popen(['echo', 'not executed'])\n")
+    result = audit_module.audit(tmp_path, "example/repo", "c" * 40)
+    record = result["files"][0]
+    assert record["dynamic_imports"] == [{"call": "importlib.import_module", "literal_name": None, "line": 2}]
+    categories = {item["category"] for item in record["risk_calls"]}
+    assert categories == {"shell_execution", "process_execution"}
+
+
+def test_records_file_write_calls_and_parse_errors(tmp_path):
+    write(tmp_path / "broken.py", "def broken(:\n    pass\n")
+    result = audit_module.audit(tmp_path, "example/repo", "d" * 40)
+    record = result["files"][0]
+    assert len(record["sha256"]) == 64
+    assert record["parse_error"].startswith("SyntaxError:")
+    assert result["summary"]["parse_errors"] == 1
+
+
+def test_inventories_requirements_and_pyproject_declarations(tmp_path):
+    write(tmp_path / "requirements-dev.txt", "jsonschema>=4.21,<5\npytest==8.2\n# comment\n")
+    write(tmp_path / "pyproject.toml", "[project]\ndependencies = ['requests>=2']\n[project.optional-dependencies]\ntest = ['pytest>=8']\n")
+    result = audit_module.audit(tmp_path, "example/repo", "e" * 40)
+    names = {item["name"].lower() for item in result["declared_dependencies"]}
+    assert names == {"jsonschema", "pytest", "requests"}
+
+
+def test_skips_symlinked_python_files(tmp_path):
+    target = tmp_path / "outside.py"
+    write(target, "import os\n")
+    root = tmp_path / "source"
+    root.mkdir()
+    (root / "linked.py").symlink_to(target)
+    result = audit_module.audit(root, "example/repo", "f" * 40)
+    assert result["files"] == []
+    assert result["symlinked_python_paths_skipped"] == ["linked.py"]
