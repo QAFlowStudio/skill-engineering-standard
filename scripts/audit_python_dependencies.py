@@ -337,6 +337,47 @@ def declared_dependencies(root: Path) -> tuple[list[dict], list[dict]]:
     )
 
 
+def resolved_lock_packages(root: Path) -> tuple[list[dict], list[dict]]:
+    packages = []
+    errors = []
+    lock_names = {"poetry.lock", "pdm.lock", "uv.lock", "Pipfile.lock"}
+    for path in sorted(item for item in root.rglob("*") if item.is_file() and item.name in lock_names):
+        relative = path.relative_to(root).as_posix()
+        if path.is_symlink():
+            errors.append({"source": relative, "error": "symlinked lockfile skipped"})
+            continue
+        try:
+            raw = path.read_bytes()
+            if path.name == "Pipfile.lock":
+                data = json.loads(raw.decode("utf-8"))
+                groups = {key: data.get(key, {}) for key in ("default", "develop")}
+                for group, values in groups.items():
+                    for name, details in values.items():
+                        version = details.get("version") if isinstance(details, dict) else None
+                        packages.append({
+                            "name": name, "version": version, "group": group,
+                            "source": relative, "lockfile_sha256": hashlib.sha256(raw).hexdigest()
+                        })
+            else:
+                data = tomllib.loads(raw.decode("utf-8"))
+                entries = data.get("package", [])
+                if not isinstance(entries, list):
+                    raise ValueError("lockfile package table must be an array")
+                for entry in entries:
+                    if not isinstance(entry, dict) or not entry.get("name") or not entry.get("version"):
+                        continue
+                    packages.append({
+                        "name": entry["name"], "version": entry["version"],
+                        "source": relative, "lockfile_sha256": hashlib.sha256(raw).hexdigest()
+                    })
+        except (OSError, UnicodeError, json.JSONDecodeError, tomllib.TOMLDecodeError, ValueError) as exc:
+            errors.append({"source": relative, "error": f"{type(exc).__name__}: {exc}"})
+    return (
+        sorted(packages, key=lambda item: (item["source"], item["name"].lower(), str(item.get("version", "")))),
+        errors,
+    )
+
+
 def audit(root: Path, repository: str, commit: str) -> dict:
     root = root.resolve()
     if not root.is_dir():
@@ -365,6 +406,7 @@ def audit(root: Path, repository: str, commit: str) -> dict:
     for record in records:
         record["local_dependency_closure"] = closure(record["module"])
     dependencies, dependency_errors = declared_dependencies(root)
+    locked_packages, lockfile_errors = resolved_lock_packages(root)
     python_inventory = "\n".join(f"{item['path']}\0{item['sha256']}" for item in records).encode("utf-8")
     return {
         "schema_version": "1.1", "repository": repository, "commit": commit,
@@ -377,9 +419,13 @@ def audit(root: Path, repository: str, commit: str) -> dict:
             "risk_call_sites": sum(len(item["risk_calls"]) for item in records),
             "symlinked_python_paths_skipped": len(symlinks),
             "dependency_manifest_errors": len(dependency_errors),
+            "lockfiles_detected": len({item["source"] for item in locked_packages} | {item["source"] for item in lockfile_errors}),
+            "lockfile_errors": len(lockfile_errors),
         },
         "declared_dependencies": dependencies,
+        "resolved_lock_packages": locked_packages,
         "dependency_manifest_errors": dependency_errors,
+        "lockfile_errors": lockfile_errors,
         "symlinked_python_paths_skipped": symlinks,
         "files": records,
         "limitations": [
@@ -387,8 +433,8 @@ def audit(root: Path, repository: str, commit: str) -> dict:
             "Dynamic imports, plugin loading, generated code and environment-dependent imports may be unresolved.",
             "third_party_or_unresolved is a conservative classification, not proof that a package is installable from PyPI.",
             "Risk-call findings require manual review; absence of findings is not a security certification.",
-            "Only requirements*.txt and PEP 621 project dependencies in pyproject.toml are inventoried; nested -r includes, setup.cfg, Poetry/PDM-specific declarations and lockfile resolution are not expanded.",
-            "Declared dependency files are inventoried, not installed or vulnerability-scanned.",
+            "Nested requirements includes, setup.cfg, PEP 621, Poetry/PDM declarations and Poetry/PDM/uv/Pipenv lockfiles are inventoried; environment markers and extras are not resolved for a specific target environment.",
+            "Declared and locked dependency metadata is inventoried, not installed or vulnerability-scanned.",
         ],
     }
 
