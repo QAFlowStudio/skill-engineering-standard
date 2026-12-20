@@ -8,9 +8,11 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import sys
 from collections import Counter
 from pathlib import Path, PurePosixPath
+from urllib.parse import unquote
 from jsonschema import Draft202012Validator, FormatChecker
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -132,10 +134,20 @@ def validate(root: Path, evidence_file: Path) -> list[str]:
                         errors.append(f"{host['host']}: package manifest contains duplicate file paths")
                     if paths != sorted(paths):
                         errors.append(f"{host['host']}: package manifest file inventory is not sorted")
+                    normalized_paths = []
                     for package_path in paths:
-                        normalized = PurePosixPath(package_path)
-                        if normalized.is_absolute() or ".." in normalized.parts or "\\" in package_path:
+                        decoded_path = unquote(package_path)
+                        normalized = PurePosixPath(decoded_path)
+                        if (
+                            normalized.is_absolute()
+                            or ".." in normalized.parts
+                            or "\\" in package_path
+                            or re.match(r"^[A-Za-z]:", decoded_path)
+                        ):
                             errors.append(f"{host['host']}: package manifest contains an unsafe path: {package_path}")
+                        normalized_paths.append(normalized.as_posix())
+                    if len(normalized_paths) != len(set(normalized_paths)):
+                        errors.append(f"{host['host']}: package manifest contains colliding normalized paths")
                     if not {"SKILL.md", "skill-manifest.json"}.issubset(paths):
                         errors.append(f"{host['host']}: package manifest omits required Skill entrypoint files")
                     manifest_entries = [item for item in package_record["files"] if item["path"] == "skill-manifest.json"]
