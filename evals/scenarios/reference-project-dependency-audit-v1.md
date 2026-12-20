@@ -25,6 +25,8 @@ Verify that the reference-project inventory is reproducible and useful for depen
 | RPA-008 | Reject symlinked source files from scan | Symlinked Python paths are listed as skipped and target bytes are not scanned | Scanner follows a source symlink |
 | RPA-009 | Preserve source safety | Scanner reads text and hashes files without importing/executing source or installing packages | Any source code execution or package installation |
 | RPA-010 | Reconcile report with audit narrative | Human reviewer updates per-asset dependency findings only when supported by pinned report and manual review | Scanner output is treated as a legal opinion or complete dynamic/security audit |
+| RPA-011 | Handle malformed dependency manifests | Supported manifest read/parse errors are included in the report; `--strict-manifests` returns non-zero | A malformed `pyproject.toml` or unreadable requirements file is silently treated as no dependencies |
+| RPA-012 | Bind report to exact Python source inventory | Deterministic `python_source_inventory_sha256` changes when any inventoried Python file changes | Two different Python source inventories produce the same report identity without an explainable collision |
 
 ## Fixture tests
 
