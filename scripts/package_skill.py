@@ -209,8 +209,11 @@ def package(source: Path, host: str, output: Path | None=None, install=False, sc
         for item in sorted(staging.rglob("*")):
             if item.is_file():
                 files.append({"path":item.relative_to(staging).as_posix(),"sha256":sha256(item)})
+        inventory_bytes=json.dumps(files,sort_keys=True,separators=(",",":")).encode("utf-8")
+        package_digest=hashlib.sha256(inventory_bytes).hexdigest()
         record={
             "schema_version":"1.0","skill_name":name,"host_surface":host,
+            "package_sha256":package_digest,
             "scope":scope or "package",
             "installation_state":"installed_not_invoked" if install else "package_only",
             "destination":str(destination),
