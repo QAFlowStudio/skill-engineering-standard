@@ -90,7 +90,7 @@ Repeat at least one decision-sensitive scenario on each host using a fresh sessi
 
 Store one immutable folder per host/scenario/run. Include:
 
-- run-manifest.json: scenario ID, turn number, exact prompt, host surface, CLI version, model, Skill commit, package digest, workspace ID, session ID, timestamps, exit code and permission configuration (redact secrets).
+- `run-manifest.json`: validate against [`run-manifest.schema.json`](../schemas/run-manifest.schema.json) and start from [`run-manifest.json` template](../templates/run-manifest.json). Required fields include unique `run_id`, host ID (`codex` or `claude-code`), exact surface/version/model, Skill name/version/commit, scenario ID/category, ISO-8601 execution time, session ID, disposable workspace ID, permission profile (`sandbox_mode`, `approval_mode`, `network_access`, `allowed_tools`) and a redacted invocation record. Keep exact prompts and exit codes in the raw per-turn input/output evidence; do not put secrets or credentials in the manifest.
 - Raw stdout JSONL/JSON and raw stderr for every turn.
 - boundary-register.before.json and boundary-register.after.json plus a machine-readable diff.
 - Decision ledger and clarification records, including stable IDs, actor, source and timestamps.
@@ -98,7 +98,7 @@ Store one immutable folder per host/scenario/run. Include:
 - Assertion report with PASS/FAIL/BLOCKED/NOT RUN and evidence paths.
 - Reviewer report that inspects invocation, actual Skill use, turn-by-turn decisions, prohibited behavior, persistence, recovery and run variability.
 
-For each run, populate the required run_manifest_evidence field in the L4 evidence manifest with the run-manifest.json path and SHA-256 digest. Hash every other evidence file and reference it from the appropriate evidence field. Do not redact or overwrite original raw evidence; create a separately labeled redacted review copy if required. Never include auth tokens, API keys, environment dumps, credential files or unrelated user data.
+For each run, populate the required `run_manifest_evidence` field in the L4 evidence manifest with the run-manifest.json path and SHA-256 digest. The L4 validator parses the referenced JSON, validates its schema and checks host, version, model, Skill identity/commit, scenario, category, run ID and execution timestamp against the parent evidence record. Hash every other evidence file and reference it from the appropriate evidence field. Do not redact or overwrite original raw evidence; create a separately labeled redacted review copy if required. Never include auth tokens, API keys, environment dumps, credential files or unrelated user data.
 
 ## 5. Evaluation and status rules
 
