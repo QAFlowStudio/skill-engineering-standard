@@ -55,7 +55,7 @@ This report records remediation work following the full repository quality revie
 
 ## Verification snapshot
 
-- Verified GitHub Actions run: [#331](https://github.com/QAFlowStudio/skill-engineering-standard/actions/runs/50579821045).
+- Verified GitHub Actions run: [#334](https://github.com/QAFlowStudio/skill-engineering-standard/actions/runs/50580039818).
 - Both `validate` and `reference-source-audit` jobs passed.
 - Test suite: **204 passed**.
 - Aggregate statement coverage: **84%**, above the enforced 80% minimum.
