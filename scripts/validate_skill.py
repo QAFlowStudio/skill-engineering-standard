@@ -44,7 +44,7 @@ def validate(root: Path) -> list[str]:
     errors: list[str] = []
     entry = root / "SKILL.md"
     if not entry.is_file() or entry.is_symlink():
-        return ["Missing required regular-file entrypoint: SKILL.md"]
+        return ["Missing required entrypoint: SKILL.md"]
 
     text = entry.read_text(encoding="utf-8")
     match = FRONT.match(text)
