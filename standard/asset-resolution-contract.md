@@ -17,6 +17,8 @@ For every requested asset, the resolver requires:
 
 The resolver rejects candidates, reference-only assets, rights-review items, untested host targets and version drift. It does not silently substitute a nearby version or downgrade an unmet gate.
 
+Registry, manifest, source, request and output paths must be repository-relative and must not traverse symlinks or escape the repository root. The resolver refuses symlinked parents and files rather than following them, including for the generated lock destination.
+
 ## Deterministic lock
 
 The output lock records host, exact asset versions, manifest SHA-256, source repository/commit, source file paths and SHA-256 digests. Every source file digest must match the manifest's pinned provenance record for that exact repository, commit and path. The lock also records declared dependencies. Sort ordering is stable so the same inputs and files produce the same lock.
