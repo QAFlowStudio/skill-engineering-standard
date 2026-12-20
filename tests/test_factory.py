@@ -140,6 +140,10 @@ def test_boundary_register_preserves_confirmed_items_when_new_scope_is_proposed(
  data=module.load(path)
  assert data["items"][0]["status"]=="confirmed"
  assert data["items"][0]["confirmed_at"]==original["confirmed_at"]
+ assert data["items"][0]["source"]=="factory_request.in_scope"
+ assert data["items"][0]["proposal_source"]=="factory_request.in_scope"
+ assert data["items"][0]["decision_source"]=="turn 1 explicit confirmation"
+ assert [event["status"] for event in data["items"][0]["status_history"]]==["proposed","confirmed"]
  assert proposal["status"]=="proposed"
  assert [x["boundary_id"] for x in module.unresolved(data)]==["B002","B003","B004"]
  with pytest.raises(ValueError,match="only proposed"):
@@ -173,6 +177,10 @@ def test_confirmed_boundary_can_be_superseded_without_losing_history(tmp_path):
  assert old["superseded_by"]==new["boundary_id"]
  assert old["statement"]=="Create requirements documents"
  assert new["status"]=="confirmed" and new["supersedes"]=="B001"
+ assert old["proposal_source"]=="factory_request.in_scope"
+ assert old["decision_source"]=="turn 1"
+ assert [event["status"] for event in old["status_history"]]==["proposed","confirmed","superseded"]
+ assert [event["status"] for event in new["status_history"]]==["proposed","confirmed"]
 
 
 def test_boundary_register_refuses_symlinked_records(tmp_path):
