@@ -123,12 +123,24 @@ def analyze_file(path: Path, root: Path, modules: set[str]) -> dict:
         record["parse_error"] = f"{type(exc).__name__}: {exc}"
         return record
 
+    aliases = {}
+    for item in ast.walk(tree):
+        if isinstance(item, ast.Import):
+            for alias in item.names:
+                aliases[alias.asname or alias.name.split(".", 1)[0]] = alias.name if alias.asname else alias.name.split(".", 1)[0]
+        elif isinstance(item, ast.ImportFrom):
+            for alias in item.names:
+                aliases[alias.asname or alias.name] = f"{item.module}.{alias.name}" if item.module else alias.name
+
     for node in ast.walk(tree):
         if isinstance(node, (ast.Import, ast.ImportFrom)):
             for name, line in resolve_import(node, record["module"]):
                 record["imports"].append({"name": name, "kind": classify(name, modules), "line": line})
         elif isinstance(node, ast.Call):
             name = dotted_name(node.func)
+            head, separator, tail = name.partition(".")
+            if head in aliases:
+                name = aliases[head] + (separator + tail if separator else "")
             if name in DYNAMIC_IMPORTS:
                 arg = node.args[0] if node.args else None
                 value = arg.value if isinstance(arg, ast.Constant) and isinstance(arg.value, str) else None
