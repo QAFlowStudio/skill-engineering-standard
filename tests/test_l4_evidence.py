@@ -21,9 +21,15 @@ def valid_package(root):
     hosts = []
     categories = ["context-routing", "uncertainty-handling", "failure-recovery", "regression", "regression"]
     for host in ["codex", "claude-code"]:
+        package_root = root / f"evidence/{host}/package"
+        package_root.mkdir(parents=True, exist_ok=True)
+        skill_content = "---\\nname: demo\\ndescription: Test Skill.\\n---\\n\\n# Demo\\n"
+        source_manifest_content = json.dumps({"name": "demo", "version": "1.0.0"})
+        (package_root / "SKILL.md").write_text(skill_content, encoding="utf-8")
+        (package_root / "skill-manifest.json").write_text(source_manifest_content, encoding="utf-8")
         package_files = [
-            {"path": "SKILL.md", "sha256": "b" * 64},
-            {"path": "skill-manifest.json", "sha256": "c" * 64},
+            {"path": "SKILL.md", "sha256": hashlib.sha256(skill_content.encode()).hexdigest()},
+            {"path": "skill-manifest.json", "sha256": hashlib.sha256(source_manifest_content.encode()).hexdigest()},
         ]
         package_digest = hashlib.sha256(
             json.dumps(package_files, sort_keys=True, separators=(",", ":")).encode("utf-8")
@@ -32,11 +38,11 @@ def valid_package(root):
             "schema_version": "1.0", "skill_name": "demo", "skill_version": "1.0.0",
             "host_surface": "codex-cli" if host == "codex" else "claude-code-cli",
             "scope": "package", "installation_state": "package_only",
-            "source_manifest_sha256": "c" * 64, "package_sha256": package_digest,
+            "source_manifest_sha256": package_files[1]["sha256"], "package_sha256": package_digest,
             "files": package_files,
         }
         package_manifest_ref = evidence_file(
-            root, f"evidence/{host}/adapter-manifest.json", json.dumps(package_record)
+            root, f"evidence/{host}/package/adapter-manifest.json", json.dumps(package_record)
         )
         runs = []
         for index, category in enumerate(categories):
@@ -275,3 +281,34 @@ def test_package_manifest_rejects_case_insensitive_path_collisions(tmp_path):
     data["hosts"][0]["package_manifest_evidence"]["sha256"] = hashlib.sha256(content.encode()).hexdigest()
     errors = module.validate(tmp_path, write_manifest(tmp_path, data))
     assert any("colliding normalized paths" in error for error in errors)
+
+
+def test_package_manifest_verifies_actual_packaged_file_digests(tmp_path):
+    data = valid_package(tmp_path)
+    package_root = tmp_path / "evidence/codex/package"
+    (package_root / "SKILL.md").write_text("tampered after packaging", encoding="utf-8")
+    errors = module.validate(tmp_path, write_manifest(tmp_path, data))
+    assert any("packaged file digest mismatch: SKILL.md" in error for error in errors)
+
+
+def test_package_manifest_requires_every_inventory_file_to_exist(tmp_path):
+    data = valid_package(tmp_path)
+    package_root = tmp_path / "evidence/codex/package"
+    (package_root / "SKILL.md").unlink()
+    errors = module.validate(tmp_path, write_manifest(tmp_path, data))
+    assert any("packaged file is missing, unsafe or symlinked: SKILL.md" in error for error in errors)
+
+
+def test_package_manifest_rejects_symlinked_inventory_file(tmp_path):
+    data = valid_package(tmp_path)
+    package_root = tmp_path / "evidence/codex/package"
+    target = package_root / "SKILL.md"
+    outside = tmp_path / "outside-skill.md"
+    outside.write_text(target.read_text(encoding="utf-8"), encoding="utf-8")
+    target.unlink()
+    try:
+        target.symlink_to(outside)
+    except OSError:
+        return
+    errors = module.validate(tmp_path, write_manifest(tmp_path, data))
+    assert any("packaged file is missing, unsafe or symlinked: SKILL.md" in error for error in errors)
