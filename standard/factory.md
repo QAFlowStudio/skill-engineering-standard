@@ -20,7 +20,7 @@ The factory MUST NOT assume that a host-native generated skill is engineered, te
 
 A factory request SHOULD capture:
 - problem statement, intended users, and business outcome;
-- explicit must-do, must-not-do and quality-improvement boundaries, plus unresolved boundary decisions;
+- explicit `in_scope` (must-do), `out_of_scope` (must-not-do), and optional `quality_improvements` boundaries, plus unresolved boundary decisions. Quality improvements are proposed separately and must not silently add responsibilities;
 - representative inputs and expected outputs;
 - in-scope and explicitly out-of-scope tasks;
 - workflow complexity, ambiguity, and risk;
@@ -37,7 +37,7 @@ The factory may accept an incomplete idea as an intake request. It MUST distingu
 2. **Capability decomposition** — break the outcome into capabilities, contracts, inputs/outputs, dependencies, and failure paths.
 3. **Architecture selection** — choose a minimal architecture; distinguish deterministic operations from model judgment and external actions.
 4. **Asset matching** — search the approved pattern catalog and select only relevant, compatible assets. Record asset IDs, versions, provenance, and adaptations.
-5. **Project candidate generation** — create a request-derived, reviewable scaffold with entry instructions, bilingual homepage, manifest, references, supplied ADR records, evaluation starters, structural checks and CI. The initial deterministic implementation is documented in [project generator contract](project-generator-contract.md). This output is a candidate, not an L3 declaration.
+5. **Project candidate generation** — create a request-derived, reviewable scaffold with entry instructions, an evidence-aligned bilingual README homepage, manifest, references, supplied ADR records, evaluation starters, structural checks and CI. The README must accurately distinguish implemented, partial, blocked and unverified capabilities. The initial deterministic implementation is documented in [project generator contract](project-generator-contract.md). This output is a candidate, not an L3 declaration.
 6. **Implementation** — fill business-specific behavior from approved requirements. Reused assets MUST remain generic and MUST NOT silently import assumptions from their source project.
 7. **Verification** — run static checks, unit/contract tests, security checks, packaging checks, and realistic behavior scenarios. Report each result as PASS, FAIL, BLOCKED, or NOT RUN.
 8. **Maturity assessment** — apply the L0–L5 gates using evidence. The factory targets L3 as its default engineering baseline, but may report a lower supported level if required gates fail.
