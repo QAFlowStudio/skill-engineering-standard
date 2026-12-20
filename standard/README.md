@@ -13,6 +13,7 @@ This directory contains normative requirements.
 - [Architecture decision contract](architecture-decision-contract.md): ADR records, explicit approval and incremental clarification interaction.
 - [Capability boundary interaction contract](capability-boundary-interaction-contract.md): every-turn boundary review, explicit scope confirmation and requirements/product-design separation.
 - [Host adapter contract](host-adapter-contract.md): canonical Skill packaging and Codex/Claude Code installation and validation boundaries.
+- [L4 real-Agent evidence contract](l4-evidence-contract.md): dual-host behavioral evidence, strict per-run manifest provenance and human review gates.
 - [Project homepage README contract](project-homepage-readme-contract.md)
 - [Project generator contract](project-generator-contract.md): validated request/task generation, ADR provenance, safe staging and candidate validation.
 - [Software development profile](software-development-profile.md): requirements-to-delivery coverage across frontend, backend, testing, release, deployment and operations.
