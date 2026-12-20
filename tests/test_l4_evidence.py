@@ -23,7 +23,7 @@ def valid_package(root):
     for host in ["codex", "claude-code"]:
         package_root = root / f"evidence/{host}/package"
         package_root.mkdir(parents=True, exist_ok=True)
-        skill_content = "---\\nname: demo\\ndescription: Test Skill.\\n---\\n\\n# Demo\\n"
+        skill_content = "---\nname: demo\ndescription: Test Skill.\n---\n\n# Demo\n"
         source_manifest_content = json.dumps({"name": "demo", "version": "1.0.0"})
         (package_root / "SKILL.md").write_text(skill_content, encoding="utf-8")
         (package_root / "skill-manifest.json").write_text(source_manifest_content, encoding="utf-8")
