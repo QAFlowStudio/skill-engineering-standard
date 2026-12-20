@@ -148,3 +148,31 @@ def test_symlinked_registry_is_rejected(tmp_path):
         return
     with pytest.raises(ValueError, match="asset registry path must not traverse symlinks"):
         resolver.resolve_assets(root, {"host": "codex", "assets": [{"asset_id": "workflow.demo", "version": "1.0.0"}]})
+
+def test_cli_rejects_symlinked_request_path(tmp_path):
+    root = fixture_root(tmp_path)
+    request = root / "request.json"
+    write(request, json.dumps({"host": "codex", "assets": [{"asset_id": "workflow.demo", "version": "1.0.0"}]}))
+    link = root / "request-link.json"
+    try:
+        link.symlink_to(request)
+    except OSError:
+        return
+    result = resolver.main(["--root", str(root), "--request", "request-link.json", "--output", "asset-lock.json"])
+    assert result == 2
+    assert not (root / "asset-lock.json").exists()
+
+def test_cli_rejects_symlinked_output_path(tmp_path):
+    root = fixture_root(tmp_path)
+    request = root / "request.json"
+    write(request, json.dumps({"host": "codex", "assets": [{"asset_id": "workflow.demo", "version": "1.0.0"}]}))
+    target = root / "existing-lock.json"
+    write(target, "preserve")
+    link = root / "asset-lock.json"
+    try:
+        link.symlink_to(target)
+    except OSError:
+        return
+    result = resolver.main(["--root", str(root), "--request", "request.json", "--output", "asset-lock.json"])
+    assert result == 2
+    assert target.read_text(encoding="utf-8") == "preserve"
