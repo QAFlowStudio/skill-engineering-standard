@@ -72,7 +72,7 @@ def resolve_assets(root: Path, request: dict) -> dict:
             raise ValueError(f"asset rights gate is not cleared: {requested['asset_id']}")
         if entry["version"] != requested["version"]:
             raise ValueError(f"asset version mismatch for {requested['asset_id']}: requested {requested['version']}, registry has {entry['version']}")
-        manifest_relative = Path("assets") / "manifests" / entry["manifest"]
+        manifest_relative = Path("assets") / entry["manifest"]
         manifest_path = safe_file(root, manifest_relative, "asset manifest")
         manifest = load_json(manifest_path)
         validate(manifest, manifest_schema, f"manifest {requested['asset_id']}")
