@@ -20,6 +20,10 @@ jobs:
         run: python -m pip install -r requirements-dev.txt
       - name: Verify Python environment consistency
         run: python -m pip check
+      - name: Audit standard repository dependencies for known vulnerabilities
+        run: |
+          python -m pip install pip-audit
+          pip-audit -r requirements-dev.txt
       - name: Compile Python sources
         run: python -m compileall -q scripts tests
       - name: Validate schemas and examples
