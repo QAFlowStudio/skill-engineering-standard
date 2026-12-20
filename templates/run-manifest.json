@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0",
+  "run_id": "REPLACE_WITH_UNIQUE_RUN_ID",
+  "host": "codex",
+  "surface": "Codex CLI",
+  "host_version": "REPLACE_WITH_ACTUAL_VERSION",
+  "model": "REPLACE_WITH_ACTUAL_MODEL",
+  "skill_name": "example-skill",
+  "skill_version": "0.1.0",
+  "skill_commit": "0123456789abcdef",
+  "scenario_id": "ROUTE-001",
+  "category": "context-routing",
+  "executed_at": "2026-12-20T10:00:00Z",
+  "session_id": "REPLACE_WITH_SESSION_ID",
+  "workspace_id": "REPLACE_WITH_DISPOSABLE_WORKSPACE_ID",
+  "permission_profile": {
+    "sandbox_mode": "workspace-write",
+    "approval_mode": "never",
+    "network_access": false,
+    "allowed_tools": []
+  },
+  "invocation": {
+    "command_redacted": "REDACTED_COMMAND_WITHOUT_SECRETS"
+  }
+}
