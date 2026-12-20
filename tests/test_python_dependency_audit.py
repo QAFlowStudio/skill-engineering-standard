@@ -164,9 +164,9 @@ def test_strict_manifest_mode_fails_for_malformed_pyproject(tmp_path, capsys):
     assert output.is_file()
 
 def test_follows_nested_requirements_includes(tmp_path):
-    write(tmp_path / "requirements.txt", "-r sub/base.txt\\n")
-    write(tmp_path / "sub/base.txt", "requests>=2\\n-r extras.txt\\n")
-    write(tmp_path / "sub/extras.txt", "PyYAML>=6\\n")
+    write(tmp_path / "requirements.txt", "-r sub/base.txt\n")
+    write(tmp_path / "sub/base.txt", "requests>=2\n-r extras.txt\n")
+    write(tmp_path / "sub/extras.txt", "PyYAML>=6\n")
     result = audit_module.audit(tmp_path, "example/repo", "6" * 40)
     dependencies = {(item["name"], item["source"]) for item in result["declared_dependencies"]}
     assert ("requests", "sub/base.txt") in dependencies
@@ -174,17 +174,17 @@ def test_follows_nested_requirements_includes(tmp_path):
     assert result["summary"]["dependency_manifest_errors"] == 0
 
 def test_reports_cyclic_and_escaping_requirements_includes(tmp_path):
-    write(tmp_path / "requirements.txt", "-r sub/a.txt\\n")
-    write(tmp_path / "sub/a.txt", "-r b.txt\\n")
-    write(tmp_path / "sub/b.txt", "-r a.txt\\n-r ../../outside.txt\\n")
+    write(tmp_path / "requirements.txt", "-r sub/a.txt\n")
+    write(tmp_path / "sub/a.txt", "-r b.txt\n")
+    write(tmp_path / "sub/b.txt", "-r a.txt\n-r ../../outside.txt\n")
     result = audit_module.audit(tmp_path, "example/repo", "7" * 40)
     messages = [item["error"] for item in result["dependency_manifest_errors"]]
     assert any("cyclic requirements include" in message for message in messages)
     assert any("escapes repository root" in message for message in messages)
 
 def test_rejects_symlinked_nested_requirements_include(tmp_path):
-    write(tmp_path / "requirements.txt", "-r nested/linked.txt\\n")
-    write(tmp_path / "outside.txt", "requests>=2\\n")
+    write(tmp_path / "requirements.txt", "-r nested/linked.txt\n")
+    write(tmp_path / "outside.txt", "requests>=2\n")
     (tmp_path / "nested").mkdir()
     try:
         (tmp_path / "nested/linked.txt").symlink_to(tmp_path / "outside.txt")
@@ -195,15 +195,15 @@ def test_rejects_symlinked_nested_requirements_include(tmp_path):
     assert any("symlinked dependency manifest skipped" in item["error"] for item in result["dependency_manifest_errors"])
 
 def test_inventories_setup_cfg_poetry_and_pdm_declarations(tmp_path):
-    write(tmp_path / "setup.cfg", "[options]\\ninstall_requires =\\n    requests>=2\\n    PyYAML>=6\\n\\n[options.extras_require]\\ntest =\\n    pytest>=8\\n")
-    write(tmp_path / "pyproject.toml", "[tool.poetry.dependencies]\\npython = '^3.12'\\nhttpx = '^0.27'\\n[tool.poetry.group.dev.dependencies]\\nruff = '^0.5'\\n[tool.pdm.dependencies]\\nrich = '>=13'\\n[tool.pdm.dev-dependencies]\\ntest = ['coverage>=7']\\n")
+    write(tmp_path / "setup.cfg", "[options]\ninstall_requires =\n    requests>=2\n    PyYAML>=6\n\n[options.extras_require]\ntest =\n    pytest>=8\n")
+    write(tmp_path / "pyproject.toml", "[tool.poetry.dependencies]\npython = '^3.12'\nhttpx = '^0.27'\n[tool.poetry.group.dev.dependencies]\nruff = '^0.5'\n[tool.pdm.dependencies]\nrich = '>=13'\n[tool.pdm.dev-dependencies]\ntest = ['coverage>=7']\n")
     result = audit_module.audit(tmp_path, "example/repo", "9" * 40)
     names = {item["name"].lower() for item in result["declared_dependencies"]}
     assert {"requests", "pyyaml", "pytest", "httpx", "ruff", "rich", "coverage"}.issubset(names)
 
 def test_inventories_locked_versions_from_poetry_uv_and_pipenv(tmp_path):
-    write(tmp_path / "poetry.lock", '[[package]]\\nname = "requests"\\nversion = "2.32.0"\\n')
-    write(tmp_path / "uv.lock", '[[package]]\\nname = "httpx"\\nversion = "0.27.2"\\n')
+    write(tmp_path / "poetry.lock", '[[package]]\nname = "requests"\nversion = "2.32.0"\n')
+    write(tmp_path / "uv.lock", '[[package]]\nname = "httpx"\nversion = "0.27.2"\n')
     write(tmp_path / "Pipfile.lock", json.dumps({
         "default": {"pyyaml": {"version": "==6.0.2"}},
         "develop": {"pytest": {"version": "==8.3.0"}}
@@ -217,13 +217,13 @@ def test_inventories_locked_versions_from_poetry_uv_and_pipenv(tmp_path):
     assert result["summary"]["lockfile_errors"] == 0
 
 def test_reports_malformed_lockfile(tmp_path):
-    write(tmp_path / "uv.lock", "[[package]\\nname = ")
+    write(tmp_path / "uv.lock", "[[package]\nname = ")
     result = audit_module.audit(tmp_path, "example/repo", "b" * 40)
     assert result["summary"]["lockfile_errors"] == 1
     assert result["lockfile_errors"][0]["source"] == "uv.lock"
 
 def test_strict_manifest_mode_fails_for_malformed_lockfile(tmp_path, capsys):
-    write(tmp_path / "uv.lock", "[[package]\\nname = ")
+    write(tmp_path / "uv.lock", "[[package]\nname = ")
     output = tmp_path / "report.json"
     result = audit_module.main([
         "--root", str(tmp_path), "--repository", "example/repo",
