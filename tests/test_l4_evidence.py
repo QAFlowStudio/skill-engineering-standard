@@ -31,7 +31,9 @@ def valid_package(root):
                     "schema_version": "1.0", "run_id": f"{host}-{index}", "host": host,
                     "surface": "CLI", "host_version": "1.2.3", "model": "test-model",
                     "skill_name": "demo", "skill_version": "1.0.0",
-                    "skill_commit": "0123456789abcdef",
+                    "skill_commit": "0123456789abcdef", "package_sha256": "a" * 64,
+                    "scenario_set": "scenarios/v1", "operating_system": "test-os",
+                    "auth_method_category": "test-auth", "turn_count": 1, "exit_codes": [0],
                     "scenario_id": "REG-001" if index in (3, 4) else f"{category}-001",
                     "category": category, "executed_at": "2026-12-20T10:00:00Z",
                     "session_id": f"session-{host}-{index}", "workspace_id": f"workspace-{host}",
@@ -52,7 +54,7 @@ def valid_package(root):
                 run["recovery_evidence"] = evidence_file(root, f"{base}/recovery.txt", "recovered")
             runs.append(run)
         hosts.append({
-            "host": host, "surface": "CLI", "version": "1.2.3", "model": "test-model",
+            "host": host, "surface": "CLI", "version": "1.2.3", "model": "test-model", "package_sha256": "a" * 64,
             "installation_evidence": evidence_file(root, f"evidence/{host}/install.txt", "installed"),
             "discovery_evidence": evidence_file(root, f"evidence/{host}/discovery.txt", "discovered"),
             "runs": runs
