@@ -161,6 +161,32 @@ def test_run_manifest_must_match_evidence_package(tmp_path):
     errors = module.validate(tmp_path, write_manifest(tmp_path, data))
     assert any("run manifest model does not match" in error for error in errors)
 
+def test_pass_run_rejects_nonzero_turn_exit_code(tmp_path):
+    data = valid_package(tmp_path)
+    ref = data["hosts"][0]["runs"][0]["run_manifest_evidence"]["path"]
+    path = tmp_path / ref
+    manifest = json.loads(path.read_text(encoding="utf-8"))
+    manifest["exit_codes"] = [1]
+    content = json.dumps(manifest)
+    path.write_text(content, encoding="utf-8")
+    data["hosts"][0]["runs"][0]["run_manifest_evidence"]["sha256"] = hashlib.sha256(content.encode()).hexdigest()
+    errors = module.validate(tmp_path, write_manifest(tmp_path, data))
+    assert any("PASS run contains a non-zero turn exit code" in error for error in errors)
+
+
+def test_run_manifest_exit_code_count_must_match_turn_count(tmp_path):
+    data = valid_package(tmp_path)
+    ref = data["hosts"][0]["runs"][0]["run_manifest_evidence"]["path"]
+    path = tmp_path / ref
+    manifest = json.loads(path.read_text(encoding="utf-8"))
+    manifest["turn_count"] = 2
+    content = json.dumps(manifest)
+    path.write_text(content, encoding="utf-8")
+    data["hosts"][0]["runs"][0]["run_manifest_evidence"]["sha256"] = hashlib.sha256(content.encode()).hexdigest()
+    errors = module.validate(tmp_path, write_manifest(tmp_path, data))
+    assert any("exit_codes count does not match turn_count" in error for error in errors)
+
+
 def test_symlinked_evidence_file_is_rejected(tmp_path):
     data = valid_package(tmp_path)
     ref = data["hosts"][0]["runs"][0]["output_evidence"]["path"]
