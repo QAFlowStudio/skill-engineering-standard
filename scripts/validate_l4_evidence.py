@@ -15,6 +15,7 @@ from jsonschema import Draft202012Validator, FormatChecker
 
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMA = ROOT / "schemas" / "l4-evidence.schema.json"
+RUN_MANIFEST_SCHEMA = ROOT / "schemas" / "run-manifest.schema.json"
 REQUIRED_HOSTS = {"codex", "claude-code"}
 REQUIRED_CATEGORIES = {"context-routing", "uncertainty-handling", "failure-recovery", "regression"}
 
@@ -58,8 +59,22 @@ def validate(root: Path, evidence_file: Path) -> list[str]:
     collect(data)
     for item in evidence_items:
         relative = Path(item["path"])
-        target = (root / relative).resolve()
-        if relative.is_absolute() or not _inside(target, root):
+        if relative.is_absolute() or ".." in relative.parts:
+            errors.append(f"evidence path escapes project root: {item['path']}")
+            continue
+        candidate = root / relative
+        cursor = root
+        symlink_found = False
+        for part in relative.parts:
+            cursor = cursor / part
+            if cursor.is_symlink():
+                symlink_found = True
+                break
+        if symlink_found:
+            errors.append(f"evidence path contains a symlink: {item['path']}")
+            continue
+        target = candidate.resolve()
+        if not _inside(target, root):
             errors.append(f"evidence path escapes project root: {item['path']}")
             continue
         if not target.is_file():
@@ -76,8 +91,34 @@ def validate(root: Path, evidence_file: Path) -> list[str]:
         counts = Counter(run["scenario_id"] for run in host["runs"])
         if not any(count >= 2 for count in counts.values()):
             errors.append(f"{host['host']}: at least one scenario must be repeated to assess run variability")
+        run_ids = [run["run_id"] for run in host["runs"]]
+        if len(run_ids) != len(set(run_ids)):
+            errors.append(f"{host['host']}: run_id values must be unique")
         for run in host["runs"]:
             label = f"{host['host']}/{run['scenario_id']}/{run['run_id']}"
+            manifest_path = root / run["run_manifest_evidence"]["path"]
+            if manifest_path.is_file() and not manifest_path.is_symlink():
+                try:
+                    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+                    run_schema = json.loads(RUN_MANIFEST_SCHEMA.read_text(encoding="utf-8"))
+                    manifest_errors = list(Draft202012Validator(run_schema, format_checker=FormatChecker()).iter_errors(manifest))
+                    for issue in manifest_errors:
+                        errors.append(f"{label}: run manifest schema: {issue.message}")
+                    if not manifest_errors:
+                        expected = {
+                            "run_id": run["run_id"], "host": host["host"],
+                            "scenario_id": run["scenario_id"], "category": run["category"],
+                            "executed_at": run["executed_at"], "surface": host["surface"],
+                            "host_version": host["version"], "model": host["model"],
+                            "skill_name": data["evaluated_skill"]["name"],
+                            "skill_version": data["evaluated_skill"]["version"],
+                            "skill_commit": data["evaluated_skill"]["commit"],
+                        }
+                        for key, value in expected.items():
+                            if manifest.get(key) != value:
+                                errors.append(f"{label}: run manifest {key} does not match evidence package")
+                except (OSError, json.JSONDecodeError) as exc:
+                    errors.append(f"{label}: cannot read run manifest: {exc}")
             if run["status"] != "PASS":
                 errors.append(f"{label}: run status is {run['status']}, not PASS")
             for assertion in run["assertions"]:
