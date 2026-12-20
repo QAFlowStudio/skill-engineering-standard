@@ -38,3 +38,7 @@ L4 is supported only when:
 5. The report states the exact Skill commit, scenario-set version, host surfaces, host versions, models, run counts and limitations.
 
 Any FAIL, BLOCKED, NOT RUN, missing evidence, unresolved P0, or unverified host blocks the L4 claim. The project must remain at the highest lower level whose mandatory gates are all evidenced.
+
+## Execution procedure
+
+Use the [Real-Agent execution runbook](../evals/real-agent-execution-runbook.md) for isolated workspace preparation, Codex/Claude multi-turn session invocation, raw transcript capture, boundary-register diffs and reviewer checks. The runbook is operational guidance; executing it and reviewing the resulting evidence are still required.
