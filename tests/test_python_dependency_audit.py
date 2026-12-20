@@ -76,6 +76,23 @@ def test_skips_symlinked_python_files(tmp_path):
     assert result["symlinked_python_paths_skipped"] == ["linked.py"]
 
 
+def test_skips_symlinked_dependency_manifests_without_reading_targets(tmp_path):
+    outside_requirements = tmp_path / "outside-requirements.txt"
+    outside_pyproject = tmp_path / "outside-pyproject.toml"
+    write(outside_requirements, "requests>=2\\n")
+    write(outside_pyproject, "[project]\\ndependencies = ['dangerous-package']\\n")
+    (tmp_path / "requirements-external.txt").symlink_to(outside_requirements)
+    (tmp_path / "pyproject.toml").symlink_to(outside_pyproject)
+
+    result = audit_module.audit(tmp_path, "example/repo", "a" * 40)
+
+    assert result["declared_dependencies"] == []
+    assert result["summary"]["dependency_manifest_errors"] == 2
+    assert {item["source"] for item in result["dependency_manifest_errors"]} == {
+        "requirements-external.txt", "pyproject.toml"
+    }
+
+
 def test_normalizes_import_aliases_for_risk_and_dynamic_calls(tmp_path):
     write(tmp_path / "aliased.py", "import subprocess as proc\n"
           "import importlib as loader\n"
