@@ -1,6 +1,7 @@
 import hashlib
 import importlib.util
 import json
+import pytest
 from pathlib import Path
 from jsonschema import Draft202012Validator, FormatChecker
 
