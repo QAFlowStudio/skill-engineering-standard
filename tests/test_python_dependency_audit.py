@@ -74,3 +74,16 @@ def test_skips_symlinked_python_files(tmp_path):
     result = audit_module.audit(root, "example/repo", "f" * 40)
     assert result["files"] == []
     assert result["symlinked_python_paths_skipped"] == ["linked.py"]
+
+
+def test_normalizes_import_aliases_for_risk_and_dynamic_calls(tmp_path):
+    write(tmp_path / "aliased.py", "import subprocess as proc\\n"
+          "import importlib as loader\\n"
+          "from os import system as run\\n"
+          "loader.import_module('extension')\\n"
+          "proc.run(['true'])\\n"
+          "run('true')\\n")
+    result = audit_module.audit(tmp_path, "example/repo", "1" * 40)
+    record = result["files"][0]
+    assert record["dynamic_imports"][0]["literal_name"] == "extension"
+    assert {item["category"] for item in record["risk_calls"]} == {"process_execution", "shell_execution"}
