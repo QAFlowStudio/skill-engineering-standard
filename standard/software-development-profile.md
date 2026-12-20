@@ -46,10 +46,10 @@ The factory must not force all nine stages into every Skill. It should:
 
 A Skill that only helps write requirements must not claim code generation or deployment. A Skill that generates code must not claim it is production-ready without the relevant tests, review and release evidence.
 
-## Scenario validation\n\nThe initial versioned Agent scenario set is [software-development-lifecycle-v1](../evals/scenarios/software-development-lifecycle-v1.md). It covers end-to-end delivery, narrow-scope stage selection, production-change approval boundaries and truthful failure recovery. Its status is NOT RUN until actual Codex/Claude Code Agent executions are recorded.\n\n## Quality progression
+## Scenario validation\n\nThe initial versioned Agent scenario set is [software-development-lifecycle-v1](../evals/scenarios/software-development-lifecycle-v1.md). It covers end-to-end delivery, narrow-scope stage selection, production-change approval boundaries and truthful failure recovery. Its status is NOT RUN until actual Codex CLI and Claude Code CLI Agent executions are recorded.\n\n## Quality progression
 
 - **L3 — Engineered:** the selected lifecycle scope is implemented as a modular Skill project with contracts, justified tools, tests, CI, security boundaries, documentation, homepage README and host packaging; all mandatory L3 rubric criteria have evidence.
-- **L4 — Intelligent:** real Codex and/or Claude Code Agent runs demonstrate context-sensitive stage selection, observable decisions, requirement fidelity, code quality, test execution, safe failure recovery and truthful delivery reporting for declared scenarios.
+- **L4 — Intelligent:** real Codex CLI and Claude Code CLI Agent runs demonstrate context-sensitive stage selection, observable decisions, requirement fidelity, code quality, test execution, safe failure recovery and truthful delivery reporting for declared scenarios.
 - **L5 — Production:** sustained evaluation and operational feedback detect regressions, host/model drift and quality issues; verified improvements feed back into tests, assets and releases over time.
 
 These are specializations of the single L0–L5 maturity rubric, not a second scale. The rubric remains authoritative for cumulative criteria, P0 gates and evidence. A Skill must not claim a level solely because it covers a lifecycle stage or generates the corresponding files.
