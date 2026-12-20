@@ -4,7 +4,7 @@
   "title": "Skill Host Package Record",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema_version","skill_name","host_surface","scope","installation_state","source_manifest_sha256","files"],
+  "required": ["schema_version","skill_name","host_surface","scope","installation_state","source_manifest_sha256","package_sha256","files"],
   "properties": {
     "schema_version": {"const":"1.0"},
     "skill_name": {"type":"string","minLength":1},
@@ -13,6 +13,7 @@
     "installation_state": {"enum":["package_only","installed_not_invoked"]},
     "destination": {"type":"string","minLength":1},
     "source_manifest_sha256": {"type":"string","pattern":"^[a-f0-9]{64}$"},
+    "package_sha256": {"type":"string","pattern":"^[a-f0-9]{64}$"},
     "files": {
       "type":"array","minItems":2,
       "items":{"type":"object","additionalProperties":false,"required":["path","sha256"],"properties":{
