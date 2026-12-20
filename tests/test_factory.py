@@ -178,7 +178,8 @@ def test_confirmed_boundary_can_be_superseded_without_losing_history(tmp_path):
  assert old["statement"]=="Create requirements documents"
  assert new["status"]=="confirmed" and new["supersedes"]=="B001"
  assert old["proposal_source"]=="factory_request.in_scope"
- assert old["decision_source"]=="turn 1"
+ assert old["source"]=="factory_request.in_scope"
+ assert old["decision_source"]=="explicit confirmation in turn 4"
  assert [event["status"] for event in old["status_history"]]==["proposed","confirmed","superseded"]
  assert [event["status"] for event in new["status_history"]]==["proposed","confirmed"]
 
@@ -200,3 +201,17 @@ def test_critical_boundary_cannot_be_deferred(tmp_path):
  module.save(path,module.from_request({"out_of_scope":["Publish externally"]}))
  with pytest.raises(ValueError,match="only low-criticality"):
   module.decide(path,"B001","deferred","requester","turn 2","Not decided yet")
+
+def test_boundary_register_rejects_symlinked_parent_directory(tmp_path):
+ spec=importlib.util.spec_from_file_location("capability_boundaries",ROOT/"scripts/capability_boundaries.py")
+ module=importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
+ real=tmp_path/"real"; real.mkdir()
+ register=real/"boundary-register.json"
+ module.save(register,module.from_request({"in_scope":["Create requirements documents"]}))
+ link=tmp_path/"linked"
+ try:
+  link.symlink_to(real,target_is_directory=True)
+ except OSError:
+  return
+ with pytest.raises(ValueError,match="must not traverse symlinks"):
+  module.load(link/"boundary-register.json")
