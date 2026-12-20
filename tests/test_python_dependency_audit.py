@@ -35,6 +35,16 @@ def test_resolves_bare_imports_from_scripts_directory_as_local(tmp_path):
     assert record["local_dependency_closure"] == ["scripts.design_validation"]
 
 
+def test_does_not_guess_ambiguous_bare_local_module_names(tmp_path):
+    write(tmp_path / "scripts/shared.py", "VALUE = 'scripts'\n")
+    write(tmp_path / "plugins/shared.py", "VALUE = 'plugins'\n")
+    write(tmp_path / "consumer.py", "import shared\n")
+    result = audit_module.audit(tmp_path, "example/repo", "c" * 40)
+    record = next(item for item in result["files"] if item["path"] == "consumer.py")
+    assert {"name": "shared", "kind": "third_party_or_unresolved", "line": 1} in record["imports"]
+    assert record["local_dependency_closure"] == []
+
+
 def test_resolves_relative_import_and_dependency_closure(tmp_path):
     write(tmp_path / "pkg/__init__.py", "")
     write(tmp_path / "pkg/a.py", "from . import b\n")
