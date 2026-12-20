@@ -212,7 +212,9 @@ def declared_dependencies(root: Path) -> tuple[list[dict], list[dict]]:
             errors.append({"source": relative, "error": "symlinked dependency manifest skipped"})
             return
         resolved = path.resolve()
-        if not inside(resolved, root):
+        try:
+            resolved.relative_to(root)
+        except ValueError:
             errors.append({"source": relative, "error": "dependency manifest escapes repository root"})
             return
         if resolved in active:
