@@ -64,7 +64,9 @@ def from_request(request):
             items.append({"boundary_id": f"B{len(items)+1:03d}", "category": category,
                 "statement": statement, "status": "proposed",
                 "criticality": "critical" if category == "must_not_do" else "important",
-                "affected_scope": [key], "source": f"factory_request.{key}"})
+                "affected_scope": [key], "source": f"factory_request.{key}",
+                "proposal_source": f"factory_request.{key}", "proposed_at": now(),
+                "status_history": [{"status": "proposed", "actor": "factory", "source": f"factory_request.{key}", "occurred_at": now()}]})
     defaults = {
         "must_do": "Confirm the Skill's core responsibilities and primary deliverable(s).",
         "must_not_do": "Confirm explicit exclusions, adjacent-domain tasks and prohibited actions; do not infer blanket permission.",
@@ -75,7 +77,9 @@ def from_request(request):
             items.append({"boundary_id": f"B{len(items)+1:03d}", "category": category,
                 "statement": statement, "status": "proposed",
                 "criticality": "important" if category == "quality_improvement" else "critical",
-                "affected_scope": ["capability boundary confirmation"], "source": "factory_default"})
+                "affected_scope": ["capability boundary confirmation"], "source": "factory_default",
+                "proposal_source": "factory_default", "proposed_at": now(),
+                "status_history": [{"status": "proposed", "actor": "factory", "source": "factory_default", "occurred_at": now()}]})
     return {"schema_version":"1.0","review_policy":{
         "review_every_user_turn":True,"require_explicit_confirmation":True,
         "never_repeat_confirmed_boundaries":True,"never_expand_scope_silently":True},
@@ -90,7 +94,9 @@ def add(path, category, statement, criticality, affected_scope, source, supersed
         raise ValueError("a superseded boundary must reference an existing confirmed boundary")
     number = max([int(x["boundary_id"][1:]) for x in data["items"]] or [0]) + 1
     item = {"boundary_id":f"B{number:03d}","category":category,"statement":statement,
-        "status":"proposed","criticality":criticality,"affected_scope":affected_scope,"source":source}
+        "status":"proposed","criticality":criticality,"affected_scope":affected_scope,"source":source,
+        "proposal_source":source,"proposed_at":now(),
+        "status_history":[{"status":"proposed","actor":"factory","source":source,"occurred_at":now()}]}
     if supersedes:
         item["supersedes"] = supersedes
     data["items"].append(item)
@@ -113,6 +119,10 @@ def decide(path, boundary_id, status, actor, source, rationale=""):
         prior["status"] = "superseded"
         prior["superseded_by"] = boundary_id
         prior["superseded_at"] = now()
+        prior.setdefault("status_history", []).append({
+            "status": "superseded", "actor": actor, "source": source,
+            "occurred_at": prior["superseded_at"], "rationale": rationale
+        })
     if status == "deferred":
         if item["criticality"] != "low" or not rationale.strip():
             raise ValueError("only low-criticality boundaries may be deferred, with a rationale")
@@ -120,9 +130,20 @@ def decide(path, boundary_id, status, actor, source, rationale=""):
     item["status"] = status
     item["actor"] = actor
     item["decided_at"] = now()
-    item["source"] = source
+    item["decision_actor"] = actor
+    item["decision_source"] = source
+    item.setdefault("proposal_source", item.get("source", "legacy_unknown"))
+    item.setdefault("proposed_at", item.get("decided_at"))
     if status == "confirmed":
-        item["confirmed_at"] = now()
+        item["confirmed_at"] = item["decided_at"]
+    history = item.setdefault("status_history", [{
+        "status": "proposed", "actor": "legacy_import",
+        "source": item["proposal_source"], "occurred_at": item["proposed_at"]
+    }])
+    history.append({
+        "status": status, "actor": actor, "source": source,
+        "occurred_at": item["decided_at"], "rationale": rationale
+    })
     save(path,data)
     return item
 
