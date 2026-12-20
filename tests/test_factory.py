@@ -232,3 +232,19 @@ def test_factory_request_preserves_quality_improvements_as_separate_proposed_bou
  ]
  assert len({item["boundary_id"] for item in items})==len(items)
  assert module.unresolved(register)==items
+
+def test_create_task_persists_quality_improvement_as_proposed_boundary(tmp_path):
+ spec=importlib.util.spec_from_file_location("capability_boundaries",ROOT/"scripts/capability_boundaries.py")
+ module=importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
+ path=request_copy(tmp_path)
+ data=json.loads(path.read_text(encoding="utf-8"))
+ data["quality_improvements"]=["Improve readability without adding deliverables"]
+ path.write_text(json.dumps(data,ensure_ascii=False),encoding="utf-8")
+ assert validate_request(data)==[]
+ task_dir=_create_task(path,tmp_path/"workspace")
+ register=module.load(task_dir/"boundary-register.json")
+ quality=[item for item in register["items"] if item["category"]=="quality_improvement"]
+ assert len(quality)==1
+ assert quality[0]["statement"]=="Improve readability without adding deliverables"
+ assert quality[0]["status"]=="proposed"
+ assert quality[0]["source"]=="factory_request.quality_improvements"
