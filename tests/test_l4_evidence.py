@@ -185,3 +185,15 @@ def test_duplicate_run_ids_block_l4(tmp_path):
     data["hosts"][0]["runs"][1]["run_id"] = data["hosts"][0]["runs"][0]["run_id"]
     errors = module.validate(tmp_path, write_manifest(tmp_path, data))
     assert any("run_id values must be unique" in error for error in errors)
+
+def test_package_manifest_inventory_digest_must_match_host_record(tmp_path):
+    data = valid_package(tmp_path)
+    ref = data["hosts"][0]["package_manifest_evidence"]["path"]
+    path = tmp_path / ref
+    package = json.loads(path.read_text(encoding="utf-8"))
+    package["files"][0]["sha256"] = "e" * 64
+    content = json.dumps(package)
+    path.write_text(content, encoding="utf-8")
+    data["hosts"][0]["package_manifest_evidence"]["sha256"] = hashlib.sha256(content.encode()).hexdigest()
+    errors = module.validate(tmp_path, write_manifest(tmp_path, data))
+    assert any("package SHA-256 does not match canonical file inventory" in error for error in errors)
