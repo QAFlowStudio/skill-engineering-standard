@@ -110,11 +110,19 @@ def resolve_import(node: ast.Import | ast.ImportFrom, current_module: str, modul
     return [(name, node.lineno) for name in names if name]
 
 
+def local_module_name(name: str, modules: set[str]) -> str | None:
+    """Resolve both package-qualified imports and bare imports from source subdirectories."""
+    if name in modules:
+        return name
+    matches = sorted(module for module in modules if module.endswith("." + name))
+    return matches[0] if len(matches) == 1 else None
+
+
 def classify(name: str, modules: set[str]) -> str:
     top = name.split(".", 1)[0]
     if top in STDLIB:
         return "stdlib"
-    if name in modules or top in modules:
+    if local_module_name(name, modules) is not None:
         return "local"
     return "third_party_or_unresolved"
 
@@ -142,7 +150,12 @@ def analyze_file(path: Path, root: Path, modules: set[str]) -> dict:
     for node in ast.walk(tree):
         if isinstance(node, (ast.Import, ast.ImportFrom)):
             for name, line in resolve_import(node, record["module"], modules):
-                record["imports"].append({"name": name, "kind": classify(name, modules), "line": line})
+                local_name = local_module_name(name, modules)
+                record["imports"].append({
+                    "name": local_name or name,
+                    "kind": classify(name, modules),
+                    "line": line,
+                })
         elif isinstance(node, ast.Call):
             name = dotted_name(node.func)
             head, separator, tail = name.partition(".")
