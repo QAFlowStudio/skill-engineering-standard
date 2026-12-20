@@ -27,6 +27,7 @@ def valid_package(root):
                 "run_id": f"{host}-{index}", "executed_at": "2026-12-20T10:00:00Z",
                 "scenario_id": "REG-001" if index in (3, 4) else f"{category}-001",
                 "category": category, "status": "PASS",
+                "run_manifest_evidence": evidence_file(root, f"{base}/run-manifest.json", json.dumps({"host": host, "scenario": category})),
                 "input_evidence": evidence_file(root, f"{base}/input.txt", "input"),
                 "output_evidence": evidence_file(root, f"{base}/output.txt", "output"),
                 "invocation_evidence": evidence_file(root, f"{base}/invocation.txt", "invoke"),
