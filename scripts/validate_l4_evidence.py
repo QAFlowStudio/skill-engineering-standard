@@ -10,7 +10,7 @@ import hashlib
 import json
 import sys
 from collections import Counter
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from jsonschema import Draft202012Validator, FormatChecker
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -116,6 +116,8 @@ def validate(root: Path, evidence_file: Path) -> list[str]:
                         errors.append(f"{host['host']}: package manifest host surface does not match")
                     if package_record["skill_name"] != data["evaluated_skill"]["name"]:
                         errors.append(f"{host['host']}: package manifest Skill name does not match")
+                    if package_record["skill_version"] != data["evaluated_skill"]["version"]:
+                        errors.append(f"{host['host']}: package manifest Skill version does not match")
                     if package_record["package_sha256"] != host["package_sha256"]:
                         errors.append(f"{host['host']}: package manifest digest does not match host record")
                     paths = [item["path"] for item in package_record["files"]]
@@ -123,8 +125,15 @@ def validate(root: Path, evidence_file: Path) -> list[str]:
                         errors.append(f"{host['host']}: package manifest contains duplicate file paths")
                     if paths != sorted(paths):
                         errors.append(f"{host['host']}: package manifest file inventory is not sorted")
+                    for package_path in paths:
+                        normalized = PurePosixPath(package_path)
+                        if normalized.is_absolute() or ".." in normalized.parts or "\\" in package_path:
+                            errors.append(f"{host['host']}: package manifest contains an unsafe path: {package_path}")
                     if not {"SKILL.md", "skill-manifest.json"}.issubset(paths):
                         errors.append(f"{host['host']}: package manifest omits required Skill entrypoint files")
+                    manifest_entries = [item for item in package_record["files"] if item["path"] == "skill-manifest.json"]
+                    if manifest_entries and manifest_entries[0]["sha256"] != package_record["source_manifest_sha256"]:
+                        errors.append(f"{host['host']}: source manifest digest does not match packaged skill-manifest.json")
                     inventory_digest = hashlib.sha256(
                         json.dumps(package_record["files"], sort_keys=True, separators=(",", ":")).encode("utf-8")
                     ).hexdigest()
