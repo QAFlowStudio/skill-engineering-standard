@@ -37,6 +37,20 @@ def safe_file(root: Path, relative: Path, label: str) -> Path:
         raise ValueError(f"{label} file is missing or escapes repository: {relative}")
     return candidate
 
+def safe_target(root: Path, relative: Path, label: str) -> Path:
+    relative = Path(relative)
+    if relative.is_absolute() or ".." in relative.parts:
+        raise ValueError(f"{label} path must be repository-relative and must not traverse parents: {relative}")
+    candidate = root / relative
+    cursor = root
+    for part in relative.parts:
+        cursor = cursor / part
+        if cursor.is_symlink():
+            raise ValueError(f"{label} path must not traverse symlinks: {relative}")
+    if not inside(candidate.resolve(strict=False), root):
+        raise ValueError(f"{label} path must remain inside repository root")
+    return candidate
+
 def validate(data: dict, schema_path: Path, label: str) -> None:
     schema = load_json(schema_path)
     Draft202012Validator.check_schema(schema)
@@ -132,12 +146,8 @@ def main(argv=None) -> int:
     args = parser.parse_args(argv)
     root = Path(args.root).resolve()
     try:
-        request_path = (root / args.request).resolve()
-        output_path = (root / args.output).resolve()
-        if not inside(request_path, root) or not request_path.is_file():
-            raise ValueError("request file must exist inside repository root")
-        if not inside(output_path, root):
-            raise ValueError("output path must remain inside repository root")
+        request_path = safe_file(root, Path(args.request), "asset resolution request")
+        output_path = safe_target(root, Path(args.output), "asset lock output")
         lock = resolve_assets(root, load_json(request_path))
         output_path.parent.mkdir(parents=True, exist_ok=True)
         temporary = None
