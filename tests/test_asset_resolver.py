@@ -152,7 +152,7 @@ def test_symlinked_registry_is_rejected(tmp_path):
 def test_cli_rejects_symlinked_request_path(tmp_path):
     root = fixture_root(tmp_path)
     request = root / "request.json"
-    write(request, json.dumps({"host": "codex", "assets": [{"asset_id": "workflow.demo", "version": "1.0.0"}]}))
+    request.write_text(json.dumps({"host": "codex", "assets": [{"asset_id": "workflow.demo", "version": "1.0.0"}]}), encoding="utf-8")
     link = root / "request-link.json"
     try:
         link.symlink_to(request)
@@ -167,7 +167,7 @@ def test_cli_rejects_symlinked_output_path(tmp_path):
     request = root / "request.json"
     write(request, json.dumps({"host": "codex", "assets": [{"asset_id": "workflow.demo", "version": "1.0.0"}]}))
     target = root / "existing-lock.json"
-    write(target, "preserve")
+    target.write_text("preserve", encoding="utf-8")
     link = root / "asset-lock.json"
     try:
         link.symlink_to(target)
