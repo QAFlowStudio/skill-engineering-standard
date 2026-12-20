@@ -103,7 +103,7 @@ description: {json.dumps(summary, ensure_ascii=False)}
 5. Block only work dependent on an unresolved critical unknown. Continue independent work where safe and label limitations.
 6. Preserve source references and decision history. Update existing records by stable identifiers.
 7. Obtain human approval before external side effects, permission changes, publication or irreversible actions.
-8. Report completed, partial, blocked and unverified work truthfully.\n9. At every user turn, review the capability boundary register; identify new, changed or conflicting boundaries, distinguish quality improvements from scope expansion, and ask for explicit confirmation before changing responsibilities. Do not repeat questions about unchanged confirmed boundaries. Use `devtools/capability_boundaries.py` to preserve boundary decisions by stable ID.
+8. Report completed, partial, blocked and unverified work truthfully.\n9. At every user turn, review the capability boundary register; identify new, changed or conflicting boundaries, distinguish quality improvements from scope expansion, and ask for explicit confirmation before changing responsibilities. Do not repeat questions about unchanged confirmed boundaries. Use `scripts/capability_boundaries.py` to preserve boundary decisions by stable ID.
 
 ## Boundary review on every user turn
 
@@ -414,7 +414,7 @@ def validate(root: Path) -> list[str]:
                     errors.append("SKILL.md frontmatter requires name and description")
             except yaml.YAMLError as exc:
                 errors.append(f"invalid SKILL.md YAML: {exc}")
-    required = ["README.md","README.zh-CN.md","references/requirements-and-scope.md","references/capability-boundaries.md","docs/architecture-decisions.md","docs/capability-boundary-interaction.md","devtools/capability_boundaries.py","evals/scenarios/capability-boundary-interaction-v1.md","evals/scenarios/README.md","assets/workflow.svg","CHANGELOG.md"]
+    required = ["README.md","README.zh-CN.md","references/requirements-and-scope.md","references/capability-boundaries.md","references/capability-boundary-interaction.md","docs/architecture-decisions.md","docs/capability-boundary-interaction.md","devtools/capability_boundaries.py","scripts/capability_boundaries.py","schemas/capability-boundary.schema.json","evals/scenarios/capability-boundary-interaction-v1.md","evals/scenarios/README.md","assets/workflow.svg","CHANGELOG.md"]
     for item in required:
         if not (root / item).is_file():
             errors.append(f"missing generated artifact: {item}")
@@ -525,7 +525,10 @@ jobs:
         "schemas/skill-manifest.schema.json":MANIFEST_SCHEMA.read_text(encoding="utf-8"),
         "references/requirements-and-scope.md":scope,
         "docs/capability-boundary-interaction.md":(ROOT / "standard/capability-boundary-interaction-contract.md").read_text(encoding="utf-8").replace("schemas/capability-boundary.schema.json","../factory/capability-boundary.schema.json").replace("scripts/capability_boundaries.py","../devtools/capability_boundaries.py").replace("../evals/scenarios/capability-boundary-interaction-v1.md","../evals/scenarios/capability-boundary-interaction-v1.md"),
-        "devtools/capability_boundaries.py":(ROOT / "scripts/capability_boundaries.py").read_text(encoding="utf-8").replace('ROOT / "schemas/capability-boundary.schema.json"', 'ROOT / "factory/capability-boundary.schema.json"'),
+        "references/capability-boundary-interaction.md":(ROOT / "standard/capability-boundary-interaction-contract.md").read_text(encoding="utf-8").replace("schemas/capability-boundary.schema.json","../schemas/capability-boundary.schema.json").replace("scripts/capability_boundaries.py","../scripts/capability_boundaries.py").replace("The versioned scenario set `evals/scenarios/capability-boundary-interaction-v1.md` tests repeated turns, scope expansion, quality-only improvements, cross-domain boundaries, document-type separation, template confirmation, conflict handling and incremental updates. Passing schema or CLI tests does not prove that an Agent asks the right question; L4 requires real Codex and Claude Code interaction evidence.","The versioned scenario set is maintained in the development repository and is not included in the runtime package. Passing schema or CLI tests does not prove that an Agent asks the right question; L4 requires real Codex CLI and Claude Code CLI interaction evidence."),
+        "devtools/capability_boundaries.py": "from pathlib import Path\\nimport runpy\\nrunpy.run_path(str(Path(__file__).resolve().parents[1] / \"scripts/capability_boundaries.py\"), run_name=\"__main__\")\\n",
+        "scripts/capability_boundaries.py":(ROOT / "scripts/capability_boundaries.py").read_text(encoding="utf-8"),
+        "schemas/capability-boundary.schema.json":(ROOT / "schemas/capability-boundary.schema.json").read_text(encoding="utf-8"),
         "evals/scenarios/capability-boundary-interaction-v1.md":(ROOT / "evals/scenarios/capability-boundary-interaction-v1.md").read_text(encoding="utf-8").replace("../../standard/capability-boundary-interaction-contract.md","../../docs/capability-boundary-interaction.md"),
         "docs/architecture-decisions.md":"# Architecture decisions\n\n"+"\n".join(decisions_md)+"\n\nProposed records are not approvals.\n",
         "evals/scenarios/README.md":eval_readme,"evals/scenarios/SCN-001-template.md":eval_template,
@@ -539,7 +542,7 @@ jobs:
         "factory/decision-ledger.schema.json":(ROOT / "schemas/decision-ledger.schema.json").read_text(encoding="utf-8"),
         "factory/capability-boundary.schema.json":(ROOT / "schemas/capability-boundary.schema.json").read_text(encoding="utf-8"),
         "factory/boundary-register.json":json.dumps(boundary_register or {"schema_version":"1.0","review_policy":{"review_every_user_turn":True,"require_explicit_confirmation":True,"never_repeat_confirmed_boundaries":True,"never_expand_scope_silently":True},"items":[]},ensure_ascii=False,indent=2),
-        "references/capability-boundaries.md":"# Capability boundaries\n\nReview these boundaries on every user turn. Proposed items are not confirmed.\n\n"+boundary_md+"\n\nSee the [boundary interaction protocol](../docs/capability-boundary-interaction.md) and [machine-readable schema](../factory/capability-boundary.schema.json).\n",
+        "references/capability-boundaries.md":"# Capability boundaries\\n\\nReview these boundaries on every user turn. Proposed items are not confirmed.\\n\\n"+boundary_md+"\\n\\nSee the [boundary interaction protocol](capability-boundary-interaction.md) and [machine-readable schema](../schemas/capability-boundary.schema.json).\\n",
         "factory/architecture-decision.schema.json":ADR_SCHEMA.read_text(encoding="utf-8"),
         "factory/architecture-decisions.json":json.dumps(decisions,ensure_ascii=False,indent=2),
         **({"factory/task.json":json.dumps(task,ensure_ascii=False,indent=2), "factory/decision-ledger.json":json.dumps(ledger,ensure_ascii=False,indent=2), "factory/boundary-register.json":json.dumps(boundary_register,ensure_ascii=False,indent=2)} if task else {}),
