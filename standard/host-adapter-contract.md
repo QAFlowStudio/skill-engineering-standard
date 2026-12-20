@@ -21,6 +21,7 @@ Every generated Skill package MUST include:
 
 - SKILL.md with valid YAML frontmatter (name, description) and complete activation, workflow, input/output, boundaries and failure instructions;
 - skill-manifest.json with package identity, version, declared hosts and maturity claim;
+- an optional root-level `requirements.txt` declaring runtime Python dependencies used by packaged scripts (never copy development-only requirements by default);
 - runtime resources from the allowlisted references/, scripts/, schemas/ and assets/ directories;
 - no absolute paths, machine-specific assumptions, development-only files or dependencies on the factory workspace;
 - a package record with host surface, scope, sorted file inventory, per-file SHA-256 digests and a deterministic package SHA-256 derived from the canonical JSON encoding of that inventory (excluding `adapter-manifest.json` itself to avoid a self-referential digest);
@@ -71,7 +72,7 @@ scripts/package_skill.py provides the initial deterministic packaging layer:
 
 - validates the canonical Skill entrypoint, manifest and declared host compatibility;
 - rejects source symlinks and unsafe Codex metadata paths;
-- packages SKILL.md, the manifest and runtime resource directories while excluding README, tests, evals, CI and other development-only content;
+- packages SKILL.md, the manifest, an optional runtime `requirements.txt` and runtime resource directories while excluding README, tests, evals, CI and other development-only content;
 - records a package file inventory, per-file SHA-256 digests and a deterministic `package_sha256` over the sorted inventory (excluding `adapter-manifest.json` itself);
 - creates a package-only output by default;
 - installs only when the caller explicitly passes --install and chooses --scope project or --scope user;
@@ -84,7 +85,7 @@ Examples:
     python scripts/package_skill.py --source ./generated/example-skill --host claude-code-cli --output ./dist/example-skill-claude
     python scripts/package_skill.py --source ./generated/example-skill --host codex-cli --install --scope project --workspace .
 
-The initial packager copies the allowlisted runtime directories as a unit; it does not yet calculate a minimal transitive file closure, so those directories should contain only runtime dependencies. It does not install host software, inspect a running host, prove discovery, invoke the Skill or verify runtime permission behavior.
+The packager records the declared runtime dependency file but does not install Python dependencies on the user's behalf; host installation and dependency setup remain explicit. The initial packager copies the allowlisted runtime directories as a unit; it does not yet calculate a minimal transitive file closure, so those directories should contain only runtime dependencies. It does not install host software, inspect a running host, prove discovery, invoke the Skill or verify runtime permission behavior.
 
 ## 6. Packaging and host-validation pipeline
 
