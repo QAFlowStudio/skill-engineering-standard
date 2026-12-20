@@ -452,7 +452,7 @@ def main(argv=None) -> int:
     parser.add_argument("--commit", required=True, help="Immutable source commit SHA")
     parser.add_argument("--output", required=True, help="Output JSON path")
     parser.add_argument("--strict-parse", action="store_true", help="Return non-zero if any Python file fails to parse")
-    parser.add_argument("--strict-manifests", action="store_true", help="Return non-zero if a supported dependency manifest cannot be read or parsed")
+    parser.add_argument("--strict-manifests", action="store_true", help="Return non-zero if a supported dependency manifest or lockfile cannot be read or parsed")
     args = parser.parse_args(argv)
     try:
         result = audit(Path(args.root), args.repository, args.commit)
@@ -464,7 +464,7 @@ def main(argv=None) -> int:
               f"{result['summary']['risk_call_sites']} risk call site(s)")
         if args.strict_parse and result["summary"]["parse_errors"]:
             return 1
-        if args.strict_manifests and result["summary"]["dependency_manifest_errors"]:
+        if args.strict_manifests and (result["summary"]["dependency_manifest_errors"] or result["summary"]["lockfile_errors"]):
             return 1
         return 0
     except (OSError, ValueError) as exc:
