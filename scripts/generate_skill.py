@@ -264,7 +264,7 @@ See [architecture decisions](docs/architecture-decisions.md). Proposed decisions
 
 ## Verification
 
-Run `python -m pip install -r requirements-dev.txt`, then `python devtools/validate_project.py` and `python -m pytest -q`. Add domain-specific scenarios under `evals/scenarios/` before claiming behavioral coverage.
+Install runtime helper dependencies with `python -m pip install -r requirements.txt` when using the boundary CLI. For development checks, run `python -m pip install -r requirements-dev.txt`, then `python devtools/validate_project.py` and `python -m pytest -q`. Add domain-specific scenarios under `evals/scenarios/` before claiming behavioral coverage.
 
 ## Maturity and limitations
 
@@ -315,7 +315,7 @@ The manifest conservatively declares **L0**. Host compatibility is declared, not
 
 ## 评测与验证
 
-安装依赖后执行 `python devtools/validate_project.py` 和 `python -m pytest -q`。宣称具备行为覆盖前，必须补充领域评测场景。
+使用边界管理 CLI 前，先安装运行时依赖 `python -m pip install -r requirements.txt`。开发验证执行 `python -m pip install -r requirements-dev.txt`、`python devtools/validate_project.py` 和 `python -m pytest -q`。宣称具备行为覆盖前，必须补充领域评测场景。
 
 ## 成熟度与限制
 
