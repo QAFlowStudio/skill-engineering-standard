@@ -43,9 +43,16 @@ def _safe_evidence_file(root: Path, relative: Path) -> Path | None:
 
 def validate(root: Path, evidence_file: Path) -> list[str]:
     root = root.resolve()
-    evidence_file = (root / evidence_file).resolve() if not evidence_file.is_absolute() else evidence_file.resolve()
-    if not _inside(evidence_file, root) or not evidence_file.is_file():
-        return ["L4 evidence manifest must exist inside the project root"]
+    relative_evidence = evidence_file
+    if evidence_file.is_absolute():
+        try:
+            relative_evidence = evidence_file.relative_to(root)
+        except ValueError:
+            return ["L4 evidence manifest must exist inside the project root"]
+    safe_evidence = _safe_evidence_file(root, relative_evidence)
+    if safe_evidence is None:
+        return ["L4 evidence manifest must be a regular, non-symlink file inside the project root"]
+    evidence_file = safe_evidence
     try:
         data = json.loads(evidence_file.read_text(encoding="utf-8"))
         schema = json.loads(SCHEMA.read_text(encoding="utf-8"))
