@@ -312,3 +312,11 @@ def test_package_manifest_rejects_symlinked_inventory_file(tmp_path):
         return
     errors = module.validate(tmp_path, write_manifest(tmp_path, data))
     assert any("packaged file is missing, unsafe or symlinked: SKILL.md" in error for error in errors)
+
+
+def test_package_manifest_rejects_unlisted_extra_package_files(tmp_path):
+    data = valid_package(tmp_path)
+    package_root = tmp_path / "evidence/codex/package"
+    (package_root / "unlisted.txt").write_text("not in inventory", encoding="utf-8")
+    errors = module.validate(tmp_path, write_manifest(tmp_path, data))
+    assert any("package contains an unlisted file: unlisted.txt" in error for error in errors)
