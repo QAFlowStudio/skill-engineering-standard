@@ -145,7 +145,7 @@ def validate(root: Path, evidence_file: Path) -> list[str]:
                             or re.match(r"^[A-Za-z]:", decoded_path)
                         ):
                             errors.append(f"{host['host']}: package manifest contains an unsafe path: {package_path}")
-                        normalized_paths.append(normalized.as_posix())
+                        normalized_paths.append(normalized.as_posix().casefold())
                     if len(normalized_paths) != len(set(normalized_paths)):
                         errors.append(f"{host['host']}: package manifest contains colliding normalized paths")
                     if not {"SKILL.md", "skill-manifest.json"}.issubset(paths):
