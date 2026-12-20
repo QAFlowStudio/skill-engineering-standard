@@ -92,3 +92,10 @@ def test_recovery_category_requires_recovery_evidence(tmp_path):
 def test_evidence_manifest_cannot_escape_project_root(tmp_path):
     outside = tmp_path.parent / "outside.json"; outside.write_text("{}", encoding="utf-8")
     assert module.validate(tmp_path, outside) == ["L4 evidence manifest must exist inside the project root"]
+
+
+def test_missing_run_manifest_evidence_blocks_l4(tmp_path):
+    data = valid_package(tmp_path)
+    data["hosts"][0]["runs"][0].pop("run_manifest_evidence")
+    errors = module.validate(tmp_path, write_manifest(tmp_path, data))
+    assert any("run_manifest_evidence" in error for error in errors)
