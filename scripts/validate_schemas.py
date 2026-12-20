@@ -15,6 +15,7 @@ PAIRS=[
  ("schemas/architecture-decision.schema.json","templates/architecture-decision.json"),
  ("schemas/host-package.schema.json","templates/host-package.json"),
  ("schemas/capability-boundary.schema.json","templates/capability-boundary.json"),
+ ("schemas/run-manifest.schema.json","templates/run-manifest.json"),
 ]
 def main():
  errors=[]
