@@ -95,6 +95,25 @@
             "type": "string",
             "minLength": 1
           },
+          "proposal_source": {"type": "string", "minLength": 1},
+          "proposed_at": {"type": "string", "format": "date-time"},
+          "decision_source": {"type": "string", "minLength": 1},
+          "decision_actor": {"type": "string", "minLength": 1},
+          "status_history": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["status", "actor", "source", "occurred_at"],
+              "properties": {
+                "status": {"enum": ["proposed", "confirmed", "rejected", "deferred", "superseded"]},
+                "actor": {"type": "string", "minLength": 1},
+                "source": {"type": "string", "minLength": 1},
+                "occurred_at": {"type": "string", "format": "date-time"},
+                "rationale": {"type": "string"}
+              }
+            }
+          },
           "actor": {
             "type": "string",
             "minLength": 1
