@@ -154,6 +154,12 @@ def test_generated_candidate_packages_for_both_declared_hosts(tmp_path):
         package,record=adapter.package(source,host,tmp_path/host)
         assert (package/"SKILL.md").is_file()
         assert (package/"skill-manifest.json").is_file()
+        assert (package/"scripts/capability_boundaries.py").is_file()
+        assert (package/"schemas/capability-boundary.schema.json").is_file()
+        assert (package/"references/capability-boundary-interaction.md").is_file()
+        assert "scripts/capability_boundaries.py" in (package/"SKILL.md").read_text(encoding="utf-8")
+        assert "docs/capability-boundary-interaction.md" not in (package/"references/capability-boundaries.md").read_text(encoding="utf-8")
+        assert len(record["package_sha256"])==64
         assert not (package/"README.md").exists()
         assert not (package/"tests").exists()
         assert not (package/"evals").exists()
