@@ -2,6 +2,8 @@
 
 This roadmap is the execution backlog for evolving the standard repository into a production-capable Skill Factory. Statuses describe repository implementation, not maturity certification.
 
+Latest quality review and remediation record: [quality-remediation-2026-12-20](../reports/quality-remediation-2026-12-20.md). It records implemented fixes separately from the remaining L3/L4/L5 acceptance work.
+
 ## Delivery principles
 
 - Keep the core domain-neutral for any professional domain; the three QAFlowStudio Skills are reference samples, not the product boundary.
