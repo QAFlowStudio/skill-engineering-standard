@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import argparse
 import ast
+import configparser
+import shlex
 import hashlib
 import json
 import re
@@ -181,28 +183,109 @@ def analyze_file(path: Path, root: Path, modules: set[str]) -> dict:
 def declared_dependencies(root: Path) -> tuple[list[dict], list[dict]]:
     found = {}
     errors = []
+    visited: set[Path] = set()
+
+    def add_declaration(declaration: str, source: str, line_no=None, group=None):
+        stripped = declaration.strip()
+        if not stripped or stripped.startswith("#"):
+            return
+        match = REQ_NAME.match(stripped)
+        if not match:
+            errors.append({"source": source, "line": line_no, "error": f"unsupported dependency declaration: {stripped}"})
+            return
+        name = match.group(1)
+        key = (name.lower().replace("_", "-"), source, line_no if line_no is not None else str(group))
+        item = {"name": name, "source": source, "declaration": stripped}
+        if line_no is not None:
+            item["line"] = line_no
+        if group is not None:
+            item["group"] = group
+        found[key] = item
+
+    def parse_requirements(path: Path, active: set[Path]):
+        try:
+            relative = path.relative_to(root).as_posix()
+        except ValueError:
+            errors.append({"source": str(path), "error": "nested requirements include escapes repository root"})
+            return
+        if path.is_symlink():
+            errors.append({"source": relative, "error": "symlinked dependency manifest skipped"})
+            return
+        resolved = path.resolve()
+        if not inside(resolved, root):
+            errors.append({"source": relative, "error": "dependency manifest escapes repository root"})
+            return
+        if resolved in active:
+            errors.append({"source": relative, "error": "cyclic requirements include detected"})
+            return
+        if resolved in visited:
+            return
+        if not resolved.is_file():
+            errors.append({"source": relative, "error": "included requirements file does not exist"})
+            return
+        try:
+            lines = resolved.read_text(encoding="utf-8").splitlines()
+        except (OSError, UnicodeError) as exc:
+            errors.append({"source": relative, "error": f"{type(exc).__name__}: {exc}"})
+            return
+        visited.add(resolved)
+        active.add(resolved)
+        try:
+            for line_no, line in enumerate(lines, 1):
+                stripped = line.strip()
+                if not stripped or stripped.startswith("#"):
+                    continue
+                try:
+                    tokens = shlex.split(stripped, comments=True)
+                except ValueError as exc:
+                    errors.append({"source": relative, "line": line_no, "error": f"invalid requirement syntax: {exc}"})
+                    continue
+                if not tokens:
+                    continue
+                option = tokens[0]
+                include = None
+                if option in {"-r", "--requirement", "-c", "--constraint"}:
+                    include = tokens[1] if len(tokens) > 1 else None
+                elif option.startswith("--requirement=") or option.startswith("--constraint="):
+                    include = option.split("=", 1)[1]
+                elif option.startswith("-r") and len(option) > 2:
+                    include = option[2:]
+                elif option.startswith("-c") and len(option) > 2:
+                    include = option[2:]
+                if include is not None:
+                    include_path = (resolved.parent / include).resolve(strict=False)
+                    parse_requirements(include_path, active)
+                    continue
+                if option.startswith("-"):
+                    if option in {"-e", "--editable"} or "://" in option:
+                        errors.append({"source": relative, "line": line_no, "error": f"editable or remote requirement needs manual review: {stripped}"})
+                    continue
+                add_declaration(stripped, relative, line_no=line_no)
+        finally:
+            active.remove(resolved)
+
     for path in sorted(root.rglob("requirements*.txt")):
         if any(part.startswith(".") for part in path.relative_to(root).parts):
             continue
-        if path.is_symlink():
-            errors.append({"source": path.relative_to(root).as_posix(), "error": "symlinked dependency manifest skipped"})
-            continue
+        parse_requirements(path, set())
+
+    setup_cfg = root / "setup.cfg"
+    if setup_cfg.is_symlink():
+        errors.append({"source": "setup.cfg", "error": "symlinked dependency manifest skipped"})
+    elif setup_cfg.is_file():
         try:
-            lines = path.read_text(encoding="utf-8").splitlines()
-        except (OSError, UnicodeError) as exc:
-            errors.append({"source": path.relative_to(root).as_posix(), "error": f"{type(exc).__name__}: {exc}"})
-            continue
-        for line_no, line in enumerate(lines, 1):
-            stripped = line.strip()
-            if not stripped or stripped.startswith(("#", "-", "--")):
-                continue
-            match = REQ_NAME.match(stripped)
-            if match:
-                name = match.group(1)
-                found[(name.lower().replace("_", "-"), path.relative_to(root).as_posix(), line_no)] = {
-                    "name": name, "source": path.relative_to(root).as_posix(), "line": line_no,
-                    "declaration": stripped,
-                }
+            parser = configparser.ConfigParser()
+            parser.read_string(setup_cfg.read_text(encoding="utf-8"))
+            options = parser["options"] if parser.has_section("options") else {}
+            for declaration in str(options.get("install_requires", "")).splitlines():
+                add_declaration(declaration, "setup.cfg", group="runtime")
+            extras = parser["options.extras_require"] if parser.has_section("options.extras_require") else {}
+            for group, declarations in extras.items():
+                for declaration in declarations.splitlines():
+                    add_declaration(declaration, "setup.cfg", group=f"optional:{group}")
+        except (OSError, UnicodeError, configparser.Error) as exc:
+            errors.append({"source": "setup.cfg", "error": f"{type(exc).__name__}: {exc}"})
+
     pyproject = root / "pyproject.toml"
     if pyproject.is_symlink():
         errors.append({"source": "pyproject.toml", "error": "symlinked dependency manifest skipped"})
@@ -214,12 +297,34 @@ def declared_dependencies(root: Path) -> tuple[list[dict], list[dict]]:
             groups.update({f"optional:{key}": values for key, values in project.get("optional-dependencies", {}).items()})
             for group, values in groups.items():
                 for declaration in values:
-                    match = REQ_NAME.match(declaration)
-                    if match:
-                        name = match.group(1)
-                        key = (name.lower().replace("_", "-"), "pyproject.toml", group)
-                        found[key] = {"name": name, "source": "pyproject.toml", "group": group, "declaration": declaration}
-        except (OSError, UnicodeError, tomllib.TOMLDecodeError) as exc:
+                    add_declaration(declaration, "pyproject.toml", group=group)
+
+            poetry = data.get("tool", {}).get("poetry", {})
+            poetry_groups = {"poetry:runtime": poetry.get("dependencies", {})}
+            poetry_groups.update({
+                f"poetry:{group_name}": group_data.get("dependencies", {})
+                for group_name, group_data in poetry.get("group", {}).items()
+            })
+            for group, dependencies in poetry_groups.items():
+                for name, value in dependencies.items():
+                    if name.lower() == "python":
+                        continue
+                    version = value.get("version", "") if isinstance(value, dict) else value
+                    add_declaration(f"{name} {version}".strip(), "pyproject.toml", group=group)
+
+            pdm = data.get("tool", {}).get("pdm", {})
+            pdm_groups = {"pdm:runtime": pdm.get("dependencies", {})}
+            pdm_groups.update({f"pdm:optional:{name}": values for name, values in pdm.get("optional-dependencies", {}).items()})
+            pdm_groups.update({f"pdm:dev:{name}": values for name, values in pdm.get("dev-dependencies", {}).items()})
+            for group, dependencies in pdm_groups.items():
+                if isinstance(dependencies, list):
+                    for declaration in dependencies:
+                        add_declaration(declaration, "pyproject.toml", group=group)
+                elif isinstance(dependencies, dict):
+                    for name, value in dependencies.items():
+                        version = value.get("version", "") if isinstance(value, dict) else value
+                        add_declaration(f"{name} {version}".strip(), "pyproject.toml", group=group)
+        except (OSError, UnicodeError, tomllib.TOMLDecodeError, AttributeError, TypeError) as exc:
             errors.append({"source": "pyproject.toml", "error": f"{type(exc).__name__}: {exc}"})
     return (
         sorted(found.values(), key=lambda item: (item["name"].lower(), item["source"], str(item.get("line", item.get("group", ""))))),
