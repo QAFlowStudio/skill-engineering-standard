@@ -55,7 +55,7 @@ def test_codex_package_contains_runtime_files_and_optional_metadata(tmp_path):
     assert not (out/".github").exists()
     assert record["host_surface"]=="codex-cli"
     assert record["installation_state"]=="package_only"
-    assert record["skill_version"]=="1.0.0"
+    assert record["skill_version"]=="0.1.0"
     expected=hashlib.sha256(json.dumps(record["files"],sort_keys=True,separators=(",",":")).encode("utf-8")).hexdigest()
     assert record["package_sha256"]==expected
     assert len(record["package_sha256"])==64
