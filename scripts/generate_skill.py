@@ -410,7 +410,7 @@ def validate(root: Path) -> list[str]:
                     errors.append("SKILL.md frontmatter requires name and description")
             except yaml.YAMLError as exc:
                 errors.append(f"invalid SKILL.md YAML: {exc}")
-    required = ["README.md","README.zh-CN.md","references/requirements-and-scope.md","references/capability-boundaries.md","references/capability-boundary-interaction.md","docs/architecture-decisions.md","docs/capability-boundary-interaction.md","devtools/capability_boundaries.py","scripts/capability_boundaries.py","schemas/capability-boundary.schema.json","evals/scenarios/capability-boundary-interaction-v1.md","evals/scenarios/README.md","assets/workflow.svg","requirements.txt","CHANGELOG.md"]
+    required = ["README.md","README.zh-CN.md","references/requirements-and-scope.md","references/capability-boundaries.md","references/capability-boundary-interaction.md","docs/architecture-decisions.md","docs/capability-boundary-interaction.md","devtools/capability_boundaries.py","scripts/capability_boundaries.py","schemas/capability-boundary.schema.json","evals/scenarios/capability-boundary-interaction-v1.md","evals/scenarios/README.md","assets/workflow.svg","CHANGELOG.md"]
     for item in required:
         if not (root / item).is_file():
             errors.append(f"missing generated artifact: {item}")
@@ -524,7 +524,7 @@ jobs:
         "references/capability-boundary-interaction.md":(ROOT / "standard/capability-boundary-interaction-contract.md").read_text(encoding="utf-8").replace("schemas/capability-boundary.schema.json","../schemas/capability-boundary.schema.json").replace("scripts/capability_boundaries.py","../scripts/capability_boundaries.py").replace("The versioned scenario set `evals/scenarios/capability-boundary-interaction-v1.md` tests repeated turns, scope expansion, quality-only improvements, cross-domain boundaries, document-type separation, template confirmation, conflict handling and incremental updates. Passing schema or CLI tests does not prove that an Agent asks the right question; L4 requires real Codex and Claude Code interaction evidence.","The versioned scenario set is maintained in the development repository and is not included in the runtime package. Passing schema or CLI tests does not prove that an Agent asks the right question; L4 requires real Codex CLI and Claude Code CLI interaction evidence."),
         "devtools/capability_boundaries.py": "from pathlib import Path\nimport runpy\nrunpy.run_path(str(Path(__file__).resolve().parents[1] / \"scripts/capability_boundaries.py\"), run_name=\"__main__\")\n",
         "scripts/capability_boundaries.py":(ROOT / "scripts/capability_boundaries.py").read_text(encoding="utf-8"),
-        "requirements.txt":"jsonschema>=4.21,<5\n",
+        "requirements.txt":"jsonschema==4.26.0\\n",
         "schemas/capability-boundary.schema.json":(ROOT / "schemas/capability-boundary.schema.json").read_text(encoding="utf-8"),
         "evals/scenarios/capability-boundary-interaction-v1.md":(ROOT / "evals/scenarios/capability-boundary-interaction-v1.md").read_text(encoding="utf-8").replace("../../standard/capability-boundary-interaction-contract.md","../../docs/capability-boundary-interaction.md"),
         "docs/architecture-decisions.md":"# Architecture decisions\n\n"+"\n".join(decisions_md)+"\n\nProposed records are not approvals.\n",
