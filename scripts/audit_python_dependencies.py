@@ -171,6 +171,9 @@ def declared_dependencies(root: Path) -> tuple[list[dict], list[dict]]:
     for path in sorted(root.rglob("requirements*.txt")):
         if any(part.startswith(".") for part in path.relative_to(root).parts):
             continue
+        if path.is_symlink():
+            errors.append({"source": path.relative_to(root).as_posix(), "error": "symlinked dependency manifest skipped"})
+            continue
         try:
             lines = path.read_text(encoding="utf-8").splitlines()
         except (OSError, UnicodeError) as exc:
@@ -188,7 +191,9 @@ def declared_dependencies(root: Path) -> tuple[list[dict], list[dict]]:
                     "declaration": stripped,
                 }
     pyproject = root / "pyproject.toml"
-    if pyproject.is_file():
+    if pyproject.is_symlink():
+        errors.append({"source": "pyproject.toml", "error": "symlinked dependency manifest skipped"})
+    elif pyproject.is_file():
         try:
             data = tomllib.loads(pyproject.read_text(encoding="utf-8"))
             project = data.get("project", {})
