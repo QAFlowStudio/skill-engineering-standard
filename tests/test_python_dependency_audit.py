@@ -99,26 +99,26 @@ def test_from_imported_function_is_not_misreported_as_a_module(tmp_path):
 
 
 def test_reports_malformed_dependency_manifest_and_inventory_hash(tmp_path):
-    write(tmp_path / "pkg.py", "VALUE = 1\\n")
-    write(tmp_path / "pyproject.toml", "[project\\n")
+    write(tmp_path / "pkg.py", "VALUE = 1\n")
+    write(tmp_path / "pyproject.toml", "[project\n")
     first = audit_module.audit(tmp_path, "example/repo", "3" * 40)
     assert first["summary"]["dependency_manifest_errors"] == 1
     assert first["dependency_manifest_errors"][0]["source"] == "pyproject.toml"
     original_hash = first["python_source_inventory_sha256"]
-    write(tmp_path / "pkg.py", "VALUE = 2\\n")
+    write(tmp_path / "pkg.py", "VALUE = 2\n")
     second = audit_module.audit(tmp_path, "example/repo", "3" * 40)
     assert second["python_source_inventory_sha256"] != original_hash
 
 
 def test_scanner_does_not_execute_scanned_python_files(tmp_path):
     marker = tmp_path / "executed.txt"
-    write(tmp_path / "danger.py", f"from pathlib import Path\\nPath({str(marker)!r}).write_text('executed')\\n")
+    write(tmp_path / "danger.py", f"from pathlib import Path\nPath({str(marker)!r}).write_text('executed')\n")
     audit_module.audit(tmp_path, "example/repo", "4" * 40)
     assert not marker.exists()
 
 
 def test_strict_manifest_mode_fails_for_malformed_pyproject(tmp_path, capsys):
-    write(tmp_path / "pyproject.toml", "[project\\n")
+    write(tmp_path / "pyproject.toml", "[project\n")
     output = tmp_path / "report.json"
     result = audit_module.main([
         "--root", str(tmp_path), "--repository", "example/repo",
