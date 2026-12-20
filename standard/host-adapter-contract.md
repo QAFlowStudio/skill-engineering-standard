@@ -23,7 +23,7 @@ Every generated Skill package MUST include:
 - skill-manifest.json with package identity, version, declared hosts and maturity claim;
 - runtime resources from the allowlisted references/, scripts/, schemas/ and assets/ directories;
 - no absolute paths, machine-specific assumptions, development-only files or dependencies on the factory workspace;
-- a package record with host surface, scope, file inventory and SHA-256 digests;
+- a package record with host surface, scope, sorted file inventory, per-file SHA-256 digests and a deterministic package SHA-256 derived from the canonical JSON encoding of that inventory;
 - installation and verification instructions for each target host;
 - tests proving all referenced files exist and package paths are safe.
 
@@ -72,7 +72,7 @@ scripts/package_skill.py provides the initial deterministic packaging layer:
 - validates the canonical Skill entrypoint, manifest and declared host compatibility;
 - rejects source symlinks and unsafe Codex metadata paths;
 - packages SKILL.md, the manifest and runtime resource directories while excluding README, tests, evals, CI and other development-only content;
-- records a package file inventory and SHA-256 digests;
+- records a package file inventory, per-file SHA-256 digests and a deterministic `package_sha256` over the sorted inventory;
 - creates a package-only output by default;
 - installs only when the caller explicitly passes --install and chooses --scope project or --scope user;
 - refuses to overwrite existing destinations;
