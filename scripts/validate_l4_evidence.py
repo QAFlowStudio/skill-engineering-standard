@@ -158,6 +158,27 @@ def validate(root: Path, evidence_file: Path) -> list[str]:
                     ).hexdigest()
                     if inventory_digest != host["package_sha256"]:
                         errors.append(f"{host['host']}: package SHA-256 does not match canonical file inventory")
+                    package_root = package_relative.parent
+                    for entry in package_record["files"]:
+                        raw_path = entry["path"]
+                        decoded_path = unquote(raw_path)
+                        normalized = PurePosixPath(decoded_path)
+                        unsafe = (
+                            normalized.is_absolute()
+                            or ".." in normalized.parts
+                            or "\\" in raw_path
+                            or re.match(r"^[A-Za-z]:", decoded_path)
+                        )
+                        if unsafe:
+                            continue
+                        member_relative = package_root / Path(*normalized.parts)
+                        member_path = _safe_evidence_file(root, member_relative)
+                        if member_path is None:
+                            errors.append(f"{host['host']}: packaged file is missing, unsafe or symlinked: {raw_path}")
+                            continue
+                        actual_digest = hashlib.sha256(member_path.read_bytes()).hexdigest()
+                        if actual_digest != entry["sha256"]:
+                            errors.append(f"{host['host']}: packaged file digest mismatch: {raw_path}")
             except (OSError, json.JSONDecodeError) as exc:
                 errors.append(f"{host['host']}: cannot read package manifest: {exc}")
         categories = {run["category"] for run in host["runs"]}
