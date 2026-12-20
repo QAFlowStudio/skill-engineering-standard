@@ -10,8 +10,8 @@ jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
           cache: pip
@@ -43,26 +43,26 @@ jobs:
   reference-source-audit:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - name: Checkout pinned testcase-design-assistant source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           repository: QAFlowStudio/testcase-design-assistant
           ref: d35c696c86e68726bad2662a6021fb1ab2213a03
           path: audit-sources/testcase-design-assistant
           persist-credentials: false
       - name: Checkout pinned testcase-executor-assistant source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           repository: QAFlowStudio/testcase-executor-assistant
           ref: 4437e77f34eedde3d08d1aa32a55b2ea85d0cf26
           path: audit-sources/testcase-executor-assistant
           persist-credentials: false
       - name: Checkout pinned doc-edit-assistant source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           repository: QAFlowStudio/doc-edit-assistant
           ref: 093426c9665b9396addaacffa06be842bc0a2b0b
