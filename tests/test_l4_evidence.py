@@ -233,3 +233,15 @@ def test_package_source_manifest_digest_must_match_inventory_entry(tmp_path):
     data["hosts"][0]["package_manifest_evidence"]["sha256"] = hashlib.sha256(content.encode()).hexdigest()
     errors = module.validate(tmp_path, write_manifest(tmp_path, data))
     assert any("source manifest digest does not match" in error for error in errors)
+
+def test_top_level_evidence_manifest_symlink_is_rejected(tmp_path):
+    manifest = write_manifest(tmp_path, valid_package(tmp_path))
+    outside = tmp_path.parent / "outside-l4-evidence.json"
+    outside.write_text(manifest.read_text(encoding="utf-8"), encoding="utf-8")
+    manifest.unlink()
+    try:
+        manifest.symlink_to(outside)
+    except OSError:
+        return
+    errors = module.validate(tmp_path, Path("l4-evidence.json"))
+    assert any("non-symlink file" in error for error in errors)
