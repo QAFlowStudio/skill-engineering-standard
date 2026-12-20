@@ -103,7 +103,7 @@ description: {json.dumps(summary, ensure_ascii=False)}
 5. Block only work dependent on an unresolved critical unknown. Continue independent work where safe and label limitations.
 6. Preserve source references and decision history. Update existing records by stable identifiers.
 7. Obtain human approval before external side effects, permission changes, publication or irreversible actions.
-8. Report completed, partial, blocked and unverified work truthfully.\n9. At every user turn, review the capability boundary register; identify new, changed or conflicting boundaries, distinguish quality improvements from scope expansion, and ask for explicit confirmation before changing responsibilities. Do not repeat questions about unchanged confirmed boundaries. Use `scripts/capability_boundaries.py` to preserve boundary decisions by stable ID.
+8. Report completed, partial, blocked and unverified work truthfully.\n9. At every user turn, review the capability boundary register; identify new, changed or conflicting boundaries, distinguish quality improvements from scope expansion, and ask for explicit confirmation before changing responsibilities. Do not repeat questions about unchanged confirmed boundaries. Use `scripts/capability_boundaries.py` to preserve boundary decisions by stable ID; install its declared runtime dependency with `python -m pip install -r requirements.txt` before invoking the CLI.
 
 ## Boundary review on every user turn
 
@@ -143,10 +143,6 @@ Review the boundary register on every user turn. Proposed items are not confirme
 
 ### Out of scope
 {md_list(request['out_of_scope'])}
-
-## Capability boundaries
-
-{boundary_md}
 
 ## Inputs and outputs
 
@@ -527,7 +523,7 @@ jobs:
         "docs/capability-boundary-interaction.md":(ROOT / "standard/capability-boundary-interaction-contract.md").read_text(encoding="utf-8").replace("schemas/capability-boundary.schema.json","../factory/capability-boundary.schema.json").replace("scripts/capability_boundaries.py","../devtools/capability_boundaries.py").replace("../evals/scenarios/capability-boundary-interaction-v1.md","../evals/scenarios/capability-boundary-interaction-v1.md"),
         "references/capability-boundary-interaction.md":(ROOT / "standard/capability-boundary-interaction-contract.md").read_text(encoding="utf-8").replace("schemas/capability-boundary.schema.json","../schemas/capability-boundary.schema.json").replace("scripts/capability_boundaries.py","../scripts/capability_boundaries.py").replace("The versioned scenario set `evals/scenarios/capability-boundary-interaction-v1.md` tests repeated turns, scope expansion, quality-only improvements, cross-domain boundaries, document-type separation, template confirmation, conflict handling and incremental updates. Passing schema or CLI tests does not prove that an Agent asks the right question; L4 requires real Codex and Claude Code interaction evidence.","The versioned scenario set is maintained in the development repository and is not included in the runtime package. Passing schema or CLI tests does not prove that an Agent asks the right question; L4 requires real Codex CLI and Claude Code CLI interaction evidence."),
         "devtools/capability_boundaries.py": "from pathlib import Path\nimport runpy\nrunpy.run_path(str(Path(__file__).resolve().parents[1] / \"scripts/capability_boundaries.py\"), run_name=\"__main__\")\n",
-        "scripts/capability_boundaries.py":(ROOT / "scripts/capability_boundaries.py").read_text(encoding="utf-8"),
+        "scripts/capability_boundaries.py":(ROOT / "scripts/capability_boundaries.py").read_text(encoding="utf-8"),\n        "requirements.txt":"jsonschema>=4.21,<5\\n",
         "schemas/capability-boundary.schema.json":(ROOT / "schemas/capability-boundary.schema.json").read_text(encoding="utf-8"),
         "evals/scenarios/capability-boundary-interaction-v1.md":(ROOT / "evals/scenarios/capability-boundary-interaction-v1.md").read_text(encoding="utf-8").replace("../../standard/capability-boundary-interaction-contract.md","../../docs/capability-boundary-interaction.md"),
         "docs/architecture-decisions.md":"# Architecture decisions\n\n"+"\n".join(decisions_md)+"\n\nProposed records are not approvals.\n",
@@ -535,7 +531,7 @@ jobs:
         "tests/test_project_contract.py":tests,"devtools/validate_project.py":validator,
         "assets/workflow.svg":svg,".github/workflows/validate.yml":ci,
         "requirements-dev.txt":"jsonschema>=4.21,<5\nPyYAML>=6,<7\npytest>=8,<9\n",
-        "CHANGELOG.md":"# Changelog\n\n## 0.1.0\n\n- Initial factory-generated candidate. Domain implementation and Agent evaluations remain to be completed.\n",
+        "requirements.txt","CHANGELOG.md":"# Changelog\n\n## 0.1.0\n\n- Initial factory-generated candidate. Domain implementation and Agent evaluations remain to be completed.\n",
         "factory/request.json":json.dumps(request,ensure_ascii=False,indent=2),
         "factory/factory-request.schema.json":REQUEST_SCHEMA.read_text(encoding="utf-8"),
         "factory/factory-task.schema.json":TASK_SCHEMA.read_text(encoding="utf-8"),
