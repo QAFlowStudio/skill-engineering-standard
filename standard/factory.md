@@ -106,12 +106,6 @@ The factory's default delivery target is **L3 — Engineered** under the single 
 
 There is only one maturity and quality progression in this standard: **L0–L5**. The rubric is authoritative for level names, cumulative criteria, P0 gates and evidence. This section specializes the L3/L4/L5 acceptance evidence for Factory-generated projects; it does not create a second scale or override the rubric. Use L3/L4/L5 consistently in schemas, reports, roadmap items and README claims.
 
-## L4 and L5 progression
-
-L4 requires actual agent runs showing context-sensitive workflow selection, observable decisions, uncertainty handling, and safe recovery. The factory must retain run records and regression scenarios; a generated decision tree or prompt is not sufficient.
-
-L5 requires operation over time: scheduled/continuous evaluation, monitored outcomes, incident ownership, regression response, version/host/model tracking, and evidence that feedback changed tests or implementation. Generating monitoring configuration alone is not L5.
-
 ## Quality gates and failure behavior
 
 The factory MUST stop or downgrade its claim when a P0 gate fails, a required input is missing, a tool permission is unavailable, or evidence cannot be produced. It MUST preserve partial work and report exactly what is incomplete. It MUST NOT convert BLOCKED or NOT RUN into PASS.
