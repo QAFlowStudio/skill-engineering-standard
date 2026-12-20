@@ -1,0 +1,89 @@
+{
+  "schema_version": "1.0",
+  "asset_id": "workflow.domain-neutral-adaptive-routing",
+  "name": "Domain-neutral adaptive workflow router",
+  "version": "0.1.0",
+  "status": "independently_reimplemented",
+  "purpose": "Select the smallest sufficient workflow depth from explicit complexity, risk, uncertainty, critical-gap and side-effect signals.",
+  "non_goals": [
+    "Infer task risk from unstructured natural language",
+    "Replace domain-specific policy",
+    "Execute the selected workflow",
+    "Grant permissions or approve external actions",
+    "Claim Agent decision quality from unit tests"
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "routing_request",
+        "type": "RoutingRequest object",
+        "required": true,
+        "description": "Task identity and explicit complexity, risk, uncertainty, critical-gap and side-effect signals."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "routing_decision",
+        "type": "RoutingDecision object",
+        "description": "CLARIFY/FAST/STANDARD/DEEP route, readiness, approval requirement, controls and reason codes."
+      }
+    ],
+    "failure_modes": [
+      {
+        "code": "INVALID_ROUTING_REQUEST",
+        "behavior": "block",
+        "description": "Reject missing or malformed classification signals rather than guessing."
+      },
+      {
+        "code": "CRITICAL_GAP_PRESENT",
+        "behavior": "block",
+        "description": "Route to CLARIFY and BLOCKED while a critical gap remains open."
+      },
+      {
+        "code": "OUTPUT_CONTRACT_FAILURE",
+        "behavior": "block",
+        "description": "Reject a decision that does not satisfy the routing output schema."
+      }
+    ]
+  },
+  "dependencies": [
+    {
+      "name": "jsonschema",
+      "version_constraint": ">=4.21,<5",
+      "kind": "runtime",
+      "optional": false
+    }
+  ],
+  "host_compatibility": [
+    {
+      "host": "Codex CLI",
+      "status": "target",
+      "notes": "No real host invocation tested."
+    },
+    {
+      "host": "Claude Code CLI",
+      "status": "target",
+      "notes": "No real host invocation tested."
+    }
+  ],
+  "provenance": {
+    "source_type": "independent_reimplementation",
+    "sources": [],
+    "license_review": "not_applicable",
+    "attribution": "Original clean-room specification and implementation authored in QAFlowStudio/skill-engineering-standard; no reference source code or expressive content copied."
+  },
+  "verification": {
+    "test_status": "passed",
+    "tests": [
+      "tests/test_adaptive_router.py",
+      "GitHub Actions run 50518553728"
+    ],
+    "limitations": [
+      "Unit tests validate deterministic rule behavior only; Agent classification and host compatibility remain unverified."
+    ],
+    "evidence": [
+      "https://github.com/QAFlowStudio/skill-engineering-standard/actions/runs/50518553728"
+    ]
+  },
+  "owner": "QAFlowStudio"
+}

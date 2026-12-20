@@ -1,0 +1,121 @@
+{
+  "schema_version": "1.0",
+  "asset_id": "workflow.adaptive-routing",
+  "name": "Adaptive task routing pattern",
+  "version": "0.1.0",
+  "status": "reference_only",
+  "purpose": "Select the smallest sufficient workflow depth using task type, complexity, risk and uncertainty.",
+  "non_goals": [
+    "Do not embed domain-specific business rules from the reference project.",
+    "Do not treat source repository tests as independent validation of a new implementation."
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "task_profile",
+        "type": "object",
+        "required": true
+      },
+      {
+        "name": "complexity_signals",
+        "type": "string[]",
+        "required": true
+      },
+      {
+        "name": "risk_signals",
+        "type": "string[]",
+        "required": true
+      },
+      {
+        "name": "uncertainty_state",
+        "type": "object",
+        "required": true
+      }
+    ],
+    "outputs": [
+      {
+        "name": "route",
+        "type": "enum"
+      },
+      {
+        "name": "required_stages",
+        "type": "array"
+      },
+      {
+        "name": "route_rationale",
+        "type": "string"
+      }
+    ],
+    "failure_modes": [
+      {
+        "code": "UNKNOWN_CRITICAL_RISK",
+        "behavior": "escalate",
+        "description": "Fail explicitly; never fabricate a successful result."
+      },
+      {
+        "code": "INVALID_ROUTE",
+        "behavior": "block",
+        "description": "Fail explicitly; never fabricate a successful result."
+      },
+      {
+        "code": "LOW_CONFIDENCE",
+        "behavior": "report",
+        "description": "Fail explicitly; never fabricate a successful result."
+      }
+    ]
+  },
+  "dependencies": [
+    {
+      "name": "Python",
+      "version_constraint": ">=3.10",
+      "kind": "runtime",
+      "optional": false
+    }
+  ],
+  "host_compatibility": [
+    {
+      "host": "Codex CLI",
+      "status": "target",
+      "notes": "Not yet installed or invoked."
+    },
+    {
+      "host": "Claude Code CLI",
+      "status": "target",
+      "notes": "Not yet installed or invoked."
+    }
+  ],
+  "provenance": {
+    "source_type": "reference_pattern",
+    "sources": [
+      {
+        "repository": "QAFlowStudio/testcase-design-assistant",
+        "commit": "d35c696c86e68726bad2662a6021fb1ab2213a03",
+        "path": "references/decision-routing.md"
+      },
+      {
+        "repository": "QAFlowStudio/testcase-design-assistant",
+        "commit": "d35c696c86e68726bad2662a6021fb1ab2213a03",
+        "path": "scripts/intake_contract.py"
+      },
+      {
+        "repository": "QAFlowStudio/testcase-design-assistant",
+        "commit": "d35c696c86e68726bad2662a6021fb1ab2213a03",
+        "path": "references/design-depth.md"
+      }
+    ],
+    "license_review": "restricted",
+    "attribution": "Reference inventory only. No source implementation copied into this asset.",
+    "authorization_record": "Not granted/recorded; direct source reuse remains blocked."
+  },
+  "verification": {
+    "test_status": "not_run",
+    "tests": [
+      "scripts/selftest_decision.py"
+    ],
+    "limitations": [
+      "Listed tests belong to the source repository and have not been run as independent asset tests.",
+      "Candidate interface is an initial abstraction and requires review before implementation."
+    ]
+  },
+  "owner": "unassigned"
+}

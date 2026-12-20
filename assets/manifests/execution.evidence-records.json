@@ -1,0 +1,127 @@
+{
+  "schema_version": "1.0",
+  "asset_id": "execution.evidence-records",
+  "name": "Evidence and audit record pattern",
+  "version": "0.1.0",
+  "status": "rights_review_required",
+  "purpose": "Bind actions, attempts, outcomes and evidence to an auditable execution record.",
+  "non_goals": [
+    "Do not embed domain-specific business rules from the reference project.",
+    "Do not treat source repository tests as independent validation of a new implementation."
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "run_id",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "action",
+        "type": "object",
+        "required": true
+      },
+      {
+        "name": "attempt",
+        "type": "integer",
+        "required": true
+      },
+      {
+        "name": "evidence_reference",
+        "type": "uri_or_path",
+        "required": false
+      }
+    ],
+    "outputs": [
+      {
+        "name": "event_record",
+        "type": "object"
+      },
+      {
+        "name": "audit_summary",
+        "type": "object"
+      },
+      {
+        "name": "evidence_links",
+        "type": "array"
+      }
+    ],
+    "failure_modes": [
+      {
+        "code": "MISSING_EVIDENCE",
+        "behavior": "report",
+        "description": "Fail explicitly; never fabricate a successful result."
+      },
+      {
+        "code": "INVALID_RECORD",
+        "behavior": "block",
+        "description": "Fail explicitly; never fabricate a successful result."
+      },
+      {
+        "code": "TAMPERED_RECORD",
+        "behavior": "escalate",
+        "description": "Fail explicitly; never fabricate a successful result."
+      }
+    ]
+  },
+  "dependencies": [
+    {
+      "name": "Python",
+      "version_constraint": ">=3.10",
+      "kind": "runtime",
+      "optional": false
+    }
+  ],
+  "host_compatibility": [
+    {
+      "host": "Codex CLI",
+      "status": "target",
+      "notes": "Not yet installed or invoked."
+    },
+    {
+      "host": "Claude Code CLI",
+      "status": "target",
+      "notes": "Not yet installed or invoked."
+    }
+  ],
+  "provenance": {
+    "source_type": "reference_pattern",
+    "sources": [
+      {
+        "repository": "QAFlowStudio/testcase-executor-assistant",
+        "commit": "4437e77f34eedde3d08d1aa32a55b2ea85d0cf26",
+        "path": "scripts/execution_records.py"
+      },
+      {
+        "repository": "QAFlowStudio/testcase-executor-assistant",
+        "commit": "4437e77f34eedde3d08d1aa32a55b2ea85d0cf26",
+        "path": "scripts/record_contracts.py"
+      },
+      {
+        "repository": "QAFlowStudio/testcase-executor-assistant",
+        "commit": "4437e77f34eedde3d08d1aa32a55b2ea85d0cf26",
+        "path": "scripts/privacy_export.py"
+      },
+      {
+        "repository": "QAFlowStudio/testcase-executor-assistant",
+        "commit": "4437e77f34eedde3d08d1aa32a55b2ea85d0cf26",
+        "path": "references/quality-report.md"
+      }
+    ],
+    "license_review": "missing",
+    "attribution": "Reference inventory only. No source implementation copied into this asset.",
+    "authorization_record": "Not granted/recorded; direct source reuse remains blocked."
+  },
+  "verification": {
+    "test_status": "not_run",
+    "tests": [
+      "scripts/test_execution_records.py",
+      "scripts/test_record_protocol.py"
+    ],
+    "limitations": [
+      "Listed tests belong to the source repository and have not been run as independent asset tests.",
+      "Candidate interface is an initial abstraction and requires review before implementation."
+    ]
+  },
+  "owner": "unassigned"
+}

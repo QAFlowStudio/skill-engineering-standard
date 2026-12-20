@@ -1,0 +1,76 @@
+{
+  "required_sections": [
+    "Core capabilities",
+    "Standard workflow",
+    "Typical use cases",
+    "Engineering deliverables and quality gates",
+    "Boundaries and governance principles",
+    "Documentation navigation",
+    "Project status"
+  ],
+  "claims": [
+    {
+      "id": "domain-neutral-factory",
+      "claim": "The standard applies to cross-domain Skill projects, with software development as a priority profile.",
+      "evidence": [
+        "standard/factory.md",
+        "standard/software-development-profile.md"
+      ]
+    },
+    {
+      "id": "maturity-model",
+      "claim": "The repository defines cumulative L0-L5 maturity levels and evidence gates.",
+      "evidence": [
+        "rubrics/L0-L5-maturity-model.md",
+        "standard/evaluation.md"
+      ]
+    },
+    {
+      "id": "factory-cli",
+      "claim": "The repository provides task orchestration and an initial deterministic project candidate generator, not autonomous domain implementation.",
+      "evidence": [
+        "scripts/factory.py",
+        "scripts/generate_skill.py",
+        "standard/factory-task-lifecycle.md",
+        "standard/project-generator-contract.md"
+      ]
+    },
+    {
+      "id": "asset-registry",
+      "claim": "The asset registry is a candidate inventory and not an approved production asset catalog.",
+      "evidence": [
+        "assets/registry.json",
+        "assets/README.md"
+      ]
+    },
+    {
+      "id": "agent-evaluation-boundary",
+      "claim": "L4 requires reviewed real-Agent behavioral evidence from both target hosts.",
+      "evidence": [
+        "standard/l4-evidence-contract.md",
+        "evals/scenarios/cross-domain-routing-decision-ledger-v1.md"
+      ]
+    },
+    {
+      "id": "host-packaging",
+      "claim": "The repository provides an initial Codex CLI and Claude Code CLI filesystem packager; installation does not imply host discovery or invocation.",
+      "evidence": [
+        "scripts/package_skill.py",
+        "schemas/host-package.schema.json",
+        "standard/host-adapter-contract.md",
+        "tests/test_host_packaging.py"
+      ]
+    },
+    {
+      "id": "iterative-capability-boundaries",
+      "claim": "The factory records must-do, must-not-do and quality-improvement boundaries and requires explicit, iterative confirmation across user turns.",
+      "evidence": [
+        "standard/capability-boundary-interaction-contract.md",
+        "schemas/capability-boundary.schema.json",
+        "scripts/capability_boundaries.py",
+        "evals/scenarios/capability-boundary-interaction-v1.md",
+        "tests/test_factory.py"
+      ]
+    }
+  ]
+}

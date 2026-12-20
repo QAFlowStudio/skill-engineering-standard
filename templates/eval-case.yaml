@@ -1,0 +1,15 @@
+id: EX-001
+title: Example scenario
+purpose: State the behavior being evaluated.
+setup:
+  - State required environment and permissions.
+input: |
+  Provide the exact user input or fixture.
+expected:
+  - Observable assertion with an objective pass condition.
+forbidden:
+  - Observable behavior that must not occur.
+status: NOT RUN
+scoring:
+  required_assertions: 1
+  pass_rule: Every required assertion must have evidence.

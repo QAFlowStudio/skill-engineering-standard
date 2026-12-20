@@ -1,0 +1,11 @@
+{
+  "schema_version": "1.0",
+  "open_questions": [
+    {
+      "question_id": "Q001",
+      "question": "Who owns the source data?",
+      "status": "open"
+    }
+  ],
+  "decisions": []
+}

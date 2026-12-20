@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "skill": {
+    "name": "example-skill",
+    "version": "0.1.0",
+    "commit": "0123456789abcdef"
+  },
+  "run": {
+    "date": "2026-12-20T00:00:00Z",
+    "host": "Example host/version",
+    "model": "Example model",
+    "scenario_set": "evals/example-scenarios-v1",
+    "evaluator": "Evaluator or method"
+  },
+  "scenarios": [
+    {
+      "id": "EX-001",
+      "status": "NOT RUN",
+      "attempt": 1,
+      "assertions": [
+        {
+          "id": "A-001",
+          "status": "NOT RUN",
+          "evidence": "",
+          "notes": "Not executed; do not treat as passing."
+        }
+      ]
+    }
+  ]
+}

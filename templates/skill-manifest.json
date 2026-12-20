@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "name": "example-skill",
+  "version": "0.1.0",
+  "summary": "Describe the skill's user-visible purpose.",
+  "intended_tasks": [
+    "Describe a supported task"
+  ],
+  "unsupported_tasks": [
+    "Describe a task that must not be handled"
+  ],
+  "supported_hosts": [
+    {
+      "name": "Codex",
+      "status": "declared"
+    }
+  ],
+  "entrypoint": "SKILL.md",
+  "tools": [],
+  "maturity_claim": "L0"
+}

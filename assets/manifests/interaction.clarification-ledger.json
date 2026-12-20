@@ -1,0 +1,119 @@
+{
+  "schema_version": "1.0",
+  "asset_id": "interaction.clarification-ledger",
+  "name": "Clarification and decision ledger pattern",
+  "version": "0.1.0",
+  "status": "rights_review_required",
+  "purpose": "Preserve facts, unknowns, conflicts, proposals and confirmed user decisions through bounded iterative clarification.",
+  "non_goals": [
+    "Do not embed domain-specific business rules from the reference project.",
+    "Do not treat source repository tests as independent validation of a new implementation."
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "request_context",
+        "type": "object",
+        "required": true
+      },
+      {
+        "name": "evidence_sources",
+        "type": "array",
+        "required": true
+      },
+      {
+        "name": "decision_questions",
+        "type": "array",
+        "required": true
+      },
+      {
+        "name": "user_feedback",
+        "type": "text",
+        "required": false
+      }
+    ],
+    "outputs": [
+      {
+        "name": "decision_ledger",
+        "type": "object"
+      },
+      {
+        "name": "resolved_items",
+        "type": "array"
+      },
+      {
+        "name": "open_items",
+        "type": "array"
+      },
+      {
+        "name": "next_stage",
+        "type": "enum"
+      }
+    ],
+    "failure_modes": [
+      {
+        "code": "CRITICAL_CONFLICT",
+        "behavior": "block",
+        "description": "Fail explicitly; never fabricate a successful result."
+      },
+      {
+        "code": "UNANSWERED_CRITICAL_QUESTION",
+        "behavior": "escalate",
+        "description": "Fail explicitly; never fabricate a successful result."
+      },
+      {
+        "code": "LOW_VALUE_QUESTION",
+        "behavior": "report",
+        "description": "Fail explicitly; never fabricate a successful result."
+      }
+    ]
+  },
+  "dependencies": [],
+  "host_compatibility": [
+    {
+      "host": "Codex CLI",
+      "status": "target",
+      "notes": "Not yet installed or invoked."
+    },
+    {
+      "host": "Claude Code CLI",
+      "status": "target",
+      "notes": "Not yet installed or invoked."
+    }
+  ],
+  "provenance": {
+    "source_type": "reference_pattern",
+    "sources": [
+      {
+        "repository": "QAFlowStudio/doc-edit-assistant",
+        "commit": "093426c9665b9396addaacffa06be842bc0a2b0b",
+        "path": "references/three-round-interaction.md"
+      },
+      {
+        "repository": "QAFlowStudio/doc-edit-assistant",
+        "commit": "093426c9665b9396addaacffa06be842bc0a2b0b",
+        "path": "references/information-gap-and-clarification.md"
+      },
+      {
+        "repository": "QAFlowStudio/doc-edit-assistant",
+        "commit": "093426c9665b9396addaacffa06be842bc0a2b0b",
+        "path": "references/workflow-state-transition.md"
+      }
+    ],
+    "license_review": "missing",
+    "attribution": "Reference inventory only. No source implementation copied into this asset.",
+    "authorization_record": "Not granted/recorded; direct source reuse remains blocked."
+  },
+  "verification": {
+    "test_status": "not_run",
+    "tests": [
+      "tests/three-round-interaction-cases.md",
+      "tests/workflow-state-transition-cases.md"
+    ],
+    "limitations": [
+      "Listed tests belong to the source repository and have not been run as independent asset tests.",
+      "Candidate interface is an initial abstraction and requires review before implementation."
+    ]
+  },
+  "owner": "unassigned"
+}

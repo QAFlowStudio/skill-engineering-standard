@@ -1,0 +1,8 @@
+{
+  "task_id":"example-task",
+  "complexity":"medium",
+  "risk":"low",
+  "uncertainty":"low",
+  "critical_gaps":0,
+  "external_side_effects":false
+}

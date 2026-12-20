@@ -1,0 +1,121 @@
+{
+  "schema_version": "1.0",
+  "asset_id": "execution.lifecycle-state",
+  "name": "Execution lifecycle and state machine pattern",
+  "version": "0.1.0",
+  "status": "rights_review_required",
+  "purpose": "Represent long-running work as explicit guarded states with durable transition history and reconciliation rules.",
+  "non_goals": [
+    "Do not embed domain-specific business rules from the reference project.",
+    "Do not treat source repository tests as independent validation of a new implementation."
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "task_id",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "current_state",
+        "type": "enum",
+        "required": true
+      },
+      {
+        "name": "event",
+        "type": "object",
+        "required": true
+      },
+      {
+        "name": "guard_context",
+        "type": "object",
+        "required": true
+      }
+    ],
+    "outputs": [
+      {
+        "name": "next_state",
+        "type": "enum"
+      },
+      {
+        "name": "transition_record",
+        "type": "object"
+      },
+      {
+        "name": "blocked_reason",
+        "type": "string"
+      }
+    ],
+    "failure_modes": [
+      {
+        "code": "ILLEGAL_TRANSITION",
+        "behavior": "block",
+        "description": "Fail explicitly; never fabricate a successful result."
+      },
+      {
+        "code": "MISSING_GUARD_EVIDENCE",
+        "behavior": "block",
+        "description": "Fail explicitly; never fabricate a successful result."
+      },
+      {
+        "code": "DUPLICATE_EVENT",
+        "behavior": "report",
+        "description": "Fail explicitly; never fabricate a successful result."
+      }
+    ]
+  },
+  "dependencies": [
+    {
+      "name": "Python",
+      "version_constraint": ">=3.10",
+      "kind": "runtime",
+      "optional": false
+    }
+  ],
+  "host_compatibility": [
+    {
+      "host": "Codex CLI",
+      "status": "target",
+      "notes": "Not yet installed or invoked."
+    },
+    {
+      "host": "Claude Code CLI",
+      "status": "target",
+      "notes": "Not yet installed or invoked."
+    }
+  ],
+  "provenance": {
+    "source_type": "reference_pattern",
+    "sources": [
+      {
+        "repository": "QAFlowStudio/testcase-executor-assistant",
+        "commit": "4437e77f34eedde3d08d1aa32a55b2ea85d0cf26",
+        "path": "scripts/execution_state.py"
+      },
+      {
+        "repository": "QAFlowStudio/testcase-executor-assistant",
+        "commit": "4437e77f34eedde3d08d1aa32a55b2ea85d0cf26",
+        "path": "scripts/reliability.py"
+      },
+      {
+        "repository": "QAFlowStudio/testcase-executor-assistant",
+        "commit": "4437e77f34eedde3d08d1aa32a55b2ea85d0cf26",
+        "path": "references/execution-lifecycle.md"
+      }
+    ],
+    "license_review": "missing",
+    "attribution": "Reference inventory only. No source implementation copied into this asset.",
+    "authorization_record": "Not granted/recorded; direct source reuse remains blocked."
+  },
+  "verification": {
+    "test_status": "not_run",
+    "tests": [
+      "scripts/test_execution_state.py"
+    ],
+    "limitations": [
+      "Listed tests belong to the source repository and have not been run as independent asset tests.",
+      "Candidate interface is an initial abstraction and requires review before implementation."
+    ]
+  },
+  "owner": "unassigned"
+}

@@ -1,0 +1,702 @@
+{
+  "schema_version": "1.0",
+  "catalog_version": "0.1.0",
+  "catalog_status": "initial_inventory",
+  "policy": "Candidates are not approved for redistribution or production reuse. License/provenance gates must pass before implementation reuse.",
+  "reference_repositories": [
+    {
+      "repository": "QAFlowStudio/testcase-design-assistant",
+      "ref": "main",
+      "commit": "d35c696c86e68726bad2662a6021fb1ab2213a03",
+      "license_file": "LICENSE.txt",
+      "license_review": "restricted",
+      "note": "Explicit commercial-use authorization and redistribution restrictions; do not copy/package source assets without rights-holder authorization."
+    },
+    {
+      "repository": "QAFlowStudio/testcase-executor-assistant",
+      "ref": "main",
+      "commit": "4437e77f34eedde3d08d1aa32a55b2ea85d0cf26",
+      "license_file": null,
+      "license_review": "missing",
+      "note": "No root LICENSE/LICENCE file found in the inspected tree; rights remain unresolved."
+    },
+    {
+      "repository": "QAFlowStudio/doc-edit-assistant",
+      "ref": "main",
+      "commit": "093426c9665b9396addaacffa06be842bc0a2b0b",
+      "license_file": null,
+      "license_review": "missing",
+      "note": "No root LICENSE/LICENCE file found in the inspected tree; rights remain unresolved."
+    }
+  ],
+  "assets": [
+    {
+      "asset_id": "workflow.intake-qualification",
+      "name": "Intake and qualification pattern",
+      "version": "0.1.0",
+      "status": "reference_only",
+      "purpose": "Normalize an initial idea or materials, identify scope, facts, gaps, risk and whether a Skill is appropriate.",
+      "source": {
+        "repository": "QAFlowStudio/testcase-design-assistant",
+        "commit": "d35c696c86e68726bad2662a6021fb1ab2213a03",
+        "paths": [
+          "scripts/intake_contract.py",
+          "references/requirement-intake-and-testability.md",
+          "SKILL.md"
+        ]
+      },
+      "reuse_gate": {
+        "license_review": "restricted",
+        "source_code_reuse": "prohibited_pending_authorization",
+        "independent_reimplementation": "permitted_only_after_independent_design_and_review",
+        "status": "blocked_for_direct_reuse"
+      },
+      "candidate_contract": {
+        "inputs": [
+          "idea_or_materials",
+          "intended_outcome",
+          "constraints"
+        ],
+        "outputs": [
+          "normalized_request",
+          "known_facts",
+          "open_questions",
+          "risk_flags",
+          "qualification_status"
+        ],
+        "failure_modes": [
+          "critical_gap_blocks_generation",
+          "source_conflict_escalated",
+          "unsupported_assumption_not_promoted_to_fact"
+        ]
+      },
+      "dependencies": [
+        "none_identified_at_pattern_level"
+      ],
+      "hosts": [
+        "Codex",
+        "Claude Code"
+      ],
+      "verification": {
+        "status": "not_run",
+        "tests": []
+      },
+      "manifest": "manifests/workflow.intake-qualification.json",
+      "source_tests": [
+        "scripts/selftest_intake.py"
+      ],
+      "dependency_findings": [
+        "Source LICENSE states its Python scripts use only the standard library; direct source reuse is still restricted."
+      ]
+    },
+    {
+      "asset_id": "workflow.adaptive-routing",
+      "name": "Adaptive task routing pattern",
+      "version": "0.1.0",
+      "status": "reference_only",
+      "purpose": "Select the smallest sufficient workflow depth from task type, complexity, risk and unresolved uncertainty.",
+      "source": {
+        "repository": "QAFlowStudio/testcase-design-assistant",
+        "commit": "d35c696c86e68726bad2662a6021fb1ab2213a03",
+        "paths": [
+          "references/decision-routing.md",
+          "scripts/intake_contract.py",
+          "references/design-depth.md"
+        ]
+      },
+      "reuse_gate": {
+        "license_review": "restricted",
+        "source_code_reuse": "prohibited_pending_authorization",
+        "independent_reimplementation": "permitted_only_after_independent_design_and_review",
+        "status": "blocked_for_direct_reuse"
+      },
+      "candidate_contract": {
+        "inputs": [
+          "task_profile",
+          "complexity_signals",
+          "risk_signals",
+          "uncertainty_state"
+        ],
+        "outputs": [
+          "route",
+          "required_stages",
+          "route_rationale"
+        ],
+        "failure_modes": [
+          "unknown_critical_risk_escalates",
+          "invalid_route_blocks",
+          "low_confidence_requests_clarification"
+        ]
+      },
+      "dependencies": [
+        "none_identified_at_pattern_level"
+      ],
+      "hosts": [
+        "Codex",
+        "Claude Code"
+      ],
+      "verification": {
+        "status": "not_run",
+        "tests": []
+      },
+      "manifest": "manifests/workflow.adaptive-routing.json",
+      "source_tests": [
+        "scripts/selftest_decision.py"
+      ],
+      "dependency_findings": [
+        "Routing validator is documented as standard-library-only; direct source reuse is still restricted."
+      ]
+    },
+    {
+      "asset_id": "artifact.validation-contract",
+      "name": "Artifact contract and validation pattern",
+      "version": "0.1.0",
+      "status": "reference_only",
+      "purpose": "Validate generated artifacts against explicit semantic and structural contracts and detect post-validation changes.",
+      "source": {
+        "repository": "QAFlowStudio/testcase-design-assistant",
+        "commit": "d35c696c86e68726bad2662a6021fb1ab2213a03",
+        "paths": [
+          "scripts/validation_contract.py",
+          "scripts/design_validation.py",
+          "scripts/case_contract.py"
+        ]
+      },
+      "reuse_gate": {
+        "license_review": "restricted",
+        "source_code_reuse": "prohibited_pending_authorization",
+        "independent_reimplementation": "permitted_only_after_independent_design_and_review",
+        "status": "blocked_for_direct_reuse"
+      },
+      "candidate_contract": {
+        "inputs": [
+          "artifact",
+          "contract_schema",
+          "validation_context"
+        ],
+        "outputs": [
+          "validation_status",
+          "errors",
+          "content_fingerprint"
+        ],
+        "failure_modes": [
+          "schema_violation_blocks",
+          "stale_fingerprint_requires_revalidation",
+          "missing_required_evidence_blocks"
+        ]
+      },
+      "dependencies": [
+        "none_identified_at_pattern_level"
+      ],
+      "hosts": [
+        "Codex",
+        "Claude Code"
+      ],
+      "verification": {
+        "status": "not_run",
+        "tests": []
+      },
+      "manifest": "manifests/artifact.validation-contract.json",
+      "source_tests": [
+        "scripts/selftest_validation_contract.py",
+        "scripts/selftest_artifact_passing.py"
+      ],
+      "dependency_findings": [
+        "Source validator uses Python standard library; direct source reuse is still restricted."
+      ]
+    },
+    {
+      "asset_id": "execution.lifecycle-state",
+      "name": "Execution lifecycle and state machine pattern",
+      "version": "0.1.0",
+      "status": "rights_review_required",
+      "purpose": "Represent long-running agent tasks as explicit states with guarded transitions and durable attempt history.",
+      "source": {
+        "repository": "QAFlowStudio/testcase-executor-assistant",
+        "commit": "4437e77f34eedde3d08d1aa32a55b2ea85d0cf26",
+        "paths": [
+          "scripts/execution_state.py",
+          "references/execution-lifecycle.md",
+          "references/capability-contract.md"
+        ]
+      },
+      "reuse_gate": {
+        "license_review": "missing",
+        "source_code_reuse": "blocked_pending_rights_review",
+        "independent_reimplementation": "requires_clean_room_specification",
+        "status": "blocked_pending_review"
+      },
+      "candidate_contract": {
+        "inputs": [
+          "task_id",
+          "current_state",
+          "event",
+          "guard_context"
+        ],
+        "outputs": [
+          "next_state",
+          "transition_record",
+          "blocked_reason"
+        ],
+        "failure_modes": [
+          "illegal_transition_blocks",
+          "missing_guard_evidence_blocks",
+          "duplicate_event_is_idempotent"
+        ]
+      },
+      "dependencies": [
+        "Python standard library usage to be verified"
+      ],
+      "hosts": [
+        "Codex",
+        "Claude Code"
+      ],
+      "verification": {
+        "status": "not_run",
+        "tests": []
+      },
+      "manifest": "manifests/execution.lifecycle-state.json",
+      "source_tests": [
+        "scripts/test_execution_state.py"
+      ],
+      "dependency_findings": [
+        "execution_state.py imports the local reliability helper and Python standard library; repository requirements-dev.txt also pins openpyxl==3.1.5, but that dependency is not established as required by this isolated state-machine asset."
+      ]
+    },
+    {
+      "asset_id": "execution.evidence-records",
+      "name": "Evidence and audit record pattern",
+      "version": "0.1.0",
+      "status": "rights_review_required",
+      "purpose": "Bind actions, attempts, outcomes and evidence to a traceable execution record.",
+      "source": {
+        "repository": "QAFlowStudio/testcase-executor-assistant",
+        "commit": "4437e77f34eedde3d08d1aa32a55b2ea85d0cf26",
+        "paths": [
+          "scripts/execution_records.py",
+          "scripts/record_contracts.py",
+          "references/quality-report.md"
+        ]
+      },
+      "reuse_gate": {
+        "license_review": "missing",
+        "source_code_reuse": "blocked_pending_rights_review",
+        "independent_reimplementation": "requires_clean_room_specification",
+        "status": "blocked_pending_review"
+      },
+      "candidate_contract": {
+        "inputs": [
+          "run_id",
+          "action",
+          "attempt",
+          "evidence_reference"
+        ],
+        "outputs": [
+          "append_only_event",
+          "audit_summary",
+          "evidence_links"
+        ],
+        "failure_modes": [
+          "missing_evidence_reported",
+          "invalid_record_rejected",
+          "tampering_detected_or_flagged"
+        ]
+      },
+      "dependencies": [
+        "none_confirmed"
+      ],
+      "hosts": [
+        "Codex",
+        "Claude Code"
+      ],
+      "verification": {
+        "status": "not_run",
+        "tests": []
+      },
+      "manifest": "manifests/execution.evidence-records.json",
+      "source_tests": [
+        "scripts/test_execution_records.py",
+        "scripts/test_record_protocol.py"
+      ],
+      "dependency_findings": [
+        "Source repository requirements-dev.txt pins openpyxl==3.1.5; isolate the selected modules and prove whether it is required before packaging."
+      ]
+    },
+    {
+      "asset_id": "execution.recovery-policy",
+      "name": "Bounded recovery and retry pattern",
+      "version": "0.1.0",
+      "status": "rights_review_required",
+      "purpose": "Classify failures and choose bounded retry, reconciliation, degradation, escalation or stop behavior.",
+      "source": {
+        "repository": "QAFlowStudio/testcase-executor-assistant",
+        "commit": "4437e77f34eedde3d08d1aa32a55b2ea85d0cf26",
+        "paths": [
+          "scripts/reliability.py",
+          "scripts/intelligent_decision_layers/recovery.py",
+          "references/intelligent-decision.md"
+        ]
+      },
+      "reuse_gate": {
+        "license_review": "missing",
+        "source_code_reuse": "blocked_pending_rights_review",
+        "independent_reimplementation": "requires_clean_room_specification",
+        "status": "blocked_pending_review"
+      },
+      "candidate_contract": {
+        "inputs": [
+          "failure_class",
+          "attempt_history",
+          "idempotency_key",
+          "reconciliation_state"
+        ],
+        "outputs": [
+          "recovery_decision",
+          "retry_budget",
+          "reason"
+        ],
+        "failure_modes": [
+          "retry_budget_exhausted_stops",
+          "unknown_side_effect_requires_reconciliation",
+          "unsafe_retry_escalates"
+        ]
+      },
+      "dependencies": [
+        "none_confirmed"
+      ],
+      "hosts": [
+        "Codex",
+        "Claude Code"
+      ],
+      "verification": {
+        "status": "not_run",
+        "tests": []
+      },
+      "manifest": "manifests/execution.recovery-policy.json",
+      "source_tests": [
+        "scripts/test_reliability.py",
+        "scripts/test_intelligent_decision_layers.py"
+      ],
+      "dependency_findings": [
+        "The recovery policy imports local decision contracts and typing; repository requirements-dev.txt pins openpyxl==3.1.5, but module-level dependency closure is not yet proven."
+      ]
+    },
+    {
+      "asset_id": "interaction.clarification-ledger",
+      "name": "Clarification and decision ledger pattern",
+      "version": "0.1.0",
+      "status": "rights_review_required",
+      "purpose": "Conduct bounded user clarification while preserving facts, unknowns, conflicts, proposals and confirmed decisions.",
+      "source": {
+        "repository": "QAFlowStudio/doc-edit-assistant",
+        "commit": "093426c9665b9396addaacffa06be842bc0a2b0b",
+        "paths": [
+          "references/three-round-interaction.md",
+          "references/information-gap-and-clarification.md",
+          "references/workflow-state-transition.md"
+        ]
+      },
+      "reuse_gate": {
+        "license_review": "missing",
+        "source_code_reuse": "blocked_pending_rights_review",
+        "independent_reimplementation": "requires_clean_room_specification",
+        "status": "blocked_pending_review"
+      },
+      "candidate_contract": {
+        "inputs": [
+          "request_context",
+          "evidence_sources",
+          "decision_questions",
+          "user_feedback"
+        ],
+        "outputs": [
+          "decision_ledger",
+          "resolved_items",
+          "open_items",
+          "next_stage"
+        ],
+        "failure_modes": [
+          "critical_conflict_blocks",
+          "unanswered_question_remains_open",
+          "no_value_question_is_not_asked"
+        ]
+      },
+      "dependencies": [
+        "none_confirmed"
+      ],
+      "hosts": [
+        "Codex",
+        "Claude Code"
+      ],
+      "verification": {
+        "status": "not_run",
+        "tests": []
+      },
+      "manifest": "manifests/interaction.clarification-ledger.json",
+      "source_tests": [
+        "tests/three-round-interaction-cases.md",
+        "tests/workflow-state-transition-cases.md"
+      ],
+      "dependency_findings": [
+        "Reference is a workflow/documentation pattern; no runtime package dependency has been identified."
+      ]
+    },
+    {
+      "asset_id": "host.skill-packaging-adapter",
+      "name": "Host packaging adapter pattern",
+      "version": "0.1.0",
+      "status": "rights_review_required",
+      "purpose": "Separate canonical Skill content from host-specific package layout, metadata and installation checks.",
+      "source": {
+        "repository": "QAFlowStudio/doc-edit-assistant",
+        "commit": "093426c9665b9396addaacffa06be842bc0a2b0b",
+        "paths": [
+          "scripts/package_codearts_agent_skill.py",
+          "scripts/package_codebuddy_skill.py",
+          "scripts/package_deepseek_harness_skill.py",
+          "scripts/package_workbuddy_skill.py",
+          "references/host-runtime-compatibility.md"
+        ]
+      },
+      "reuse_gate": {
+        "license_review": "missing",
+        "source_code_reuse": "blocked_pending_rights_review",
+        "independent_reimplementation": "requires_clean_room_specification",
+        "status": "blocked_pending_review"
+      },
+      "candidate_contract": {
+        "inputs": [
+          "canonical_skill_directory",
+          "host_id",
+          "host_capability_profile"
+        ],
+        "outputs": [
+          "host_package",
+          "package_manifest",
+          "compatibility_report"
+        ],
+        "failure_modes": [
+          "unsupported_host_feature_reported",
+          "package_validation_failure_blocks_release",
+          "missing_host_version_marks_compatibility_unknown"
+        ]
+      },
+      "dependencies": [
+        "host-specific packaging rules"
+      ],
+      "hosts": [
+        "Codex",
+        "Claude Code"
+      ],
+      "verification": {
+        "status": "not_run",
+        "tests": []
+      },
+      "manifest": "manifests/host.skill-packaging-adapter.json",
+      "source_tests": [
+        "tests/test_host_skill_packages.py",
+        "tests/test_workbuddy_package.py"
+      ],
+      "dependency_findings": [
+        "Reference packagers use Python standard-library argparse, pathlib and zipfile; validate target host-specific requirements independently."
+      ]
+    },
+    {
+      "asset_id": "documentation.project-homepage-readme",
+      "name": "Project homepage README design system",
+      "version": "0.1.0",
+      "status": "reference_only",
+      "purpose": "Evidence-backed repository homepage information architecture, content design and validation.",
+      "source": {
+        "repository": "QAFlowStudio/testcase-design-assistant",
+        "commit": "d35c696c86e68726bad2662a6021fb1ab2213a03",
+        "paths": [
+          "README.md"
+        ]
+      },
+      "reuse_gate": {
+        "license_review": "unknown",
+        "source_code_reuse": "not_applicable_no_source_code_copied",
+        "independent_reimplementation": "high-level information architecture only; do not copy expressive text or media",
+        "status": "reference_pattern_only"
+      },
+      "candidate_contract": {
+        "inputs": [
+          "verified_project_manifest",
+          "project_evidence",
+          "audience_profiles",
+          "brand_and_style_constraints"
+        ],
+        "outputs": [
+          "README.md",
+          "homepage_information_architecture",
+          "readme_validation_report"
+        ],
+        "failure_modes": [
+          "unverified_claim_blocks",
+          "broken_internal_link_blocks",
+          "source_of_truth_duplication_degrades",
+          "license_or_maturity_misrepresentation_blocks"
+        ]
+      },
+      "dependencies": [],
+      "hosts": [
+        "GitHub repository homepage",
+        "Codex",
+        "Claude Code"
+      ],
+      "verification": {
+        "status": "not_run",
+        "tests": [
+          "planned: claims-to-evidence checker",
+          "planned: link and anchor checker",
+          "planned: rendered homepage review"
+        ]
+      },
+      "manifest": "manifests/documentation.project-homepage-readme.json",
+      "source_tests": [],
+      "dependency_findings": [
+        "This asset captures high-level homepage design patterns only. Source README text, diagrams, branding and media are not copied. Rights review is required before reproducing expressive material."
+      ]
+    },
+    {
+      "asset_id": "interaction.evidence-decision-ledger",
+      "name": "Evidence-aware clarification and decision ledger",
+      "version": "0.1.0",
+      "status": "independently_reimplemented",
+      "purpose": "Preserve evidence-backed facts, assumptions, unknowns, conflicts and proposals, and block progression on unresolved critical gaps.",
+      "source": {
+        "repository": "QAFlowStudio/skill-engineering-standard",
+        "commit": "461ed539784397459f28ab89303d14f986fa4203",
+        "paths": [
+          "scripts/decision_ledger.py",
+          "schemas/decision-ledger-record.schema.json",
+          "standard/decision-ledger-contract.md"
+        ]
+      },
+      "reuse_gate": {
+        "license_review": "not_applicable",
+        "source_code_reuse": "no reference source code copied",
+        "independent_reimplementation": "independently authored clean-room implementation",
+        "status": "implementation_tests_passed_host_validation_pending"
+      },
+      "candidate_contract": {
+        "inputs": [
+          "task_id",
+          "entry_id",
+          "kind",
+          "statement",
+          "evidence_sources",
+          "criticality",
+          "resolution_actor"
+        ],
+        "outputs": [
+          "validated_decision_ledger",
+          "readiness_status",
+          "open_critical_gaps",
+          "decision_attribution"
+        ],
+        "failure_modes": [
+          "fact_without_source_rejected",
+          "conflict_without_distinct_sources_rejected",
+          "duplicate_entry_rejected",
+          "critical_open_gap_blocks",
+          "resolution_without_actor_or_source_rejected"
+        ]
+      },
+      "dependencies": [
+        "Python 3.12+",
+        "jsonschema>=4.21,<5"
+      ],
+      "hosts": [
+        "Codex",
+        "Claude Code"
+      ],
+      "verification": {
+        "status": "passed",
+        "tests": [
+          "tests/test_decision_ledger.py",
+          "GitHub Actions run 50517983114: success"
+        ]
+      },
+      "manifest": "manifests/interaction.evidence-decision-ledger.json",
+      "source_tests": [
+        "tests/test_decision_ledger.py"
+      ],
+      "dependency_findings": [
+        "Independently authored; uses jsonschema for contract validation and Python standard-library modules for in-memory operations.",
+        "No Codex or Claude Code Agent behavior or installation validation has been performed."
+      ]
+    },
+    {
+      "asset_id": "workflow.domain-neutral-adaptive-routing",
+      "name": "Domain-neutral adaptive workflow router",
+      "version": "0.1.0",
+      "status": "independently_reimplemented",
+      "purpose": "Select the smallest sufficient workflow depth from explicit complexity, risk, uncertainty, critical-gap and side-effect signals.",
+      "source": {
+        "repository": "QAFlowStudio/skill-engineering-standard",
+        "commit": "4cbe911448adc20262267c28ddf9697d72b0ceca",
+        "paths": [
+          "scripts/adaptive_router.py",
+          "schemas/routing-request.schema.json",
+          "schemas/routing-decision.schema.json",
+          "standard/adaptive-routing-contract.md"
+        ]
+      },
+      "reuse_gate": {
+        "license_review": "not_applicable",
+        "source_code_reuse": "no reference source code copied",
+        "independent_reimplementation": "independently authored deterministic rules from a clean-room contract",
+        "status": "implementation_tests_passed_host_validation_pending"
+      },
+      "candidate_contract": {
+        "inputs": [
+          "task_id",
+          "complexity",
+          "risk",
+          "uncertainty",
+          "critical_gaps",
+          "external_side_effects"
+        ],
+        "outputs": [
+          "route",
+          "status",
+          "approval_required",
+          "required_controls",
+          "reason_codes"
+        ],
+        "failure_modes": [
+          "invalid_signals_rejected",
+          "critical_gaps_block",
+          "high_risk_cannot_be_downgraded",
+          "side_effects_require_human_approval",
+          "route_output_contract_violation_blocks"
+        ]
+      },
+      "dependencies": [
+        "Python 3.12+",
+        "jsonschema>=4.21,<5"
+      ],
+      "hosts": [
+        "Codex",
+        "Claude Code"
+      ],
+      "verification": {
+        "status": "passed",
+        "tests": [
+          "tests/test_adaptive_router.py",
+          "GitHub Actions run 50518553728: success"
+        ]
+      },
+      "manifest": "manifests/workflow.domain-neutral-adaptive-routing.json",
+      "source_tests": [
+        "tests/test_adaptive_router.py"
+      ],
+      "dependency_findings": [
+        "Independently authored; deterministic routing uses JSON Schema validation and fixed rule precedence.",
+        "No Agent behavior or Codex/Claude Code host compatibility has been tested."
+      ]
+    }
+  ]
+}

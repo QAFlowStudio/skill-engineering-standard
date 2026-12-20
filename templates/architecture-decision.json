@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0",
+  "decision_id": "ADR-001",
+  "task_id": "example-task-0123456789",
+  "title": "Choose the minimum-sufficient Skill architecture",
+  "context": "The task requires reusable guidance and a small amount of deterministic validation. No external side effect is required.",
+  "decision": "Use one canonical SKILL.md with focused reference files; add a script only for deterministic validation that is repeated and independently testable.",
+  "rationale": "This keeps model judgment in the Skill instructions while reserving deterministic checks for code with stable inputs and outputs.",
+  "alternatives": [
+    {
+      "option_id": "A",
+      "description": "Put all guidance and checks in one large SKILL.md.",
+      "pros": ["Simple initial packaging"],
+      "cons": ["Hard to maintain", "Blurs model reasoning and deterministic validation"]
+    },
+    {
+      "option_id": "B",
+      "description": "Use a modular Skill with references and one justified validator.",
+      "pros": ["Clear responsibility boundaries", "Deterministic checks are independently testable"],
+      "cons": ["Requires a small amount of package structure"]
+    }
+  ],
+  "consequences": {
+    "positive": ["Guidance stays modular", "Validation can be tested independently"],
+    "negative": ["The package has more than one file"],
+    "risks": ["Poorly scoped references could fragment the source of truth"]
+  },
+  "constraints": ["Do not add scripts without a repeatable deterministic need"],
+  "related_ledger_entries": ["F-001", "U-002"],
+  "status": "proposed",
+  "approval": {"status": "pending"},
+  "created_at": "2026-12-20T00:00:00+00:00"
+}

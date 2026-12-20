@@ -1,0 +1,17 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "$id":"https://qaflowstudio.github.io/skill-engineering-standard/schemas/asset-lock.schema.json",
+  "title":"Deterministic resolved asset lock","type":"object","additionalProperties":false,
+  "required":["schema_version","host","assets"],
+  "properties":{
+    "schema_version":{"const":"1.0"},
+    "host":{"enum":["codex","claude-code"]},
+    "assets":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["asset_id","version","manifest_path","manifest_sha256","source_repository","source_commit","source_files","dependencies"],"properties":{
+      "asset_id":{"type":"string","minLength":1},"version":{"type":"string","pattern":"^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+      "manifest_path":{"type":"string","minLength":1},"manifest_sha256":{"type":"string","pattern":"^[0-9a-f]{64}$"},
+      "source_repository":{"type":"string","minLength":1},"source_commit":{"type":"string","pattern":"^[0-9a-f]{7,64}$"},
+      "source_files":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"required":["path","sha256"],"properties":{"path":{"type":"string","minLength":1},"sha256":{"type":"string","pattern":"^[0-9a-f]{64}$"}}}},
+      "dependencies":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["name","version_constraint","kind"],"properties":{"name":{"type":"string"},"version_constraint":{"type":"string"},"kind":{"enum":["runtime","development","host","external_service"]},"optional":{"type":"boolean"}}}}
+    }}}
+  }
+}
