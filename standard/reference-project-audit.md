@@ -73,13 +73,13 @@ Before running it, obtain each source snapshot through the approved repository p
 
 ```bash
 git -C ../testcase-design-assistant rev-parse HEAD
-python scripts/audit_python_dependencies.py --root ../testcase-design-assistant --repository QAFlowStudio/testcase-design-assistant --commit d35c696c86e68726bad2662a6021fb1ab2213a03 --output audit-results/testcase-design-assistant.json --strict-parse
+python scripts/audit_python_dependencies.py --root ../testcase-design-assistant --repository QAFlowStudio/testcase-design-assistant --commit d35c696c86e68726bad2662a6021fb1ab2213a03 --output audit-results/testcase-design-assistant.json --strict-parse --strict-manifests
 
 git -C ../testcase-executor-assistant rev-parse HEAD
-python scripts/audit_python_dependencies.py --root ../testcase-executor-assistant --repository QAFlowStudio/testcase-executor-assistant --commit 4437e77f34eedde3d08d1aa32a55b2ea85d0cf26 --output audit-results/testcase-executor-assistant.json --strict-parse
+python scripts/audit_python_dependencies.py --root ../testcase-executor-assistant --repository QAFlowStudio/testcase-executor-assistant --commit 4437e77f34eedde3d08d1aa32a55b2ea85d0cf26 --output audit-results/testcase-executor-assistant.json --strict-parse --strict-manifests
 
 git -C ../doc-edit-assistant rev-parse HEAD
-python scripts/audit_python_dependencies.py --root ../doc-edit-assistant --repository QAFlowStudio/doc-edit-assistant --commit 093426c9665b9396addaacffa06be842bc0a2b0b --output audit-results/doc-edit-assistant.json --strict-parse
+python scripts/audit_python_dependencies.py --root ../doc-edit-assistant --repository QAFlowStudio/doc-edit-assistant --commit 093426c9665b9396addaacffa06be842bc0a2b0b --output audit-results/doc-edit-assistant.json --strict-parse --strict-manifests
 ```
 
 The `rev-parse` output for each checkout must exactly match the pinned commit in this record before its report is accepted. The scanner records per-file SHA-256, Python import edges classified as standard-library/local/third-party-or-unresolved, local dependency closure, declared requirements/pyproject dependencies, dynamic-import sites, and selected security-sensitive call sites. It normalizes common import aliases and skips symlinked Python files. It also records a deterministic Python-source inventory digest and reports unreadable/malformed supported dependency manifests; `--strict-manifests` makes those errors fail the command.
@@ -89,7 +89,8 @@ The `rev-parse` output for each checkout must exactly match the pinned commit in
 - A static import edge is not proof of runtime reachability. A local dependency closure is only as complete as statically visible imports.
 - Dynamic import sites and risk-sensitive calls require manual review. The scanner is not a vulnerability database, sandbox, license analyzer or security certification.
 - A clean scan result does not prove absence of command execution, network access, unsafe deserialization, path traversal or other security issues.
-- Only `requirements*.txt` and PEP 621 dependencies in `pyproject.toml` are inventoried. Nested `-r` includes, `setup.cfg`, Poetry/PDM-specific declarations and lockfile resolution are not expanded.\n- Declared dependencies are inventoried, not installed, resolved, pinned or vulnerability-scanned.
-- Syntax parse errors make the corresponding inventory incomplete; use `--strict-parse --strict-manifests` so they fail the audit command.
+- Only `requirements*.txt` and PEP 621 dependencies in `pyproject.toml` are inventoried. Nested `-r` includes, `setup.cfg`, Poetry/PDM-specific declarations and lockfile resolution are not expanded.
+- Declared dependencies are inventoried, not installed, resolved, pinned or vulnerability-scanned.
+- Syntax parse errors make the corresponding inventory incomplete; use `--strict-parse --strict-manifests --strict-manifests` so they fail the audit command.
 
 **Current execution status:** the scanner and its deterministic fixture tests are implemented. The three pinned reference checkouts have **not yet been rescanned with this tool** in this environment. No machine-generated dependency report is claimed as completed evidence until the exact source snapshots are available and the commands above are run. The scanner does not expand nested `-r` includes, `setup.cfg`, Poetry/PDM-specific declarations or lockfile resolution; these must be checked separately during manual review.
