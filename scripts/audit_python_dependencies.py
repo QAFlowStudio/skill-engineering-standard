@@ -12,7 +12,7 @@ import tomllib
 from pathlib import Path
 
 STDLIB = set(getattr(sys, "stdlib_module_names", ()))
-REQ_NAME = re.compile(r"^\\s*([A-Za-z0-9_.-]+)")
+REQ_NAME = re.compile(r"^\s*([A-Za-z0-9_.-]+)")
 DYNAMIC_IMPORTS = {"__import__", "importlib.import_module"}
 RISKY_CALLS = {
     "eval": "dynamic_code_execution",
@@ -247,7 +247,7 @@ def main(argv=None) -> int:
         result = audit(Path(args.root), args.repository, args.commit)
         output = Path(args.output)
         output.parent.mkdir(parents=True, exist_ok=True)
-        output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+        output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         print(f"PASS: inventoried {result['summary']['python_files']} Python files; "
               f"{result['summary']['dynamic_import_sites']} dynamic import site(s), "
               f"{result['summary']['risk_call_sites']} risk call site(s)")
