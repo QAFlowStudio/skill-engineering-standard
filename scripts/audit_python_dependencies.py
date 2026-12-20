@@ -165,14 +165,16 @@ def analyze_file(path: Path, root: Path, modules: set[str]) -> dict:
     return record
 
 
-def declared_dependencies(root: Path) -> list[dict]:
+def declared_dependencies(root: Path) -> tuple[list[dict], list[dict]]:
     found = {}
+    errors = []
     for path in sorted(root.rglob("requirements*.txt")):
         if any(part.startswith(".") for part in path.relative_to(root).parts):
             continue
         try:
             lines = path.read_text(encoding="utf-8").splitlines()
-        except (OSError, UnicodeError):
+        except (OSError, UnicodeError) as exc:
+            errors.append({"source": path.relative_to(root).as_posix(), "error": f"{type(exc).__name__}: {exc}"})
             continue
         for line_no, line in enumerate(lines, 1):
             stripped = line.strip()
@@ -199,9 +201,12 @@ def declared_dependencies(root: Path) -> list[dict]:
                         name = match.group(1)
                         key = (name.lower().replace("_", "-"), "pyproject.toml", group)
                         found[key] = {"name": name, "source": "pyproject.toml", "group": group, "declaration": declaration}
-        except (OSError, UnicodeError, tomllib.TOMLDecodeError):
-            pass
-    return sorted(found.values(), key=lambda item: (item["name"].lower(), item["source"], str(item.get("line", item.get("group", "")))))
+        except (OSError, UnicodeError, tomllib.TOMLDecodeError) as exc:
+            errors.append({"source": "pyproject.toml", "error": f"{type(exc).__name__}: {exc}"})
+    return (
+        sorted(found.values(), key=lambda item: (item["name"].lower(), item["source"], str(item.get("line", item.get("group", ""))))),
+        errors,
+    )
 
 
 def audit(root: Path, repository: str, commit: str) -> dict:
@@ -231,8 +236,11 @@ def audit(root: Path, repository: str, commit: str) -> dict:
 
     for record in records:
         record["local_dependency_closure"] = closure(record["module"])
+    dependencies, dependency_errors = declared_dependencies(root)
+    python_inventory = "\\n".join(f"{item['path']}\\0{item['sha256']}" for item in records).encode("utf-8")
     return {
-        "schema_version": "1.0", "repository": repository, "commit": commit,
+        "schema_version": "1.1", "repository": repository, "commit": commit,
+        "python_source_inventory_sha256": hashlib.sha256(python_inventory).hexdigest(),
         "method": "Python AST static analysis; source files are never imported or executed",
         "summary": {
             "python_files": len(records),
@@ -240,8 +248,10 @@ def audit(root: Path, repository: str, commit: str) -> dict:
             "dynamic_import_sites": sum(len(item["dynamic_imports"]) for item in records),
             "risk_call_sites": sum(len(item["risk_calls"]) for item in records),
             "symlinked_python_paths_skipped": len(symlinks),
+            "dependency_manifest_errors": len(dependency_errors),
         },
-        "declared_dependencies": declared_dependencies(root),
+        "declared_dependencies": dependencies,
+        "dependency_manifest_errors": dependency_errors,
         "symlinked_python_paths_skipped": symlinks,
         "files": records,
         "limitations": [
