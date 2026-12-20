@@ -29,7 +29,7 @@ jobs:
       - name: Validate Simplified Chinese project homepage
         run: python scripts/validate_readme.py --root . --readme README.zh-CN.md --evidence templates/readme-evidence.zh-CN.json
       - name: Run tests and collect coverage
-        run: python -m pytest -q --cov=scripts --cov-report=term-missing --cov-report=xml
+        run: python -m pytest -q --cov=scripts --cov-report=term-missing --cov-report=xml --cov-fail-under=80
       - name: Upload coverage report
         uses: actions/upload-artifact@v4
         with:
