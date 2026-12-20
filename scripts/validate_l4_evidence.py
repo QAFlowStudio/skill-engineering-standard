@@ -164,8 +164,10 @@ def validate(root: Path, evidence_file: Path) -> list[str]:
                     for member in package_directory.rglob("*"):
                         if member.is_symlink():
                             errors.append(f"{host['host']}: package contains a symlink: {member.relative_to(package_directory).as_posix()}")
-                        elif member.is_file() and member.name != "adapter-manifest.json":
-                            actual_package_paths.append(member.relative_to(package_directory).as_posix())
+                        elif member.is_file():
+                            member_name = member.relative_to(package_directory).as_posix()
+                            if member_name != "adapter-manifest.json":
+                                actual_package_paths.append(member_name)
                     declared_package_paths = [item["path"] for item in package_record["files"]]
                     for unlisted in sorted(set(actual_package_paths) - set(declared_package_paths)):
                         errors.append(f"{host['host']}: package contains an unlisted file: {unlisted}")
