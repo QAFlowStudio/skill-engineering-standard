@@ -91,14 +91,14 @@ def validate(root: Path) -> list[str]:
             portable = decoded.replace("\\", "/")
             parts = PurePosixPath(portable).parts
             candidate = document.parent.joinpath(*parts)
+            if _path_has_symlink(candidate, root):
+                errors.append(f"Local reference traverses a symlink in {document.relative_to(root)}: {target}")
+                continue
             resolved = candidate.resolve()
             try:
                 resolved.relative_to(root)
             except ValueError:
                 errors.append(f"Local reference escapes repository in {document.relative_to(root)}: {target}")
-                continue
-            if _path_has_symlink(candidate, root):
-                errors.append(f"Local reference traverses a symlink in {document.relative_to(root)}: {target}")
                 continue
             if not candidate.exists():
                 errors.append(f"Broken local reference in {document.relative_to(root)}: {target}")
