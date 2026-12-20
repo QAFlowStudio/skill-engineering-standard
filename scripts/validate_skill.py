@@ -10,8 +10,8 @@ from urllib.parse import unquote, urlsplit
 
 import yaml
 
-FRONT = re.compile(r"^---\\s*\\n(.*?)\\n---\\s*(?:\\n|$)", re.S)
-LINK = re.compile(r"!?(?:\\[[^\\]]*\\])\\((<[^>]+>|[^)]+)\\)")
+FRONT = re.compile(r"^---\s*\n(.*?)\n---\s*(?:\n|$)", re.S)
+LINK = re.compile(r"!?(?:\[[^\]]*\])\((<[^>]+>|[^)]+)\)")
 RUNTIME_DIRS = ("references", "scripts", "assets", "schemas")
 
 
@@ -82,7 +82,7 @@ def validate(root: Path) -> list[str]:
             if parsed.scheme or parsed.netloc or not parsed.path:
                 continue
             decoded = unquote(parsed.path)
-            portable = decoded.replace("\\\\", "/")
+            portable = decoded.replace("\\", "/")
             if portable.startswith("/") or re.match(r"^[A-Za-z]:", portable):
                 errors.append(f"Unsafe absolute/cross-platform reference in {document.relative_to(root)}: {target}")
                 continue
@@ -112,7 +112,7 @@ def main() -> int:
         return 2
     errors = validate(root)
     if errors:
-        print("\\n".join("FAIL: " + error for error in errors))
+        print("\n".join("FAIL: " + error for error in errors))
         return 1
     print("PASS: Skill structure and Markdown local references across runtime resources")
     print("NOTE: this does not evaluate agent behavior or certify maturity")
