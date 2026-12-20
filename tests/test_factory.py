@@ -215,3 +215,20 @@ def test_boundary_register_rejects_symlinked_parent_directory(tmp_path):
   return
  with pytest.raises(ValueError,match="must not traverse symlinks"):
   module.load(link/"boundary-register.json")
+
+def test_factory_request_preserves_quality_improvements_as_separate_proposed_boundaries():
+ spec=importlib.util.spec_from_file_location("capability_boundaries",ROOT/"scripts/capability_boundaries.py")
+ module=importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
+ register=module.from_request({
+  "in_scope":["Create requirements documents"],
+  "out_of_scope":["Create visual UI designs"],
+  "quality_improvements":["Improve readability without adding deliverables"]
+ })
+ items=register["items"]
+ assert [(item["category"],item["statement"],item["status"]) for item in items[:3]]==[
+  ("must_do","Create requirements documents","proposed"),
+  ("must_not_do","Create visual UI designs","proposed"),
+  ("quality_improvement","Improve readability without adding deliverables","proposed")
+ ]
+ assert len({item["boundary_id"] for item in items})==len(items)
+ assert module.unresolved(register)==items
