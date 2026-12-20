@@ -112,3 +112,39 @@ def test_ambiguous_host_compatibility_is_rejected(tmp_path):
     write_json(manifest_path, manifest)
     with pytest.raises(ValueError, match="missing or ambiguous"):
         resolver.resolve_assets(root, {"host":"codex","assets":[{"asset_id":"workflow.demo","version":"1.0.0"}]})
+
+def test_symlinked_source_file_is_rejected(tmp_path):
+    root = fixture_root(tmp_path)
+    source = root / "scripts/asset.py"
+    actual = root / "scripts/actual.py"
+    source.rename(actual)
+    try:
+        source.symlink_to(actual)
+    except OSError:
+        return
+    with pytest.raises(ValueError, match="asset source path must not traverse symlinks"):
+        resolver.resolve_assets(root, {"host": "codex", "assets": [{"asset_id": "workflow.demo", "version": "1.0.0"}]})
+
+def test_symlinked_manifest_is_rejected(tmp_path):
+    root = fixture_root(tmp_path)
+    manifest = root / "assets/manifests/workflow.demo.json"
+    actual = root / "assets/manifests/actual.json"
+    manifest.rename(actual)
+    try:
+        manifest.symlink_to(actual)
+    except OSError:
+        return
+    with pytest.raises(ValueError, match="asset manifest path must not traverse symlinks"):
+        resolver.resolve_assets(root, {"host": "codex", "assets": [{"asset_id": "workflow.demo", "version": "1.0.0"}]})
+
+def test_symlinked_registry_is_rejected(tmp_path):
+    root = fixture_root(tmp_path)
+    registry = root / "assets/registry.json"
+    actual = root / "assets/registry-real.json"
+    registry.rename(actual)
+    try:
+        registry.symlink_to(actual)
+    except OSError:
+        return
+    with pytest.raises(ValueError, match="asset registry path must not traverse symlinks"):
+        resolver.resolve_assets(root, {"host": "codex", "assets": [{"asset_id": "workflow.demo", "version": "1.0.0"}]})
