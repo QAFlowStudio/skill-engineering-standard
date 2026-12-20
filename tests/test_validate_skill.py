@@ -49,3 +49,7 @@ def test_reference_through_symlink_is_rejected(tmp_path):
     except OSError:
         return
     assert any("symlink" in e for e in module.validate(tmp_path))
+
+def test_windows_relative_parent_traversal_is_rejected(tmp_path):
+    write_entry(tmp_path, r"Read [outside](..\\outside.md).")
+    assert any("escapes repository" in e for e in module.validate(tmp_path))
