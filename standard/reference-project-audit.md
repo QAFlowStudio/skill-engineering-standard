@@ -82,7 +82,7 @@ git -C ../doc-edit-assistant rev-parse HEAD
 python scripts/audit_python_dependencies.py --root ../doc-edit-assistant --repository QAFlowStudio/doc-edit-assistant --commit 093426c9665b9396addaacffa06be842bc0a2b0b --output audit-results/doc-edit-assistant.json --strict-parse
 ```
 
-The `rev-parse` output for each checkout must exactly match the pinned commit in this record before its report is accepted. The scanner records per-file SHA-256, Python import edges classified as standard-library/local/third-party-or-unresolved, local dependency closure, declared requirements/pyproject dependencies, dynamic-import sites, and selected security-sensitive call sites. It normalizes common import aliases and skips symlinked Python files.
+The `rev-parse` output for each checkout must exactly match the pinned commit in this record before its report is accepted. The scanner records per-file SHA-256, Python import edges classified as standard-library/local/third-party-or-unresolved, local dependency closure, declared requirements/pyproject dependencies, dynamic-import sites, and selected security-sensitive call sites. It normalizes common import aliases and skips symlinked Python files. It also records a deterministic Python-source inventory digest and reports unreadable/malformed supported dependency manifests; `--strict-manifests` makes those errors fail the command.
 
 **Interpretation rules:**
 - `third_party_or_unresolved` is a conservative bucket; it does not prove the name maps to an installable distribution.
@@ -92,4 +92,4 @@ The `rev-parse` output for each checkout must exactly match the pinned commit in
 - Declared dependencies are inventoried, not installed, resolved, pinned or vulnerability-scanned.
 - Syntax parse errors make the corresponding inventory incomplete; use `--strict-parse` so they fail the audit command.
 
-**Current execution status:** the scanner and its deterministic fixture tests are implemented. The three pinned reference checkouts have **not yet been rescanned with this tool** in this environment. No machine-generated dependency report is claimed as completed evidence until the exact source snapshots are available and the commands above are run.
+**Current execution status:** the scanner and its deterministic fixture tests are implemented. The three pinned reference checkouts have **not yet been rescanned with this tool** in this environment. No machine-generated dependency report is claimed as completed evidence until the exact source snapshots are available and the commands above are run. The scanner does not expand nested `-r` includes, `setup.cfg`, Poetry/PDM-specific declarations or lockfile resolution; these must be checked separately during manual review.
