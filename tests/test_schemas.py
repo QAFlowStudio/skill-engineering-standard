@@ -89,3 +89,11 @@ def test_run_manifest_rejects_missing_permission_provenance():
  example=load("templates/run-manifest.json")
  example["permission_profile"].pop("approval_mode")
  assert list(Draft202012Validator(schema,format_checker=FormatChecker()).iter_errors(example))
+
+def test_schema_validation_cli_entrypoint_returns_success():
+ import importlib.util
+ module_path=ROOT/"scripts/validate_schemas.py"
+ spec=importlib.util.spec_from_file_location("validate_schemas",module_path)
+ module=importlib.util.module_from_spec(spec)
+ spec.loader.exec_module(module)
+ assert module.main()==0
