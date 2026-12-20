@@ -248,3 +248,31 @@ def test_create_task_persists_quality_improvement_as_proposed_boundary(tmp_path)
  assert quality[0]["statement"]=="Improve readability without adding deliverables"
  assert quality[0]["status"]=="proposed"
  assert quality[0]["source"]=="factory_request.quality_improvements"
+
+def test_boundary_register_refuses_preexisting_temp_symlink_without_deleting_it(tmp_path):
+ spec=importlib.util.spec_from_file_location("capability_boundaries",ROOT/"scripts/capability_boundaries.py")
+ module=importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
+ register=tmp_path/"boundary-register.json"
+ outside=tmp_path/"outside.json"; outside.write_text("keep",encoding="utf-8")
+ temp=register.with_suffix(".json.tmp")
+ try:
+  temp.symlink_to(outside)
+ except OSError:
+  return
+ with pytest.raises(FileExistsError):
+  module.save(register,module.from_request({"in_scope":["Create requirements documents"]}))
+ assert temp.is_symlink()
+ assert outside.read_text(encoding="utf-8")=="keep"
+ assert not register.exists()
+
+def test_boundary_register_does_not_update_when_task_section_is_malformed(tmp_path):
+ spec=importlib.util.spec_from_file_location("capability_boundaries",ROOT/"scripts/capability_boundaries.py")
+ module=importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
+ register=tmp_path/"boundary-register.json"
+ initial=module.from_request({"in_scope":["Create requirements documents"]})
+ module.save(register,initial)
+ (tmp_path/"TASK.md").write_text("# Task without boundary section markers\\n",encoding="utf-8")
+ changed=module.from_request({"in_scope":["Changed responsibility"]})
+ with pytest.raises(ValueError,match="missing the capability-boundary section markers"):
+  module.save(register,changed)
+ assert json.loads(register.read_text(encoding="utf-8"))==initial
