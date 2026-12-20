@@ -48,6 +48,7 @@ This report records remediation work following the full repository quality revie
 ### CI and documentation
 
 - CI now runs `pip check`, `pip-audit` against the standard repository's declared development dependencies, Python bytecode compilation, schema/example validation, pytest coverage reporting and coverage XML artifact upload. This vulnerability scan does not certify the pinned reference projects.
+- The first `pip-audit` run identified `PYSEC-2026-1845` affecting the resolved pytest 8.4.2 development dependency. The development constraint was raised to `pytest>=9.0.3,<10`, the published fix range; the updated dependency set must pass a fresh audit before this remediation is marked closed.
 - A minimum 80% aggregate statement coverage gate is enabled.
 - Fixed a literal escaped-newline rendering defect and removed duplicate L4/L5 progression prose.
 - Aligned software-development-profile wording with the mandatory dual-host L4 requirement.
