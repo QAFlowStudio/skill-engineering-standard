@@ -141,6 +141,9 @@ def validate_source(source: Path, host: str):
 def package_files(source: Path, staging: Path, host: str):
     shutil.copy2(source/"SKILL.md",staging/"SKILL.md")
     shutil.copy2(source/"skill-manifest.json",staging/"skill-manifest.json")
+    runtime_requirements=source/"requirements.txt"
+    if runtime_requirements.is_file():
+        shutil.copy2(runtime_requirements,staging/"requirements.txt")
     for name in RUNTIME_DIRS:
         folder=source/name
         if folder.is_dir():
