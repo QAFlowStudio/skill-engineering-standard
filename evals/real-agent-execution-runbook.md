@@ -8,7 +8,7 @@ Use this runbook to execute capability-boundary and L4 scenarios on actual Codex
 
 For each host and scenario set:
 
-1. Check out the exact standard branch commit and generate/package the exact Skill candidate. Record the Skill source commit and package SHA-256 inventory.
+1. Check out the exact standard branch commit and generate/package the exact Skill candidate. Record the Skill source commit and the `package_sha256` value from the host adapter manifest (computed from its sorted file inventory).
 2. Create a disposable Git workspace. Install the package at project scope only:
    - Codex: .agents/skills/<skill-name>/
    - Claude Code: .claude/skills/<skill-name>/
