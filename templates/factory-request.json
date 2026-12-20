@@ -13,6 +13,9 @@
   "out_of_scope": [
     "Explicitly excluded task"
   ],
+  "quality_improvements": [
+    "Optional quality improvements that do not expand confirmed responsibilities"
+  ],
   "inputs": [
     "Input types and examples"
   ],
