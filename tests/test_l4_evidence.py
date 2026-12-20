@@ -149,3 +149,21 @@ def test_symlinked_evidence_file_is_rejected(tmp_path):
         return
     errors = module.validate(tmp_path, write_manifest(tmp_path, data))
     assert any("contains a symlink" in error for error in errors)
+
+def test_run_manifest_package_digest_must_match_host_record(tmp_path):
+    data = valid_package(tmp_path)
+    ref = data["hosts"][0]["runs"][0]["run_manifest_evidence"]["path"]
+    path = tmp_path / ref
+    manifest = json.loads(path.read_text(encoding="utf-8"))
+    manifest["package_sha256"] = "b" * 64
+    content = json.dumps(manifest)
+    path.write_text(content, encoding="utf-8")
+    data["hosts"][0]["runs"][0]["run_manifest_evidence"]["sha256"] = hashlib.sha256(content.encode()).hexdigest()
+    errors = module.validate(tmp_path, write_manifest(tmp_path, data))
+    assert any("run manifest package_sha256 does not match" in error for error in errors)
+
+def test_duplicate_run_ids_block_l4(tmp_path):
+    data = valid_package(tmp_path)
+    data["hosts"][0]["runs"][1]["run_id"] = data["hosts"][0]["runs"][0]["run_id"]
+    errors = module.validate(tmp_path, write_manifest(tmp_path, data))
+    assert any("run_id values must be unique" in error for error in errors)
