@@ -16,7 +16,17 @@
       "affected_scope": [
         "core workflow"
       ],
-      "source": "requester_input"
+      "source": "requester_input",
+      "proposal_source": "requester_input",
+      "proposed_at": "2026-12-20T00:00:00Z",
+      "status_history": [
+        {
+          "status": "proposed",
+          "actor": "factory",
+          "source": "requester_input",
+          "occurred_at": "2026-12-20T00:00:00Z"
+        }
+      ]
     },
     {
       "boundary_id": "B002",
@@ -27,7 +37,17 @@
       "affected_scope": [
         "scope control"
       ],
-      "source": "requester_input"
+      "source": "requester_input",
+      "proposal_source": "requester_input",
+      "proposed_at": "2026-12-20T00:00:00Z",
+      "status_history": [
+        {
+          "status": "proposed",
+          "actor": "factory",
+          "source": "requester_input",
+          "occurred_at": "2026-12-20T00:00:00Z"
+        }
+      ]
     },
     {
       "boundary_id": "B003",
@@ -38,7 +58,17 @@
       "affected_scope": [
         "output quality"
       ],
-      "source": "factory_default"
+      "source": "factory_default",
+      "proposal_source": "factory_default",
+      "proposed_at": "2026-12-20T00:00:00Z",
+      "status_history": [
+        {
+          "status": "proposed",
+          "actor": "factory",
+          "source": "factory_default",
+          "occurred_at": "2026-12-20T00:00:00Z"
+        }
+      ]
     }
   ]
 }
