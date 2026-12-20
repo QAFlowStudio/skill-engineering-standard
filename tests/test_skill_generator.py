@@ -29,7 +29,7 @@ def confirm_fixture_boundaries(task_dir):
 def test_generates_candidate_and_validates_it(tmp_path):
     req = request_copy(tmp_path)
     out = generator.generate(req, tmp_path / "new-parent" / "generated")
-    assert all((out / p).is_file() for p in ["SKILL.md","README.md","README.zh-CN.md","factory/request.json","factory/boundary-register.json","references/capability-boundaries.md","docs/capability-boundary-interaction.md","devtools/capability_boundaries.py","evals/scenarios/capability-boundary-interaction-v1.md","assets/workflow.svg"])
+    assert all((out / p).is_file() for p in ["SKILL.md","README.md","README.zh-CN.md","factory/request.json","factory/boundary-register.json","references/capability-boundaries.md","docs/capability-boundary-interaction.md","devtools/capability_boundaries.py","scripts/capability_boundaries.py","schemas/capability-boundary.schema.json","references/capability-boundary-interaction.md","requirements.txt","evals/scenarios/capability-boundary-interaction-v1.md","assets/workflow.svg"])
     manifest = json.loads((out / "skill-manifest.json").read_text(encoding="utf-8"))
     assert manifest["maturity_claim"] == "L0"
     boundary_register = json.loads((out / "factory/boundary-register.json").read_text(encoding="utf-8"))
@@ -37,6 +37,11 @@ def test_generates_candidate_and_validates_it(tmp_path):
     assert "every user turn" in (out / "SKILL.md").read_text(encoding="utf-8")
     assert "do not demand a complete specification in one turn" in (out / "SKILL.md").read_text(encoding="utf-8")
     assert "Silence, ambiguity" in (out / "SKILL.md").read_text(encoding="utf-8")
+    skill_text = (out / "SKILL.md").read_text(encoding="utf-8")
+    assert skill_text.count("\n## Capability boundaries\n") == 1
+    assert "python -m pip install -r requirements.txt" in skill_text
+    assert (out / "requirements.txt").read_text(encoding="utf-8") == "jsonschema==4.26.0\n"
+    compile((out / "devtools/capability_boundaries.py").read_text(encoding="utf-8"), "devtools/capability_boundaries.py", "exec")
     assert {h["name"] for h in manifest["supported_hosts"]} == {"Codex CLI", "Claude Code CLI"}
     assert all(h["status"] == "declared" for h in manifest["supported_hosts"])
 
