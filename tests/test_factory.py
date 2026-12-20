@@ -276,3 +276,22 @@ def test_boundary_register_does_not_update_when_task_section_is_malformed(tmp_pa
  with pytest.raises(ValueError,match="missing the capability-boundary section markers"):
   module.save(register,changed)
  assert json.loads(register.read_text(encoding="utf-8"))==initial
+
+def test_starter_request_does_not_create_placeholder_capability_boundaries(tmp_path):
+ from scripts.factory import create_task
+ spec=importlib.util.spec_from_file_location("capability_boundaries",ROOT/"scripts/capability_boundaries.py")
+ module=importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
+ template=json.loads((ROOT/"templates/factory-request.json").read_text(encoding="utf-8"))
+ assert template["in_scope"]==[]
+ assert template["out_of_scope"]==[]
+ assert template["quality_improvements"]==[]
+ path=tmp_path/"starter.json"; path.write_text(json.dumps(template),encoding="utf-8")
+ task_dir=create_task(path,tmp_path/"workspace")
+ register=module.load(task_dir/"boundary-register.json")
+ assert register["items"]==[]
+
+@pytest.mark.parametrize("field",["in_scope","out_of_scope"])
+def test_factory_request_rejects_empty_boundary_statements(tmp_path,field):
+ data=json.loads((ROOT/"templates/factory-request.json").read_text(encoding="utf-8"))
+ data[field]=[""]
+ assert any(list(error.absolute_path)==[field,0] for error in validate_request(data))
