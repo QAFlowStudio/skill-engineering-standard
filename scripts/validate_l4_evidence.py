@@ -96,8 +96,17 @@ def validate(root: Path, evidence_file: Path) -> list[str]:
             errors.append(f"{host['host']}: run_id values must be unique")
         for run in host["runs"]:
             label = f"{host['host']}/{run['scenario_id']}/{run['run_id']}"
-            manifest_path = root / run["run_manifest_evidence"]["path"]
-            if manifest_path.is_file() and not manifest_path.is_symlink():
+            manifest_relative = Path(run["run_manifest_evidence"]["path"])
+            manifest_path = root / manifest_relative
+            manifest_safe = not manifest_relative.is_absolute() and ".." not in manifest_relative.parts
+            cursor = root
+            for part in manifest_relative.parts:
+                cursor = cursor / part
+                if cursor.is_symlink():
+                    manifest_safe = False
+                    break
+            manifest_safe = manifest_safe and _inside(manifest_path.resolve(), root) and manifest_path.is_file()
+            if manifest_safe:
                 try:
                     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
                     run_schema = json.loads(RUN_MANIFEST_SCHEMA.read_text(encoding="utf-8"))
