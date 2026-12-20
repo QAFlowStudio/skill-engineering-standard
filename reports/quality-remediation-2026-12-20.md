@@ -56,8 +56,8 @@ This report records remediation work following the full repository quality revie
 
 ## Verification snapshot
 
-- Verified GitHub Actions run: [#353](https://github.com/QAFlowStudio/skill-engineering-standard/actions/runs/50580649238).
-- Both `validate` and `reference-source-audit` jobs passed.
+- Verified GitHub Actions run: [#358](https://github.com/QAFlowStudio/skill-engineering-standard/actions/runs/50580930174).
+- Both `validate` and `reference-source-audit` jobs passed; the workflow completed without Node 20 deprecation warnings.
 - Test suite: **209 passed**.
 - Aggregate statement coverage: **85.21%**, above the enforced 80% minimum.
 - Reference audit: 80 Python source files across the three pinned commits; 0 parse errors, 0 supported dependency/lockfile manifest errors, and machine reports archived as CI artifacts.
