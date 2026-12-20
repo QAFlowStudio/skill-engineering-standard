@@ -97,7 +97,8 @@
                 "output_evidence",
                 "invocation_evidence",
                 "decision_trace_evidence",
-                "assertions"
+                "assertions",
+                "run_manifest_evidence"
               ],
               "properties": {
                 "run_id": {
@@ -177,6 +178,9 @@
                   }
                 },
                 "failure_evidence": {
+                  "$ref": "#/$defs/evidence"
+                },
+                "run_manifest_evidence": {
                   "$ref": "#/$defs/evidence"
                 }
               },
