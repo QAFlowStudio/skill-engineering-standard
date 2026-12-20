@@ -277,7 +277,7 @@ def test_boundary_register_does_not_update_when_task_section_is_malformed(tmp_pa
   module.save(register,changed)
  assert json.loads(register.read_text(encoding="utf-8"))==initial
 
-def test_starter_request_does_not_create_placeholder_capability_boundaries(tmp_path):
+def test_starter_request_uses_explicit_boundary_prompts_not_placeholder_claims(tmp_path):
  from scripts.factory import create_task
  spec=importlib.util.spec_from_file_location("capability_boundaries",ROOT/"scripts/capability_boundaries.py")
  module=importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
@@ -288,7 +288,9 @@ def test_starter_request_does_not_create_placeholder_capability_boundaries(tmp_p
  path=tmp_path/"starter.json"; path.write_text(json.dumps(template),encoding="utf-8")
  task_dir=create_task(path,tmp_path/"workspace")
  register=module.load(task_dir/"boundary-register.json")
- assert register["items"]==[]
+ assert {item["category"] for item in register["items"]}=={"must_do","must_not_do","quality_improvement"}
+ assert not any("Explicitly supported task" in item["statement"] or "Explicitly excluded task" in item["statement"] for item in register["items"])
+ assert all(item["status"]=="proposed" for item in register["items"])
 
 @pytest.mark.parametrize("field",["in_scope","out_of_scope"])
 def test_factory_request_rejects_empty_boundary_statements(tmp_path,field):
