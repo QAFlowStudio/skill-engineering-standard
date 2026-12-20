@@ -26,6 +26,15 @@ def test_classifies_stdlib_local_and_third_party_imports(tmp_path):
     assert "pkg.helper" in record["local_dependency_closure"]
 
 
+def test_resolves_bare_imports_from_scripts_directory_as_local(tmp_path):
+    write(tmp_path / "scripts/design_validation.py", "VALUE = 1\\n")
+    write(tmp_path / "scripts/case_contract.py", "import design_validation\\n")
+    result = audit_module.audit(tmp_path, "example/repo", "b" * 40)
+    record = next(item for item in result["files"] if item["path"] == "scripts/case_contract.py")
+    assert {"name": "scripts.design_validation", "kind": "local", "line": 1} in record["imports"]
+    assert record["local_dependency_closure"] == ["scripts.design_validation"]
+
+
 def test_resolves_relative_import_and_dependency_closure(tmp_path):
     write(tmp_path / "pkg/__init__.py", "")
     write(tmp_path / "pkg/a.py", "from . import b\n")
