@@ -47,7 +47,7 @@ This report records remediation work following the full repository quality revie
 
 ### CI and documentation
 
-- CI now runs `pip check`, Python bytecode compilation, schema/example validation, pytest coverage reporting and coverage XML artifact upload.
+- CI now runs `pip check`, `pip-audit` against the standard repository's declared development dependencies, Python bytecode compilation, schema/example validation, pytest coverage reporting and coverage XML artifact upload. This vulnerability scan does not certify the pinned reference projects.
 - A minimum 80% aggregate statement coverage gate is enabled.
 - Fixed a literal escaped-newline rendering defect and removed duplicate L4/L5 progression prose.
 - Aligned software-development-profile wording with the mandatory dual-host L4 requirement.
