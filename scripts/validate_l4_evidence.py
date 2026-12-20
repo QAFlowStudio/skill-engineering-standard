@@ -237,6 +237,12 @@ def validate(root: Path, evidence_file: Path) -> list[str]:
                         for key, value in expected.items():
                             if manifest.get(key) != value:
                                 errors.append(f"{label}: run manifest {key} does not match evidence package")
+                        # A PASS claim must be consistent with the recorded process outcome.
+                        exit_codes = manifest["exit_codes"]
+                        if len(exit_codes) != manifest["turn_count"]:
+                            errors.append(f"{label}: run manifest exit_codes count does not match turn_count")
+                        if run["status"] == "PASS" and any(code != 0 for code in exit_codes):
+                            errors.append(f"{label}: PASS run contains a non-zero turn exit code")
                 except (OSError, json.JSONDecodeError) as exc:
                     errors.append(f"{label}: cannot read run manifest: {exc}")
             if run["status"] != "PASS":
