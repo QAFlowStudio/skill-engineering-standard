@@ -79,7 +79,7 @@ def validate(root: Path) -> list[str]:
             if target.startswith("<") and target.endswith(">"):
                 target = target[1:-1]
             decoded_target = unquote(target.split("#", 1)[0].split("?", 1)[0])
-            portable_target = decoded_target.replace("\\\\", "/")
+            portable_target = decoded_target.replace("\\", "/")
             # urlsplit treats a Windows drive letter as a URI scheme; reject it first.
             if portable_target.startswith("/") or re.match(r"^[A-Za-z]:", portable_target):
                 errors.append(f"Unsafe absolute/cross-platform reference in {document.relative_to(root)}: {target}")
@@ -88,7 +88,7 @@ def validate(root: Path) -> list[str]:
             if parsed.scheme or parsed.netloc or not parsed.path:
                 continue
             decoded = unquote(parsed.path)
-            portable = decoded.replace("\\\\", "/")
+            portable = decoded.replace("\\", "/")
             parts = PurePosixPath(portable).parts
             candidate = document.parent.joinpath(*parts)
             resolved = candidate.resolve()
