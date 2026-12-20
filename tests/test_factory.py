@@ -191,7 +191,7 @@ def test_boundary_register_refuses_symlinked_records(tmp_path):
  module.save(original,module.from_request({"in_scope":["Create requirements documents"]}))
  link=tmp_path/"boundary-register.json"
  link.symlink_to(original)
- with pytest.raises(ValueError,match="must not be a symlink"):
+ with pytest.raises(ValueError,match="must not traverse symlinks"):
   module.load(link)
 
 def test_critical_boundary_cannot_be_deferred(tmp_path):
