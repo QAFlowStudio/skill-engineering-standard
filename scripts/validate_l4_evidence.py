@@ -16,6 +16,7 @@ from jsonschema import Draft202012Validator, FormatChecker
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMA = ROOT / "schemas" / "l4-evidence.schema.json"
 RUN_MANIFEST_SCHEMA = ROOT / "schemas" / "run-manifest.schema.json"
+PACKAGE_SCHEMA = ROOT / "schemas" / "host-package.schema.json"
 REQUIRED_HOSTS = {"codex", "claude-code"}
 REQUIRED_CATEGORIES = {"context-routing", "uncertainty-handling", "failure-recovery", "regression"}
 
@@ -25,6 +26,20 @@ def _inside(path: Path, root: Path) -> bool:
         return True
     except ValueError:
         return False
+
+def _safe_evidence_file(root: Path, relative: Path) -> Path | None:
+    if relative.is_absolute() or ".." in relative.parts:
+        return None
+    candidate = root / relative
+    cursor = root
+    for part in relative.parts:
+        cursor = cursor / part
+        if cursor.is_symlink():
+            return None
+    resolved = candidate.resolve()
+    if not _inside(resolved, root) or not resolved.is_file():
+        return None
+    return candidate
 
 def validate(root: Path, evidence_file: Path) -> list[str]:
     root = root.resolve()
@@ -84,6 +99,39 @@ def validate(root: Path, evidence_file: Path) -> list[str]:
         if digest != item["sha256"]:
             errors.append(f"evidence digest mismatch: {item['path']}")
     for host in data["hosts"]:
+        package_relative = Path(host["package_manifest_evidence"]["path"])
+        package_path = _safe_evidence_file(root, package_relative)
+        if package_path is None:
+            errors.append(f"{host['host']}: package manifest evidence is missing, unsafe or symlinked")
+        else:
+            try:
+                package_record = json.loads(package_path.read_text(encoding="utf-8"))
+                package_schema = json.loads(PACKAGE_SCHEMA.read_text(encoding="utf-8"))
+                package_errors = list(Draft202012Validator(package_schema, format_checker=FormatChecker()).iter_errors(package_record))
+                for issue in package_errors:
+                    errors.append(f"{host['host']}: package manifest schema: {issue.message}")
+                if not package_errors:
+                    expected_surface = {"codex": "codex-cli", "claude-code": "claude-code-cli"}[host["host"]]
+                    if package_record["host_surface"] != expected_surface:
+                        errors.append(f"{host['host']}: package manifest host surface does not match")
+                    if package_record["skill_name"] != data["evaluated_skill"]["name"]:
+                        errors.append(f"{host['host']}: package manifest Skill name does not match")
+                    if package_record["package_sha256"] != host["package_sha256"]:
+                        errors.append(f"{host['host']}: package manifest digest does not match host record")
+                    paths = [item["path"] for item in package_record["files"]]
+                    if len(paths) != len(set(paths)):
+                        errors.append(f"{host['host']}: package manifest contains duplicate file paths")
+                    if paths != sorted(paths):
+                        errors.append(f"{host['host']}: package manifest file inventory is not sorted")
+                    if not {"SKILL.md", "skill-manifest.json"}.issubset(paths):
+                        errors.append(f"{host['host']}: package manifest omits required Skill entrypoint files")
+                    inventory_digest = hashlib.sha256(
+                        json.dumps(package_record["files"], sort_keys=True, separators=(",", ":")).encode("utf-8")
+                    ).hexdigest()
+                    if inventory_digest != host["package_sha256"]:
+                        errors.append(f"{host['host']}: package SHA-256 does not match canonical file inventory")
+            except (OSError, json.JSONDecodeError) as exc:
+                errors.append(f"{host['host']}: cannot read package manifest: {exc}")
         categories = {run["category"] for run in host["runs"]}
         missing = sorted(REQUIRED_CATEGORIES - categories)
         if missing:
