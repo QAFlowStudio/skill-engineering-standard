@@ -245,3 +245,16 @@ def test_top_level_evidence_manifest_symlink_is_rejected(tmp_path):
         return
     errors = module.validate(tmp_path, Path("l4-evidence.json"))
     assert any("non-symlink file" in error for error in errors)
+
+@pytest.mark.parametrize("unsafe_path", ["C:/Windows/secret.txt", "%2e%2e/secret.txt"])
+def test_package_manifest_rejects_encoded_and_windows_absolute_paths(tmp_path, unsafe_path):
+    data = valid_package(tmp_path)
+    ref = data["hosts"][0]["package_manifest_evidence"]["path"]
+    path = tmp_path / ref
+    package = json.loads(path.read_text(encoding="utf-8"))
+    package["files"][0]["path"] = unsafe_path
+    content = json.dumps(package)
+    path.write_text(content, encoding="utf-8")
+    data["hosts"][0]["package_manifest_evidence"]["sha256"] = hashlib.sha256(content.encode()).hexdigest()
+    errors = module.validate(tmp_path, write_manifest(tmp_path, data))
+    assert any("unsafe path" in error for error in errors)
