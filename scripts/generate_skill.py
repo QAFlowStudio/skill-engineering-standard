@@ -532,7 +532,7 @@ jobs:
         "tests/test_project_contract.py":tests,"devtools/validate_project.py":validator,
         "assets/workflow.svg":svg,".github/workflows/validate.yml":ci,
         "requirements-dev.txt":"jsonschema>=4.21,<5\nPyYAML>=6,<7\npytest>=8,<9\n",
-        "requirements.txt","CHANGELOG.md":"# Changelog\n\n## 0.1.0\n\n- Initial factory-generated candidate. Domain implementation and Agent evaluations remain to be completed.\n",
+        "CHANGELOG.md":"# Changelog\n\n## 0.1.0\n\n- Initial factory-generated candidate. Domain implementation and Agent evaluations remain to be completed.\n",
         "factory/request.json":json.dumps(request,ensure_ascii=False,indent=2),
         "factory/factory-request.schema.json":REQUEST_SCHEMA.read_text(encoding="utf-8"),
         "factory/factory-task.schema.json":TASK_SCHEMA.read_text(encoding="utf-8"),
