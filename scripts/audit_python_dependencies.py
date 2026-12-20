@@ -259,6 +259,7 @@ def audit(root: Path, repository: str, commit: str) -> dict:
             "Dynamic imports, plugin loading, generated code and environment-dependent imports may be unresolved.",
             "third_party_or_unresolved is a conservative classification, not proof that a package is installable from PyPI.",
             "Risk-call findings require manual review; absence of findings is not a security certification.",
+            "Only requirements*.txt and PEP 621 project dependencies in pyproject.toml are inventoried; nested -r includes, setup.cfg, Poetry/PDM-specific declarations and lockfile resolution are not expanded.",
             "Declared dependency files are inventoried, not installed or vulnerability-scanned.",
         ],
     }
