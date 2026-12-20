@@ -414,7 +414,7 @@ def audit(root: Path, repository: str, commit: str) -> dict:
     )
     python_inventory = "\n".join(f"{item['path']}\0{item['sha256']}" for item in records).encode("utf-8")
     return {
-        "schema_version": "1.1", "repository": repository, "commit": commit,
+        "schema_version": "1.2", "repository": repository, "commit": commit,
         "python_source_inventory_sha256": hashlib.sha256(python_inventory).hexdigest(),
         "method": "Python AST static analysis; source files are never imported or executed",
         "summary": {
