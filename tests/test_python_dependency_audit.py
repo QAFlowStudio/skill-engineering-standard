@@ -91,8 +91,8 @@ def test_normalizes_import_aliases_for_risk_and_dynamic_calls(tmp_path):
 
 def test_from_imported_function_is_not_misreported_as_a_module(tmp_path):
     write(tmp_path / "pkg/__init__.py", "")
-    write(tmp_path / "pkg/mod.py", "def exported_function():\\n    return None\\n")
-    write(tmp_path / "pkg/consumer.py", "from pkg.mod import exported_function\\n")
+    write(tmp_path / "pkg/mod.py", "def exported_function():\n    return None\n")
+    write(tmp_path / "pkg/consumer.py", "from pkg.mod import exported_function\n")
     result = audit_module.audit(tmp_path, "example/repo", "2" * 40)
     record = next(item for item in result["files"] if item["path"] == "pkg/consumer.py")
     assert record["local_dependency_closure"] == ["pkg.mod"]
