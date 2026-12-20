@@ -63,3 +63,33 @@ A targeted static scan was performed on the reviewed candidate modules for shell
 - No real Codex or Claude Code installation/activation test was performed during this audit.
 - No candidate asset has passed independent implementation tests; registry verification must remain `not_run` until those tests exist and execute.
 - Re-run this audit when source commits, licenses, dependency manifests or host specifications change.
+
+
+## Reproducible static dependency inventory
+
+The repository now includes `scripts/audit_python_dependencies.py`, a standard-library-only Python AST scanner. It reads source text and hashes files; it does **not** import or execute files from the reference repositories, install their dependencies, or contact external services.
+
+Before running it, obtain each source snapshot through the approved repository process and verify the exact commit. Do not run setup scripts, tests, package installers or application code from an unreviewed reference checkout.
+
+```bash
+git -C ../testcase-design-assistant rev-parse HEAD
+python scripts/audit_python_dependencies.py --root ../testcase-design-assistant --repository QAFlowStudio/testcase-design-assistant --commit d35c696c86e68726bad2662a6021fb1ab2213a03 --output audit-results/testcase-design-assistant.json --strict-parse
+
+git -C ../testcase-executor-assistant rev-parse HEAD
+python scripts/audit_python_dependencies.py --root ../testcase-executor-assistant --repository QAFlowStudio/testcase-executor-assistant --commit 4437e77f34eedde3d08d1aa32a55b2ea85d0cf26 --output audit-results/testcase-executor-assistant.json --strict-parse
+
+git -C ../doc-edit-assistant rev-parse HEAD
+python scripts/audit_python_dependencies.py --root ../doc-edit-assistant --repository QAFlowStudio/doc-edit-assistant --commit 093426c9665b9396addaacffa06be842bc0a2b0b --output audit-results/doc-edit-assistant.json --strict-parse
+```
+
+The `rev-parse` output for each checkout must exactly match the pinned commit in this record before its report is accepted. The scanner records per-file SHA-256, Python import edges classified as standard-library/local/third-party-or-unresolved, local dependency closure, declared requirements/pyproject dependencies, dynamic-import sites, and selected security-sensitive call sites. It normalizes common import aliases and skips symlinked Python files.
+
+**Interpretation rules:**
+- `third_party_or_unresolved` is a conservative bucket; it does not prove the name maps to an installable distribution.
+- A static import edge is not proof of runtime reachability. A local dependency closure is only as complete as statically visible imports.
+- Dynamic import sites and risk-sensitive calls require manual review. The scanner is not a vulnerability database, sandbox, license analyzer or security certification.
+- A clean scan result does not prove absence of command execution, network access, unsafe deserialization, path traversal or other security issues.
+- Declared dependencies are inventoried, not installed, resolved, pinned or vulnerability-scanned.
+- Syntax parse errors make the corresponding inventory incomplete; use `--strict-parse` so they fail the audit command.
+
+**Current execution status:** the scanner and its deterministic fixture tests are implemented. The three pinned reference checkouts have **not yet been rescanned with this tool** in this environment. No machine-generated dependency report is claimed as completed evidence until the exact source snapshots are available and the commands above are run.
