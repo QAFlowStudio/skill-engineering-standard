@@ -48,15 +48,15 @@ This report records remediation work following the full repository quality revie
 ### CI and documentation
 
 - CI now runs `pip check`, `pip-audit` against the standard repository's declared development dependencies, Python bytecode compilation, schema/example validation, pytest coverage reporting and coverage XML artifact upload. This vulnerability scan does not certify the pinned reference projects.
-- The first `pip-audit` run identified `PYSEC-2026-1845` affecting the resolved pytest 8.4.2 development dependency. The development constraint was raised to `pytest>=9.0.3,<10`, the published fix range; the updated dependency set must pass a fresh audit before this remediation is marked closed.
-- A minimum 80% aggregate statement coverage gate is enabled.
+- The first `pip-audit` run identified `PYSEC-2026-1845` affecting the resolved pytest 8.4.2 development dependency. The development constraint was raised to `pytest>=9.0.3,<10`; the subsequent `pip-audit` run passed with **no known vulnerabilities** in the declared development dependency set.
+- A minimum 80% aggregate statement coverage gate is enabled. Checkout, Python setup and artifact upload actions were upgraded to Node 24-compatible major versions.
 - Fixed a literal escaped-newline rendering defect and removed duplicate L4/L5 progression prose.
 - Aligned software-development-profile wording with the mandatory dual-host L4 requirement.
 - Updated the implementation roadmap and contracts to describe the implemented behavior and remaining boundaries.
 
 ## Verification snapshot
 
-- Verified GitHub Actions run: [#348](https://github.com/QAFlowStudio/skill-engineering-standard/actions/runs/50580508540).
+- Verified GitHub Actions run: [#353](https://github.com/QAFlowStudio/skill-engineering-standard/actions/runs/50580649238).
 - Both `validate` and `reference-source-audit` jobs passed.
 - Test suite: **209 passed**.
 - Aggregate statement coverage: **85.21%**, above the enforced 80% minimum.
