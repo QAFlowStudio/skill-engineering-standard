@@ -22,6 +22,21 @@ def inside(path: Path, root: Path) -> bool:
 def load_json(path: Path) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
+def safe_file(root: Path, relative: Path, label: str) -> Path:
+    relative = Path(relative)
+    if relative.is_absolute() or ".." in relative.parts:
+        raise ValueError(f"{label} path must be repository-relative and must not traverse parents: {relative}")
+    candidate = root / relative
+    cursor = root
+    for part in relative.parts:
+        cursor = cursor / part
+        if cursor.is_symlink():
+            raise ValueError(f"{label} path must not traverse symlinks: {relative}")
+    resolved = candidate.resolve()
+    if not inside(resolved, root) or not resolved.is_file():
+        raise ValueError(f"{label} file is missing or escapes repository: {relative}")
+    return candidate
+
 def validate(data: dict, schema_path: Path, label: str) -> None:
     schema = load_json(schema_path)
     Draft202012Validator.check_schema(schema)
@@ -35,7 +50,8 @@ def digest(path: Path) -> str:
 def resolve_assets(root: Path, request: dict) -> dict:
     root = root.resolve()
     validate(request, root / "schemas/asset-resolution-request.schema.json", "resolution request")
-    registry = load_json(root / "assets/registry.json")
+    registry_path = safe_file(root, Path("assets/registry.json"), "asset registry")
+    registry = load_json(registry_path)
     validate(registry, root / "schemas/asset-registry.schema.json", "asset registry")
     manifest_schema = root / "schemas/asset-manifest.schema.json"
     host_label = HOST_LABELS[request["host"]]
@@ -56,11 +72,8 @@ def resolve_assets(root: Path, request: dict) -> dict:
             raise ValueError(f"asset rights gate is not cleared: {requested['asset_id']}")
         if entry["version"] != requested["version"]:
             raise ValueError(f"asset version mismatch for {requested['asset_id']}: requested {requested['version']}, registry has {entry['version']}")
-        manifest_relative = Path("assets") / entry["manifest"]
-        manifest_root = (root / "assets/manifests").resolve()
-        manifest_path = (root / manifest_relative).resolve()
-        if not inside(manifest_path, manifest_root) or not manifest_path.is_file():
-            raise ValueError(f"asset manifest is missing or escapes repository: {entry['manifest']}")
+        manifest_relative = Path("assets") / "manifests" / entry["manifest"]
+        manifest_path = safe_file(root, manifest_relative, "asset manifest")
         manifest = load_json(manifest_path)
         validate(manifest, manifest_schema, f"manifest {requested['asset_id']}")
         if manifest["asset_id"] != entry["asset_id"] or manifest["version"] != requested["version"]:
@@ -83,9 +96,7 @@ def resolve_assets(root: Path, request: dict) -> dict:
         source_files = []
         for source_name in sorted(source["paths"]):
             relative = Path(source_name)
-            source_path = (root / relative).resolve()
-            if relative.is_absolute() or not inside(source_path, root) or not source_path.is_file():
-                raise ValueError(f"asset source file is missing or escapes repository: {source_name}")
+            source_path = safe_file(root, relative, "asset source")
             provenance = [
                 item for item in manifest["provenance"]["sources"]
                 if item["repository"] == source["repository"]
