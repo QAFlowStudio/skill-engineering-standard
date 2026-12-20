@@ -48,21 +48,43 @@ def save(path, data):
     path.parent.mkdir(parents=True, exist_ok=True)
     _reject_symlink_components(path)
     temporary = path.with_suffix(path.suffix + ".tmp")
-    temporary.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    temporary.replace(path)
-    if path.name == "boundary-register.json":
-        sheet = path.parent / "TASK.md"
-        if sheet.is_file():
-            content = sheet.read_text(encoding="utf-8")
-            start = content.find("## Capability boundaries\n")
-            end = content.find("\n## Production stages", start)
-            if start >= 0 and end >= 0:
-                lines = ["## Capability boundaries", ""]
-                lines.extend("- [{status}] {boundary_id} ({category}): {statement}".format(**item) for item in data["items"])
-                updated = content[:start] + "\n".join(lines) + content[end:]
-                temp_sheet = sheet.with_suffix(".md.tmp")
-                temp_sheet.write_text(updated, encoding="utf-8")
-                temp_sheet.replace(sheet)
+    register_content = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
+
+    sheet = path.parent / "TASK.md"
+    temp_sheet = None
+    sheet_content = None
+    if path.name == "boundary-register.json" and (sheet.exists() or sheet.is_symlink()):
+        _reject_symlink_components(sheet)
+        if not sheet.is_file():
+            raise ValueError("TASK.md must be a regular file when present")
+        content = sheet.read_text(encoding="utf-8")
+        start = content.find("## Capability boundaries\n")
+        end = content.find("\n## Production stages", start)
+        if start < 0 or end < 0:
+            raise ValueError("TASK.md is missing the capability-boundary section markers; refusing an unsynchronized update")
+        lines = ["## Capability boundaries", ""]
+        lines.extend(
+            "- [{status}] {boundary_id} ({category}): {statement}".format(**item)
+            for item in data["items"]
+        )
+        sheet_content = content[:start] + "\n".join(lines) + content[end:]
+        temp_sheet = sheet.with_suffix(".md.tmp")
+        _reject_symlink_components(temp_sheet)
+
+    # Stage every output before replacing either canonical file.
+    with temporary.open("x", encoding="utf-8") as handle:
+        handle.write(register_content)
+    try:
+        if temp_sheet is not None:
+            with temp_sheet.open("x", encoding="utf-8") as handle:
+                handle.write(sheet_content)
+        temporary.replace(path)
+        if temp_sheet is not None:
+            temp_sheet.replace(sheet)
+    finally:
+        temporary.unlink(missing_ok=True)
+        if temp_sheet is not None:
+            temp_sheet.unlink(missing_ok=True)
 
 def from_request(request):
     items = []
