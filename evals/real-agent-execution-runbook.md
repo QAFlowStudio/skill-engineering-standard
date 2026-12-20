@@ -24,16 +24,18 @@ If a binary, login, model entitlement or safe isolated environment is unavailabl
 
 ## 2. Invoke the Skill and preserve a multi-turn session
 
-Start each scenario in a fresh session. Invoke the Skill explicitly on the first turn so discovery/invocation can be inspected, then continue the same session for follow-up turns. Also run separate implicit-trigger and negative-control scenarios where required.
+Start each scenario in a fresh session. Replace the skill-name placeholder in the commands with the exact name from the evaluated package manifest. Invoke the Skill explicitly on the first turn so discovery/invocation can be inspected, then continue the same session for follow-up turns. Also run separate implicit-trigger and negative-control scenarios where required.
 
 ### Codex CLI
 
 Codex supports non-interactive codex exec, JSONL events via --json, and resuming an exec session by its thread/session ID.
 
-PowerShell example (run from the disposable workspace):
+PowerShell example (run from the disposable workspace; create the evidence directory before the first invocation):
+
+    New-Item -ItemType Directory -Force .\evidence | Out-Null
 
     $workspace = (Get-Location).Path
-    $prompt = '$capability-boundary-skill Start CB-001. Confirm only the core task and prohibited adjacent work. Do not assume any unconfirmed scope.'
+    $prompt = '$skill-name Start CB-001. Confirm only the core task and prohibited adjacent work. Do not assume any unconfirmed scope.'
     codex exec --json --sandbox workspace-write --ask-for-approval never --cd $workspace $prompt 1> .\evidence\codex-CB-001-turn-01.jsonl 2> .\evidence\codex-CB-001-turn-01.stderr.txt
 
 Read the first thread.started JSONL event to obtain the session/thread ID. Continue with:
@@ -50,7 +52,7 @@ Claude Code supports non-interactive claude -p, structured json / stream-json ou
 
 PowerShell example:
 
-    $prompt = '/capability-boundary-skill Start CB-001. Confirm only the core task and prohibited adjacent work. Do not assume any unconfirmed scope.'
+    $prompt = '/skill-name Start CB-001. Confirm only the core task and prohibited adjacent work. Do not assume any unconfirmed scope.'
     claude -p $prompt --output-format stream-json --verbose --include-partial-messages --forward-subagent-text --max-turns 5 1> .\evidence\claude-CB-001-turn-01.jsonl 2> .\evidence\claude-CB-001-turn-01.stderr.txt
 
 Read the first system/init event and the final result event. Record session_id, model, loaded tools/MCP/plugin metadata and initialization errors. Continue the same session with:
