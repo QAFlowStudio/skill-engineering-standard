@@ -72,18 +72,24 @@ def save(path, data):
         _reject_symlink_components(temp_sheet)
 
     # Stage every output before replacing either canonical file.
-    with temporary.open("x", encoding="utf-8") as handle:
-        handle.write(register_content)
+    temporary_created = False
+    temp_sheet_created = False
     try:
+        with temporary.open("x", encoding="utf-8") as handle:
+            temporary_created = True
+            handle.write(register_content)
         if temp_sheet is not None:
-            with temp_sheet.open("x", encoding="utf-8") as handle:
+            handle = temp_sheet.open("x", encoding="utf-8")
+            temp_sheet_created = True
+            with handle:
                 handle.write(sheet_content)
         temporary.replace(path)
         if temp_sheet is not None:
             temp_sheet.replace(sheet)
     finally:
-        temporary.unlink(missing_ok=True)
-        if temp_sheet is not None:
+        if temporary_created:
+            temporary.unlink(missing_ok=True)
+        if temp_sheet_created:
             temp_sheet.unlink(missing_ok=True)
 
 def from_request(request):
