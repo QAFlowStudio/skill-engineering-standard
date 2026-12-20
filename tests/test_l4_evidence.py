@@ -27,7 +27,20 @@ def valid_package(root):
                 "run_id": f"{host}-{index}", "executed_at": "2026-12-20T10:00:00Z",
                 "scenario_id": "REG-001" if index in (3, 4) else f"{category}-001",
                 "category": category, "status": "PASS",
-                "run_manifest_evidence": evidence_file(root, f"{base}/run-manifest.json", json.dumps({"host": host, "scenario": category})),
+                "run_manifest_evidence": evidence_file(root, f"{base}/run-manifest.json", json.dumps({
+                    "schema_version": "1.0", "run_id": f"{host}-{index}", "host": host,
+                    "surface": "CLI", "host_version": "1.2.3", "model": "test-model",
+                    "skill_name": "demo", "skill_version": "1.0.0",
+                    "skill_commit": "0123456789abcdef",
+                    "scenario_id": "REG-001" if index in (3, 4) else f"{category}-001",
+                    "category": category, "executed_at": "2026-12-20T10:00:00Z",
+                    "session_id": f"session-{host}-{index}", "workspace_id": f"workspace-{host}",
+                    "permission_profile": {
+                        "sandbox_mode": "workspace-write", "approval_mode": "never",
+                        "network_access": False, "allowed_tools": []
+                    },
+                    "invocation": {"command_redacted": "host command with credentials redacted"}
+                })),
                 "input_evidence": evidence_file(root, f"{base}/input.txt", "input"),
                 "output_evidence": evidence_file(root, f"{base}/output.txt", "output"),
                 "invocation_evidence": evidence_file(root, f"{base}/invocation.txt", "invoke"),
@@ -99,3 +112,38 @@ def test_missing_run_manifest_evidence_blocks_l4(tmp_path):
     data["hosts"][0]["runs"][0].pop("run_manifest_evidence")
     errors = module.validate(tmp_path, write_manifest(tmp_path, data))
     assert any("run_manifest_evidence" in error for error in errors)
+
+def test_run_manifest_must_have_complete_provenance(tmp_path):
+    data = valid_package(tmp_path)
+    ref = data["hosts"][0]["runs"][0]["run_manifest_evidence"]["path"]
+    (tmp_path / ref).write_text(json.dumps({"host": "codex", "scenario": "ROUTE-001"}), encoding="utf-8")
+    digest = hashlib.sha256((tmp_path / ref).read_bytes()).hexdigest()
+    data["hosts"][0]["runs"][0]["run_manifest_evidence"]["sha256"] = digest
+    errors = module.validate(tmp_path, write_manifest(tmp_path, data))
+    assert any("run manifest schema" in error for error in errors)
+
+def test_run_manifest_must_match_evidence_package(tmp_path):
+    data = valid_package(tmp_path)
+    ref = data["hosts"][0]["runs"][0]["run_manifest_evidence"]["path"]
+    manifest_path = tmp_path / ref
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest["model"] = "different-model"
+    content = json.dumps(manifest)
+    manifest_path.write_text(content, encoding="utf-8")
+    data["hosts"][0]["runs"][0]["run_manifest_evidence"]["sha256"] = hashlib.sha256(content.encode()).hexdigest()
+    errors = module.validate(tmp_path, write_manifest(tmp_path, data))
+    assert any("run manifest model does not match" in error for error in errors)
+
+def test_symlinked_evidence_file_is_rejected(tmp_path):
+    data = valid_package(tmp_path)
+    ref = data["hosts"][0]["runs"][0]["output_evidence"]["path"]
+    target = tmp_path / ref
+    outside = tmp_path.parent / "outside-evidence.txt"
+    outside.write_text("outside", encoding="utf-8")
+    target.unlink()
+    try:
+        target.symlink_to(outside)
+    except OSError:
+        return
+    errors = module.validate(tmp_path, write_manifest(tmp_path, data))
+    assert any("contains a symlink" in error for error in errors)
