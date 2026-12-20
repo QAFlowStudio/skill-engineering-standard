@@ -119,6 +119,8 @@ def validate(root: Path, evidence_file: Path) -> list[str]:
                             "scenario_id": run["scenario_id"], "category": run["category"],
                             "executed_at": run["executed_at"], "surface": host["surface"],
                             "host_version": host["version"], "model": host["model"],
+                            "package_sha256": host["package_sha256"],
+                            "scenario_set": data["scenario_set"],
                             "skill_name": data["evaluated_skill"]["name"],
                             "skill_version": data["evaluated_skill"]["version"],
                             "skill_commit": data["evaluated_skill"]["commit"],
