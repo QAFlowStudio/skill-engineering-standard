@@ -93,7 +93,7 @@
 | 开始执行基础检查 | `python -m pip install -r requirements-dev.txt`<br>`python scripts/validate_schemas.py`<br>`python -m pytest -q` |
 | 了解资产复用和授权边界 | [资产接口契约](standard/asset-contract.md) · [资产解析契约](standard/asset-resolution-contract.md) · [资产注册表](assets/registry.json) |
 | 规划软件开发类 Skill | [软件开发全生命周期 Profile](standard/software-development-profile.md) |
-| 为 Agent 宿主打包 Skill | [宿主适配契约](standard/host-adapter-contract.md) · `python scripts/package_skill.py --source ./generated/example-skill --host codex-cli --output ./dist/example-skill-codex` |
+| 为 Agent 宿主打包和安装 Skill | [宿主适配契约](standard/host-adapter-contract.md) · [本地安装指南](docs/local-installation.md) · `python scripts/package_skill.py --source ./generated/example-skill --host codex-cli --output ./dist/example-skill-codex` |
 | 评估成熟度与 Agent 行为 | [L0–L5 成熟度模型](rubrics/L0-L5-maturity-model.md) · [评测规范](standard/evaluation.md) · [L4 证据契约](standard/l4-evidence-contract.md) |
 | 查看建设进度 | [实施路线图](plans/implementation-roadmap.md) · [场景评测集](evals/scenarios/README.md) |
 | 参与贡献 | [贡献指南](CONTRIBUTING.md) |
