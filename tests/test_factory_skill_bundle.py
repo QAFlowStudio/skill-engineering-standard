@@ -89,3 +89,32 @@ def test_factory_bundle_builder_refuses_to_overwrite(tmp_path: Path) -> None:
     result = run("scripts/build_factory_skill.py", "--output", str(bundle))
     assert result.returncode == 2
     assert "refusing to overwrite" in result.stderr
+
+
+def test_installed_generator_resolves_resources_without_source_checkout(tmp_path: Path) -> None:
+    bundle = tmp_path / "skill-engineering-factory"
+    built = run("scripts/build_factory_skill.py", "--output", str(bundle))
+    assert built.returncode == 0, built.stdout + built.stderr
+
+    package = tmp_path / "factory-codex-package"
+    packaged = run(
+        "scripts/package_skill.py",
+        "--source", str(bundle),
+        "--host", "codex-cli",
+        "--output", str(package),
+    )
+    assert packaged.returncode == 0, packaged.stdout + packaged.stderr
+
+    # Execute from an unrelated working directory. The installed generator must
+    # resolve schemas and relocated references from its own package, not checkout.
+    output = tmp_path / "generated-from-installed-factory"
+    generated = run(
+        str(package / "scripts" / "generate_skill.py"),
+        "--request", str(package / "templates" / "factory-request.json"),
+        "--output", str(output),
+        cwd=tmp_path,
+    )
+    assert generated.returncode == 0, generated.stdout + generated.stderr
+    assert (output / "SKILL.md").is_file()
+    assert (output / "references/capability-boundary-interaction.md").is_file()
+    assert (output / "evals/scenarios/capability-boundary-interaction-v1.md").is_file()
