@@ -14,6 +14,24 @@ RUNTIME_DIRS = ("scripts", "schemas", "assets", "templates")
 REFERENCE_DIRS = ("standard", "rubrics", "evals")
 
 
+
+def _rebase_bundle_markdown_links(staging: Path) -> None:
+    """Adjust links after repository reference folders move under references/."""
+    assets_readme = staging / "assets" / "README.md"
+    if assets_readme.is_file():
+        content = assets_readme.read_text(encoding="utf-8")
+        content = content.replace("../standard/", "../references/standard/")
+        assets_readme.write_text(content, encoding="utf-8")
+
+    references = staging / "references"
+    if references.is_dir():
+        for document in references.rglob("*.md"):
+            content = document.read_text(encoding="utf-8")
+            content = content.replace("../schemas/", "../../schemas/")
+            content = content.replace("../templates/", "../../templates/")
+            document.write_text(content, encoding="utf-8")
+
+
 def build(output: Path) -> Path:
     output = output.expanduser()
     if not output.is_absolute():
@@ -48,6 +66,9 @@ def build(output: Path) -> Path:
             if source.is_dir():
                 shutil.copytree(source, staging / "references" / name,
                                 ignore=shutil.ignore_patterns("__pycache__", "*.pyc", ".DS_Store"))
+        # The reference directories move under references/ in the runtime bundle.
+        # Rebase only links whose targets moved; then validate the actual bundle tree.
+        _rebase_bundle_markdown_links(staging)
         # Runtime commands resolve ROOT from scripts/..; keep the bundle independent
         # of the source repository and exclude tests, CI, reports, and development docs.
         from validate_skill import validate  # type: ignore
