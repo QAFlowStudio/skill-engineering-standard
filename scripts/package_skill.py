@@ -141,6 +141,11 @@ def validate_source(source: Path, host: str):
 def package_files(source: Path, staging: Path, host: str):
     shutil.copy2(source/"SKILL.md",staging/"SKILL.md")
     shutil.copy2(source/"skill-manifest.json",staging/"skill-manifest.json")
+    # Preserve user-facing documentation in the delivered Skill package.
+    for readme_name in ("README.md", "README.zh-CN.md"):
+        readme = source / readme_name
+        if readme.is_file():
+            shutil.copy2(readme, staging / readme_name)
     runtime_requirements=source/"requirements.txt"
     if runtime_requirements.is_file():
         shutil.copy2(runtime_requirements,staging/"requirements.txt")
