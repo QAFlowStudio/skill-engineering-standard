@@ -116,5 +116,19 @@ def test_installed_generator_resolves_resources_without_source_checkout(tmp_path
     )
     assert generated.returncode == 0, generated.stdout + generated.stderr
     assert (output / "SKILL.md").is_file()
+    assert (output / "README.md").is_file()
+    assert (output / "README.zh-CN.md").is_file()
     assert (output / "references/capability-boundary-interaction.md").is_file()
     assert (output / "evals/scenarios/capability-boundary-interaction-v1.md").is_file()
+
+    delivered = tmp_path / "delivered-skill-package"
+    delivered_result = run(
+        str(package / "scripts" / "package_skill.py"),
+        "--source", str(output),
+        "--host", "codex-cli",
+        "--output", str(delivered),
+        cwd=tmp_path,
+    )
+    assert delivered_result.returncode == 0, delivered_result.stdout + delivered_result.stderr
+    assert (delivered / "README.md").is_file()
+    assert (delivered / "README.zh-CN.md").is_file()
