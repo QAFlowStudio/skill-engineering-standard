@@ -1,0 +1,4 @@
+interface:
+  display_name: "Skill Engineering Factory"
+  short_description: "Engineer, validate, and package AI Agent Skills"
+  default_prompt: "Use the Skill Engineering Factory to help me design and build a Skill. Start by reviewing my source materials and clarifying capability boundaries."
