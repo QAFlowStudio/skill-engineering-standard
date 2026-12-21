@@ -49,7 +49,8 @@ def test_codex_package_contains_runtime_files_and_optional_metadata(tmp_path):
     assert (out/"SKILL.md").is_file()
     assert (out/"references/guide.md").is_file()
     assert (out/"agents/openai.yaml").is_file()
-    assert not (out/"README.md").exists()
+    assert (out/"README.md").is_file()
+    assert (out/"README.md").read_text(encoding="utf-8") == "# Internal README\n"
     assert not (out/"tests").exists()
     assert not (out/"evals").exists()
     assert not (out/".github").exists()
@@ -163,7 +164,8 @@ def test_generated_candidate_packages_for_both_declared_hosts(tmp_path):
         assert "scripts/capability_boundaries.py" in (package/"SKILL.md").read_text(encoding="utf-8")
         assert "docs/capability-boundary-interaction.md" not in (package/"references/capability-boundaries.md").read_text(encoding="utf-8")
         assert len(record["package_sha256"])==64
-        assert not (package/"README.md").exists()
+        assert (package/"README.md").is_file()
+        assert (package/"README.zh-CN.md").is_file()
         assert not (package/"tests").exists()
         assert not (package/"evals").exists()
         assert not (package/"factory").exists()
