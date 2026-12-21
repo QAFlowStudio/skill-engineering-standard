@@ -94,6 +94,7 @@ Choose a starting point by task. Quick-start commands are included here so the h
 | Understand asset reuse and rights | [Asset interface contract](standard/asset-contract.md) · [Asset resolution contract](standard/asset-resolution-contract.md) · [Asset registry](assets/registry.json) |
 | Plan a software-development Skill | [Software development lifecycle profile](standard/software-development-profile.md) |
 | Package a Skill for an Agent host | [Host adapter contract](standard/host-adapter-contract.md) · [Local installation guide](docs/local-installation.md) · `python scripts/package_skill.py --source ./generated/example-skill --host codex-cli --output ./dist/example-skill-codex` |
+| Use the Skill Engineering Factory in Codex | [Factory Meta-Skill](factory-skill/SKILL.md) · [Real-host smoke test](evals/factory-skill-codex-smoke-test.md) · `python scripts/build_factory_skill.py --output ./dist/skill-engineering-factory` |
 | Evaluate maturity and Agent behavior | [L0–L5 maturity model](rubrics/L0-L5-maturity-model.md) · [Evaluation standard](standard/evaluation.md) · [L4 evidence contract](standard/l4-evidence-contract.md) |
 | Review implementation progress | [Implementation roadmap](plans/implementation-roadmap.md) · [Scenario evaluations](evals/scenarios/README.md) |
 | Contribute | [Contribution guide](CONTRIBUTING.md) |

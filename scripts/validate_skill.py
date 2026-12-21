@@ -12,7 +12,7 @@ import yaml
 
 FRONT = re.compile(r"^---\s*\n(.*?)\n---\s*(?:\n|$)", re.S)
 LINK = re.compile(r"!?(?:\[[^\]]*\])\((<[^>]+>|[^)]+)\)")
-RUNTIME_DIRS = ("references", "scripts", "assets", "schemas")
+RUNTIME_DIRS = ("references", "scripts", "assets", "schemas", "templates")
 
 
 def _path_has_symlink(path: Path, root: Path) -> bool:

@@ -19,7 +19,7 @@ ALIASES = {
     "codex-cli":{"codex","codex cli","codex-cli"},
     "claude-code-cli":{"claude code","claude code cli","claude-code-cli"},
 }
-RUNTIME_DIRS = ("references","scripts","assets","schemas")
+RUNTIME_DIRS = ("references","scripts","assets","schemas","templates")
 LOCAL_LINK_RE = re.compile(r"\]\((<[^>]+>|[^)]+)\)")
 
 def sha256(path: Path) -> str:
