@@ -81,6 +81,36 @@ python scripts/generate_skill.py \
 
 Generation produces a **candidate**, not a completed domain Skill. Review its instructions, scope, boundaries, references, scripts and evaluation scenarios before installation. The generator does not invent missing business rules or perform domain-specific implementation.
 
+## 3A. Install the Skill Engineering Factory itself
+
+The repository root is the factory's development workspace, not a Skill entrypoint. Build a separate, self-contained Meta-Skill bundle first:
+
+```powershell
+python scripts/build_factory_skill.py --output .\dist\skill-engineering-factory
+python scripts/validate_skill.py .\dist\skill-engineering-factory
+python scripts/package_skill.py --source .\dist\skill-engineering-factory --host codex-cli --output .\dist\skill-engineering-factory-codex
+```
+
+After reviewing the package, install it explicitly for the current user:
+
+```powershell
+python scripts/package_skill.py --source .\dist\skill-engineering-factory --host codex-cli --install --scope user
+```
+
+Or install it for an existing project workspace:
+
+```powershell
+python scripts/package_skill.py --source .\dist\skill-engineering-factory --host codex-cli --install --scope project --workspace "C:\\path\\to\\existing\\workspace"
+```
+
+The bundle contains its own `SKILL.md`, manifest, runtime scripts, schemas, templates, asset registry/manifests, reference contracts, maturity rubric, evaluation runbook, and Python runtime requirements. The runtime scripts resolve their root relative to their own installed location; they do not depend on the source repository checkout. Install its dependencies in the Python environment used for execution:
+
+```powershell
+python -m pip install -r "$HOME\\.agents\\skills\\skill-engineering-factory\\requirements.txt"
+```
+
+For project scope, replace the user-scope path with the installed project Skill path. The package/install result still means `installed_not_invoked`; run the [Codex real-host smoke test](../evals/factory-skill-codex-smoke-test.md) before claiming discovery or invocation.
+
 ## 4. Package without installing
 
 Package-only mode is the safe default. It creates a host-specific package and does not modify host discovery directories.
