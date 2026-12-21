@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import shutil
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -28,7 +29,7 @@ def build(output: Path) -> Path:
     if missing:
         raise FileNotFoundError("missing factory Skill source files: " + ", ".join(missing))
 
-    staging = Path(shutil.mkdtemp(prefix=".factory-skill-", dir=parent))
+    staging = Path(tempfile.mkdtemp(prefix=".factory-skill-", dir=parent))
     try:
         for path in required:
             relative = path.relative_to(SOURCE)
