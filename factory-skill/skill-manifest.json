@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0",
+  "name": "skill-engineering-factory",
+  "version": "0.1.0",
+  "summary": "Build, review, validate, package, and deliver evidence-backed AI Agent Skills through the Skill Engineering Factory.",
+  "intended_tasks": [
+    "Create a new AI Agent Skill from requirements and source materials",
+    "Review and improve an existing Skill within confirmed boundaries",
+    "Validate Skill structure, schemas, scripts, dependencies, and evaluation evidence",
+    "Package and explicitly install a Skill for a supported host"
+  ],
+  "unsupported_tasks": [
+    "Execute arbitrary domain tasks in place of a domain-specific Skill",
+    "Invent missing business rules, permissions, acceptance criteria, or evidence",
+    "Publish, merge, change permissions, or perform irreversible external actions without explicit approval"
+  ],
+  "supported_hosts": [
+    {
+      "name": "Codex CLI",
+      "status": "declared"
+    },
+    {
+      "name": "Claude Code CLI",
+      "status": "unsupported"
+    }
+  ],
+  "entrypoint": "SKILL.md",
+  "tools": [],
+  "maturity_claim": "L0",
+  "maintainer": "QAFlowStudio"
+}
