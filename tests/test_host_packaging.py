@@ -189,3 +189,30 @@ def test_cli_rejects_install_without_explicit_scope(tmp_path):
         capture_output=True,text=True,check=False)
     assert result.returncode==2
     assert "installation requires --scope" in result.stderr
+
+
+@pytest.mark.parametrize(
+    ("host", "scope", "directory"),
+    [
+        ("codex-cli", "user", ".agents/skills"),
+        ("claude-code-cli", "project", ".claude/skills"),
+    ],
+)
+def test_remaining_host_install_scope_combinations(tmp_path, host, scope, directory):
+    source = make_source(tmp_path)
+    if scope == "project":
+        base = tmp_path / "workspace"
+        base.mkdir()
+        kwargs = {"workspace": base}
+    else:
+        base = tmp_path / "home"
+        base.mkdir()
+        kwargs = {"home": base}
+
+    installed, record = adapter.package(
+        source, host, install=True, scope=scope, **kwargs
+    )
+
+    assert installed == base / directory / "demo-skill"
+    assert (installed / "SKILL.md").is_file()
+    assert record["installation_state"] == "installed_not_invoked"
