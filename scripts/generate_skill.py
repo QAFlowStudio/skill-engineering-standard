@@ -45,6 +45,20 @@ def md_list(values, fallback="Not specified"):
     rendered = [f"- {md_text(v).replace(chr(10), ' ')}" for v in values]
     return "\n".join(rendered) if rendered else f"- {fallback}"
 
+def _factory_resource(relative: str) -> Path:
+    """Resolve factory-owned resources in both source and installed bundle layouts.
+
+    Development checkout: <root>/<relative>
+    Installed Meta-Skill: <root>/references/<relative>
+    """
+    candidates = (ROOT / relative, ROOT / "references" / relative)
+    for candidate in candidates:
+        if candidate.is_file():
+            return candidate
+    searched = ", ".join(str(path) for path in candidates)
+    raise FileNotFoundError(f"factory runtime resource not found: {relative}; searched: {searched}")
+
+
 def build_files(request, decisions, name, request_sha, task=None, ledger=None, boundary_register=None):
     idea = request["idea"].strip()
     domain = request.get("domain", "not specified")
@@ -520,13 +534,13 @@ jobs:
         "skill-manifest.json":json.dumps(manifest,ensure_ascii=False,indent=2),
         "schemas/skill-manifest.schema.json":MANIFEST_SCHEMA.read_text(encoding="utf-8"),
         "references/requirements-and-scope.md":scope,
-        "docs/capability-boundary-interaction.md":(ROOT / "standard/capability-boundary-interaction-contract.md").read_text(encoding="utf-8").replace("schemas/capability-boundary.schema.json","../factory/capability-boundary.schema.json").replace("scripts/capability_boundaries.py","../devtools/capability_boundaries.py").replace("../evals/scenarios/capability-boundary-interaction-v1.md","../evals/scenarios/capability-boundary-interaction-v1.md"),
-        "references/capability-boundary-interaction.md":(ROOT / "standard/capability-boundary-interaction-contract.md").read_text(encoding="utf-8").replace("schemas/capability-boundary.schema.json","../schemas/capability-boundary.schema.json").replace("scripts/capability_boundaries.py","../scripts/capability_boundaries.py").replace("The versioned scenario set `evals/scenarios/capability-boundary-interaction-v1.md` tests repeated turns, scope expansion, quality-only improvements, cross-domain boundaries, document-type separation, template confirmation, conflict handling and incremental updates. Passing schema or CLI tests does not prove that an Agent asks the right question; L4 requires real Codex and Claude Code interaction evidence.","The versioned scenario set is maintained in the development repository and is not included in the runtime package. Passing schema or CLI tests does not prove that an Agent asks the right question; L4 requires real Codex CLI and Claude Code CLI interaction evidence."),
+        "docs/capability-boundary-interaction.md":_factory_resource("standard/capability-boundary-interaction-contract.md").read_text(encoding="utf-8").replace("schemas/capability-boundary.schema.json","../factory/capability-boundary.schema.json").replace("scripts/capability_boundaries.py","../devtools/capability_boundaries.py").replace("../evals/scenarios/capability-boundary-interaction-v1.md","../evals/scenarios/capability-boundary-interaction-v1.md"),
+        "references/capability-boundary-interaction.md":_factory_resource("standard/capability-boundary-interaction-contract.md").read_text(encoding="utf-8").replace("schemas/capability-boundary.schema.json","../schemas/capability-boundary.schema.json").replace("scripts/capability_boundaries.py","../scripts/capability_boundaries.py").replace("The versioned scenario set `evals/scenarios/capability-boundary-interaction-v1.md` tests repeated turns, scope expansion, quality-only improvements, cross-domain boundaries, document-type separation, template confirmation, conflict handling and incremental updates. Passing schema or CLI tests does not prove that an Agent asks the right question; L4 requires real Codex and Claude Code interaction evidence.","The versioned scenario set is maintained in the development repository and is not included in the runtime package. Passing schema or CLI tests does not prove that an Agent asks the right question; L4 requires real Codex CLI and Claude Code CLI interaction evidence."),
         "devtools/capability_boundaries.py": "from pathlib import Path\nimport runpy\nrunpy.run_path(str(Path(__file__).resolve().parents[1] / \"scripts/capability_boundaries.py\"), run_name=\"__main__\")\n",
         "scripts/capability_boundaries.py":(ROOT / "scripts/capability_boundaries.py").read_text(encoding="utf-8"),
         "requirements.txt":"jsonschema==4.26.0\n",
         "schemas/capability-boundary.schema.json":(ROOT / "schemas/capability-boundary.schema.json").read_text(encoding="utf-8"),
-        "evals/scenarios/capability-boundary-interaction-v1.md":(ROOT / "evals/scenarios/capability-boundary-interaction-v1.md").read_text(encoding="utf-8").replace("../../standard/capability-boundary-interaction-contract.md","../../docs/capability-boundary-interaction.md"),
+        "evals/scenarios/capability-boundary-interaction-v1.md":_factory_resource("evals/scenarios/capability-boundary-interaction-v1.md").read_text(encoding="utf-8").replace("../../standard/capability-boundary-interaction-contract.md","../../docs/capability-boundary-interaction.md"),
         "docs/architecture-decisions.md":"# Architecture decisions\n\n"+"\n".join(decisions_md)+"\n\nProposed records are not approvals.\n",
         "evals/scenarios/README.md":eval_readme,"evals/scenarios/SCN-001-template.md":eval_template,
         "tests/test_project_contract.py":tests,"devtools/validate_project.py":validator,
