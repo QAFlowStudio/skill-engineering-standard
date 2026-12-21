@@ -51,6 +51,11 @@ def test_factory_bundle_is_self_contained_and_host_packagable(tmp_path: Path) ->
     assert not (bundle / ".github").exists()
     assert not (bundle / "README.md").exists()
 
+    # The bundle relocates repository references; every Markdown local link must
+    # resolve from its installed location, not merely from the source repository.
+    link_check = run(str(bundle / "scripts/validate_skill.py"), str(bundle))
+    assert link_check.returncode == 0, link_check.stdout + link_check.stderr
+
     schema_check = run(str(bundle / "scripts/validate_schemas.py"))
     assert schema_check.returncode == 0, schema_check.stdout + schema_check.stderr
 
