@@ -140,7 +140,7 @@ def test_request_snapshot_digest_uses_canonical_bytes_for_crlf_input(tmp_path: P
     request = tmp_path / "request-crlf.json"
     source_bytes = source.read_bytes()
     # Simulate a request file checked out or created with Windows CRLF endings.
-    request.write_bytes(source_bytes.replace(b"\\r\\n", b"\\n").replace(b"\\n", b"\\r\\n"))
+    request.write_bytes(source_bytes.replace(b"\r\n", b"\n").replace(b"\n", b"\r\n"))
 
     output = tmp_path / "generated-from-crlf-request"
     generated = run(
@@ -153,8 +153,8 @@ def test_request_snapshot_digest_uses_canonical_bytes_for_crlf_input(tmp_path: P
 
     snapshot = (output / "factory/request.json").read_bytes()
     record = json.loads((output / "factory/generation-record.json").read_text(encoding="utf-8"))
-    assert b"\\r\\n" not in snapshot
-    assert snapshot.endswith(b"\\n")
+    assert b"\r\n" not in snapshot
+    assert snapshot.endswith(b"\n")
     assert record["request_sha256"] == hashlib.sha256(snapshot).hexdigest()
 
     validated = run(str(output / "devtools/validate_project.py"), cwd=tmp_path)
