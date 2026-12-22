@@ -44,6 +44,18 @@ jobs:
       - name: Check patch whitespace
         run: git diff --check
 
+  windows-request-snapshot:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install development dependencies
+        run: python -m pip install -r requirements-dev.txt
+      - name: Verify request snapshot digest with Windows newline handling
+        run: python -m pytest -q tests/test_factory_skill_bundle.py -k request_snapshot_digest
+
   reference-source-audit:
     runs-on: ubuntu-latest
     steps:

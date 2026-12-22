@@ -613,15 +613,20 @@ def generate(request_path: Path | None, output: Path, name=None, decisions_path=
     destination = parent / output.name
     if output.name in {"", ".", ".."} or destination.exists() or destination.is_symlink():
         raise FileExistsError(f"refusing to overwrite or use invalid output path: {destination}")
-    request_snapshot = json.dumps(request, ensure_ascii=False, indent=2) + "\n"
-    request_sha = hashlib.sha256(request_snapshot.encode("utf-8")).hexdigest()
+    # Hash the exact bytes that will be persisted. Writing this snapshot in binary
+    # mode prevents Windows newline translation from changing the recorded digest.
+    request_snapshot_bytes = (json.dumps(request, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+    request_sha = hashlib.sha256(request_snapshot_bytes).hexdigest()
     files = build_files(request, decisions, project_name, request_sha, task, ledger, boundary_register)
     staging = Path(tempfile.mkdtemp(prefix=f".{project_name}.staging-", dir=parent))
     try:
         for relative, content in files.items():
             target = staging / relative
             target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_text(content.rstrip() + "\n", encoding="utf-8")
+            if relative == "factory/request.json":
+                target.write_bytes(request_snapshot_bytes)
+            else:
+                target.write_text(content.rstrip() + "\n", encoding="utf-8")
         checks = [
             ("generated project structural validation", [sys.executable,str(staging/"devtools/validate_project.py")]),
             ("generated project test suite", [sys.executable,"-m","pytest","-q"]),
