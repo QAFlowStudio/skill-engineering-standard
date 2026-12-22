@@ -143,7 +143,7 @@ def test_request_snapshot_digest_uses_canonical_bytes_for_crlf_input(tmp_path: P
 
     output = tmp_path / "generated-from-crlf-request"
     generated = run(
-        "scripts/generate_skill.py",
+        str(ROOT / "scripts/generate_skill.py"),
         "--request", str(request),
         "--output", str(output),
         cwd=tmp_path,
