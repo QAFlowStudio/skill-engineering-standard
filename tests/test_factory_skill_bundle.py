@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import subprocess
 import sys
@@ -154,7 +155,7 @@ def test_request_snapshot_digest_uses_canonical_bytes_for_crlf_input(tmp_path: P
     record = json.loads((output / "factory/generation-record.json").read_text(encoding="utf-8"))
     assert b"\\r\\n" not in snapshot
     assert snapshot.endswith(b"\\n")
-    assert record["request_sha256"] == __import__("hashlib").sha256(snapshot).hexdigest()
+    assert record["request_sha256"] == hashlib.sha256(snapshot).hexdigest()
 
     validated = run(str(output / "devtools/validate_project.py"), cwd=tmp_path)
     assert validated.returncode == 0, validated.stdout + validated.stderr
