@@ -132,3 +132,29 @@ def test_installed_generator_resolves_resources_without_source_checkout(tmp_path
     assert delivered_result.returncode == 0, delivered_result.stdout + delivered_result.stderr
     assert (delivered / "README.md").is_file()
     assert (delivered / "README.zh-CN.md").is_file()
+
+
+def test_request_snapshot_digest_uses_canonical_bytes_for_crlf_input(tmp_path: Path) -> None:
+    source = ROOT / "templates/factory-request.json"
+    request = tmp_path / "request-crlf.json"
+    source_bytes = source.read_bytes()
+    # Simulate a request file checked out or created with Windows CRLF endings.
+    request.write_bytes(source_bytes.replace(b"\\r\\n", b"\\n").replace(b"\\n", b"\\r\\n"))
+
+    output = tmp_path / "generated-from-crlf-request"
+    generated = run(
+        "scripts/generate_skill.py",
+        "--request", str(request),
+        "--output", str(output),
+        cwd=tmp_path,
+    )
+    assert generated.returncode == 0, generated.stdout + generated.stderr
+
+    snapshot = (output / "factory/request.json").read_bytes()
+    record = json.loads((output / "factory/generation-record.json").read_text(encoding="utf-8"))
+    assert b"\\r\\n" not in snapshot
+    assert snapshot.endswith(b"\\n")
+    assert record["request_sha256"] == __import__("hashlib").sha256(snapshot).hexdigest()
+
+    validated = run(str(output / "devtools/validate_project.py"), cwd=tmp_path)
+    assert validated.returncode == 0, validated.stdout + validated.stderr
